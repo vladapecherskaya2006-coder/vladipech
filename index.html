@@ -593,6 +593,9 @@ function loadKoi(){return Promise.all(Object.values(window.__KOI).map(([a,b])=>P
 .site .work .ov span{font-size:12.5px;color:rgba(255,255,255,.75)}
 .site .work .bdg{position:absolute;left:10px;top:10px;font:700 10.5px "DM Sans";letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff}
 .site .work video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.site .work video.wv{opacity:0;transition:opacity .6s}
+.site .work video.wv.on{opacity:1}
+.site .gal video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .site .work .playb{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgba(251,241,230,.95);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:22px}
 
 /* detail modal */
@@ -868,6 +871,11 @@ function loadKoi(){return Promise.all(Object.values(window.__KOI).map(([a,b])=>P
 <script>
 const IG='https://www.instagram.com/vladipech.ai/', IGDM='https://ig.me/m/vladipech.ai', MAIL='vladapecherskaya2006@gmail.com';
 const REEL=c=>'https://www.instagram.com/reel/'+c+'/';
+const CF='https://d2ol7oe51mr4n9.cloudfront.net/user_38AhTGW1Dftpdb9lzEy0WOUrnnm/';
+const MEDIA={santa:['9809c3b9-7b3b-4933-9a2b-0c181ea1d149','74002c30-8545-4311-b3a4-8fdfa71afac0'],okb:['ef53015c-1808-4130-9559-cb6bb69ce803','fa27b9fa-7ecf-474f-b530-4de950b628eb'],mango:['428624a3-e099-4e72-8cf3-8df24a7a12ae','3fbaba38-8fd3-4b66-bf18-a93638356453'],swar:['3eb7de96-8313-4327-b828-e0efa74e462b','7089efc9-5ff7-47d9-8cc1-7b929962c0b0'],pandora:['515b702d-2368-4449-9cd0-7145c768d906','2af73a34-345d-4610-b1ab-bde7465715db'],zara:['e4c8040f-73b4-4e63-9d4e-ee83f515ab5f','d867c2e4-ba9d-4b01-805d-5d6f402158dd'],pfanner:['3901f849-06fd-4001-8a35-1f47d21a3605','2da89805-3961-4903-8de2-100204ba4d2b'],ralph:['faae513b-8cd5-4d4a-9bd0-e2dc39cbf650','63b62e59-f277-4b53-91ac-9cceb7aaebe5']};
+const REMOTE=!/claude/.test(location.hostname);
+const vidOf=id=>REMOTE&&MEDIA[id]?CF+MEDIA[id][0]+'.mp4':'';
+const posterOf=id=>REMOTE&&MEDIA[id]?CF+MEDIA[id][1]+'.jpg':'';
 const WORKS=[
  {id:'santa',t:'Santa’s Plan B',b:'Red Bull',cat:['Christmas','Food & drink'],imgs:['santa1','santa2','santa3'],u:REEL('Dgs2zC4xzdq'),y:'Dec 2026',type:'Unofficial spec campaign',
   d:'What if Santa had a Plan B? A real-skin Santa athlete in a Red Bull wingsuit over the Austrian Alps — from the first idea and storyboard to the final cinematic commercial.',tools:'Claude · Higgsfield (Soul 2.0)'},
@@ -900,26 +908,26 @@ const STYLES=[
 ];
 const AD={
  pal:{n:'Colour palettes',items:[
-  {img:'santa2',t:'Cold Winter',d:'Icy blue, snow white and steel — crisp, fresh, high-altitude. Made for winter sports and drinks.',st:2},
-  {img:'zara1',t:'Warm Golden',d:'Honey light against dark earth — autumn warmth and nostalgia for fashion.',st:0},
+  {img:'p:santa',t:'Cold Winter',d:'Icy blue, snow white and steel — crisp, fresh, high-altitude. Made for winter sports and drinks.',st:2},
+  {img:'p:zara',t:'Warm Golden',d:'Honey light against dark earth — autumn warmth and nostalgia for fashion.',st:0},
   {img:'dream',t:'Rose Dream',d:'Blush, peach and cloud cream — soft, dreamy and feminine. Beauty and accessories.',st:3},
-  {img:'pfanner1',t:'Retro Peach',d:'Gingham, peach and summer grass — a warm ’70s editorial for food & drink.',st:1},
-  {img:'swar1',t:'Jewel Noir',d:'Ink black with amethyst light — luxury, mystery, jewellery and fragrance.',st:7},
-  {img:'mango1',t:'Autumn Fog',d:'Khaki, stone and fog grey — quiet, European and minimal.',st:4}]},
+  {img:'p:pfanner',t:'Retro Peach',d:'Gingham, peach and summer grass — a warm ’70s editorial for food & drink.',st:1},
+  {img:'p:swar',t:'Jewel Noir',d:'Ink black with amethyst light — luxury, mystery, jewellery and fragrance.',st:7},
+  {img:'p:mango',t:'Autumn Fog',d:'Khaki, stone and fog grey — quiet, European and minimal.',st:4}]},
  cam:{n:'Camera movement',items:[
-  {img:'okb2',t:'Dolly in',m:'dolly',d:'A slow push towards the face — builds intimacy and tension.',st:0},
-  {img:'mango1',t:'Pan',m:'pan',d:'A sideways glide across the scene — sets the place and the mood.',st:4},
+  {img:'p:okb',t:'Dolly in',m:'dolly',d:'A slow push towards the face — builds intimacy and tension.',st:0},
+  {img:'p:mango',t:'Pan',m:'pan',d:'A sideways glide across the scene — sets the place and the mood.',st:4},
   {img:'swar2',t:'Tilt up',m:'tilt',d:'From the product up to the face — the reveal that tells the story.',st:7},
   {img:'bag',t:'Orbit',m:'orbit',d:'Circling the product — makes any object feel iconic.',st:3},
   {img:'dream',t:'Crane down',m:'crane',d:'Descending from the sky into the scene — epic openings.',st:3},
   {img:'santa2',t:'FPV dive',m:'fpv',d:'Drone-style flight — speed, adrenaline and impossible angles.',st:2}]},
  light:{n:'Lighting',items:[
-  {img:'zara1',t:'Golden hour',d:'Low warm sun, long shadows, glowing edges.',st:0},
+  {img:'p:zara',t:'Golden hour',d:'Low warm sun, long shadows, glowing edges.',st:0},
   {img:'mango2',t:'Window light',d:'Soft directional daylight — calm, intimate, real.',st:4},
-  {img:'mango1',t:'Overcast fog',d:'Diffused grey light — moody, quiet and editorial.',st:4},
+  {img:'p:mango',t:'Overcast fog',d:'Diffused grey light — moody, quiet and editorial.',st:4},
   {img:'okb1',t:'Studio backlight',d:'A bright backdrop and silhouettes — casting-room drama.',st:1},
-  {img:'swar1',t:'Low-key',d:'Deep shadow with one hard light — luxury and mystery.',st:7},
-  {img:'pandora1',t:'Firelight glow',d:'Warm practical lights and sparkle — the feeling of Christmas.',st:6}]}
+  {img:'p:swar',t:'Low-key',d:'Deep shadow with one hard light — luxury and mystery.',st:7},
+  {img:'p:pandora',t:'Firelight glow',d:'Warm practical lights and sparkle — the feeling of Christmas.',st:6}]}
 };
 const PALS=[['Alpine Red',['#b5101b','#fbf1e6','#22383a','#f2a35c']],['Glacier',['#e8f1f5','#9cc3d5','#3f6e8c','#1b2b3a']],['Golden Hour',['#ffe1b3','#f7a35c','#c4553a','#4a2a22']],['Forest Moss',['#e7ecd9','#a9b38f','#4d6040','#1f2a1c']],['Blush',['#fde8ec','#f4b6c2','#c97b8f','#5b3341']],['Monochrome',['#ffffff','#bdbdbd','#5a5a5a','#111111']],['Electric',['#0047ff','#ff3b30','#ffde00','#111111']],['Champagne',['#f6efe4','#e3cfa8','#b8913f','#3a2f22']]];
 const PROJ=[
@@ -986,11 +994,18 @@ function mountSite(root, opts){
   let fcat='All';
   function drawWorks(){
     const list=WORKS.filter(w=>fcat==='All'||w.cat.includes(fcat));
-    let h=list.map(w=>`<button class="work" data-work="${w.id}"><img src="${W[w.imgs[0]]||''}" alt="${esc(w.b)} — ${esc(w.t)}">${w.imgs[1]?`<img class="b" src="${W[w.imgs[1]]}" alt="">`:''}<span class="bdg">${esc(w.b)}</span><span class="ov"><b>${esc(w.t)}</b><span>${esc(w.type)}</span></span></button>`).join('');
+    let h=list.map(w=>`<button class="work" data-work="${w.id}"><img src="${posterOf(w.id)||W[w.imgs[0]]||''}" onerror="this.onerror=null;this.src=window.__W['${w.imgs[0]}']" alt="${esc(w.b)} — ${esc(w.t)}">${vidOf(w.id)?`<video class="wv" muted loop playsinline preload="none" data-src="${vidOf(w.id)}"></video>`:(w.imgs[1]?`<img class="b" src="${W[w.imgs[1]]}" alt="">`:'')}<span class="bdg">${esc(w.b)}</span><span class="ov"><b>${esc(w.t)}</b><span>${esc(w.type)}</span></span></button>`).join('');
     if(fcat==='All'&&opts.reelSrc)h=`<button class="work" data-reel><video muted loop playsinline preload="metadata" src="${opts.reelSrc}"></video><span class="bdg">vladipech.ai</span><span class="playb">▶</span><span class="ov"><b>VIBE CODED</b><span>Reel · how this site was built</span></span></button>`+h;
     q('[data-works]').innerHTML=h;
+    watchVids();
     q('[data-filters]').innerHTML=cats.map(c=>`<button class="fchip ${c===fcat?'on':''}" data-cat="${c}">${c}</button>`).join('');
   }
+  let io=null;
+  function watchVids(){if(io)io.disconnect();
+    const vids=qa('[data-works] video.wv');
+    if(!('IntersectionObserver' in window)){vids.forEach(v=>{v.src=v.dataset.src;v.play().catch(()=>{});});return;}
+    io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src){v.src=v.dataset.src;v.addEventListener('playing',()=>v.classList.add('on'),{once:true});}const p=v.play();if(p&&p.catch)p.catch(()=>{});}else v.pause();}),{root:q('.panel[data-p="video"] .pbody'),threshold:.25});
+    vids.forEach(v=>io.observe(v));}
   q('[data-filters]').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){fcat=b.dataset.cat;drawWorks();}});
   q('[data-works]').addEventListener('click',e=>{
     const r=e.target.closest('[data-reel]');
@@ -999,15 +1014,15 @@ function mountSite(root, opts){
   drawWorks();
   // ---------- modal ----------
   const modal=q('[data-modal]');let gi=0,gimgs=[];
-  function gal(imgs){gimgs=imgs;gi=0;q('[data-gal]').innerHTML=imgs.map((s,i)=>`<img src="${s}" alt="" style="opacity:${i?0:1}">`).join('')+(imgs.length>1?`<div class="dots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="gnav"><button data-gp aria-label="Previous">←</button><button data-gn aria-label="Next">→</button></div>`:'');}
-  function gshow(i){gi=(i+gimgs.length)%gimgs.length;qa('[data-gal] img').forEach((im,j)=>im.style.opacity=j===gi?1:0);qa('[data-gal] .dots i').forEach((d,j)=>d.classList.toggle('on',j===gi));}
+  function gal(imgs){gimgs=imgs;gi=0;q('[data-gal]').innerHTML=imgs.map((s,i)=>/\.mp4$/.test(s)?`<video src="${s}" muted loop playsinline autoplay style="opacity:${i?0:1};transition:opacity .45s"></video>`:`<img src="${s}" alt="" style="opacity:${i?0:1}">`).join('')+(imgs.length>1?`<div class="dots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="gnav"><button data-gp aria-label="Previous">←</button><button data-gn aria-label="Next">→</button></div>`:'');}
+  function gshow(i){gi=(i+gimgs.length)%gimgs.length;qa('[data-gal] img,[data-gal] video').forEach((im,j)=>im.style.opacity=j===gi?1:0);qa('[data-gal] .dots i').forEach((d,j)=>d.classList.toggle('on',j===gi));}
   q('[data-gal]').addEventListener('click',e=>{if(e.target.closest('[data-gp]'))gshow(gi-1);else if(e.target.closest('[data-gn]'))gshow(gi+1);else if(gimgs.length>1)gshow(gi+1);});
   function openModal(imgs,html,bg){gal(imgs);q('[data-gal]').style.background=bg||'#000';q('[data-mtxt]').innerHTML=html;modal.classList.add('on');q('.mbox').scrollTop=0;}
-  function closeModal(){modal.classList.remove('on');}
+  function closeModal(){modal.classList.remove('on');qa('[data-gal] video').forEach(v=>v.pause());}
   q('[data-mx]').addEventListener('click',closeModal);
   modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
   function openWork(id){const w=WORKS.find(x=>x.id===id);if(!w)return;
-    openModal(w.imgs.map(k=>W[k]),`<span class="tag">${esc(w.type)}</span><h3>${esc(w.b)} — ${esc(w.t)}</h3><p>${esc(w.d)}</p>
+    openModal([vidOf(w.id),posterOf(w.id),...w.imgs.map(k=>W[k])].filter(Boolean),`<span class="tag">${esc(w.type)}</span><h3>${esc(w.b)} — ${esc(w.t)}</h3><p>${esc(w.d)}</p>
      <dl><dt>Role</dt><dd>Concept, direction &amp; AI production</dd><dt>Tools</dt><dd>${esc(w.tools)}</dd><dt>Year</dt><dd>${esc(w.y)}</dd><dt>Format</dt><dd>Vertical film · 9:16</dd></dl>
      <div class="row"><a class="btn solid" href="${w.u}" target="_blank" rel="noopener">Watch on Instagram ↗</a><button class="btn" data-build>Make one for my brand →</button></div>
      ${/Unofficial|Independent|Competition|concept/i.test(w.type)?'<p class="note">Unofficial work — not affiliated with or endorsed by the brand.</p>':''}`);}
@@ -1020,14 +1035,18 @@ function mountSite(root, opts){
     openModal(imgs,`<span class="tag">${esc(p.tag)}</span><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p><dl><dt>Role</dt><dd>Design, prompting &amp; build</dd><dt>Stack</dt><dd>Claude · HTML/CSS/JS</dd></dl><div class="row">${p.u?`<a class="btn solid" href="${p.u}" target="_blank" rel="noopener">See it on Instagram ↗</a>`:''}<button class="btn" data-build>I want a website →</button></div>`,p.img?'#000':'linear-gradient(160deg,#1c1d1f,#3a3b3f)');
     if(!p.img)q('[data-gal]').innerHTML=`<div style="position:absolute;inset:0">${p.art}</div>`;});
   const WP=window.__WPAL||{};
+  const FB={santa:'santa1',zara:'zara1',pfanner:'pfanner1',swar:'swar1',mango:'mango1',okb:'okb2',pandora:'pandora1'};
+  const imgSrc=k=>k.startsWith('p:')?(posterOf(k.slice(2))||W[FB[k.slice(2)]]):W[k];
+  const palOf=k=>k.startsWith('p:')?(WP[FB[k.slice(2)]]||[]):(WP[k]||[]);
+  const fbAttr=k=>k.startsWith('p:')?` onerror="this.onerror=null;this.src=window.__W['${FB[k.slice(2)]}']"`:'';
   let adk='pal';
   function drawAD(){q('[data-adtabs]').innerHTML=Object.entries(AD).map(([k,v])=>`<button class="fchip ${k===adk?'on':''}" data-adk="${k}">${v.n}</button>`).join('');
-    q('[data-ad]').innerHTML=AD[adk].items.map((it,i)=>`<button class="ad" data-adi="${i}"><img class="${it.m?'m-'+it.m:''}" src="${W[it.img]||''}" alt="${esc(it.t)}">${it.m?'<span class="mv">▶ move</span>':''}<span class="ov"><b>${esc(it.t)}</b><span>${esc(it.d)}</span>${adk==='pal'?`<div class="sws">${(WP[it.img]||[]).map(c=>`<i style="background:${c}"></i>`).join('')}</div>`:''}</span></button>`).join('');}
+    q('[data-ad]').innerHTML=AD[adk].items.map((it,i)=>`<button class="ad" data-adi="${i}"><img class="${it.m?'m-'+it.m:''}" src="${imgSrc(it.img)||''}"${fbAttr(it.img)} alt="${esc(it.t)}" loading="lazy">${it.m?'<span class="mv">▶ move</span>':''}<span class="ov"><b>${esc(it.t)}</b><span>${esc(it.d)}</span>${adk==='pal'?`<div class="sws">${palOf(it.img).map(c=>`<i style="background:${c}"></i>`).join('')}</div>`:''}</span></button>`).join('');}
   q('[data-adtabs]').addEventListener('click',e=>{const b=e.target.closest('[data-adk]');if(b){adk=b.dataset.adk;drawAD();}});
   q('[data-ad]').addEventListener('click',e=>{const b=e.target.closest('[data-adi]');if(!b)return;const it=AD[adk].items[b.dataset.adi];const st=STYLES[it.st];
-    openModal([],`<span class="tag">${AD[adk].n}</span><h3>${esc(it.t)}</h3><p>${esc(it.d)}</p>${adk==='pal'?`<div class="swatches">${(WP[it.img]||[]).map(c=>`<button class="sw" data-hex="${c}"><i style="background:${c}"></i>${c}</button>`).join('')}</div><p class="note">Tap a colour to copy its hex code.</p>`:''}
+    openModal([],`<span class="tag">${AD[adk].n}</span><h3>${esc(it.t)}</h3><p>${esc(it.d)}</p>${adk==='pal'?`<div class="swatches">${palOf(it.img).map(c=>`<button class="sw" data-hex="${c}"><i style="background:${c}"></i>${c}</button>`).join('')}</div><p class="note">Tap a colour to copy its hex code.</p>`:''}
      <dl><dt>Pairs with</dt><dd>${st.ic} ${esc(st.k)}</dd><dt>Source</dt><dd>Frame from my AI film</dd></dl><div class="row"><button class="btn solid" data-usestyle="${it.st}">Use this look →</button></div>`,'#000');
-    q('[data-gal]').innerHTML=`<img class="cam ${it.m?'m-'+it.m:''}" src="${W[it.img]}" alt="">`;});
+    q('[data-gal]').innerHTML=`<img class="cam ${it.m?'m-'+it.m:''}" src="${imgSrc(it.img)}"${fbAttr(it.img)} alt="">`;});
   drawAD();
   q('[data-mtxt]').addEventListener('click',e=>{const h=e.target.closest('[data-hex]');if(h){copy(h.dataset.hex).then(ok=>toast(ok?h.dataset.hex+' copied':h.dataset.hex));}
     const u=e.target.closest('[data-usestyle]');if(u){sel.style=STYLES[u.dataset.usestyle].k;closeModal();openB(3);}});
