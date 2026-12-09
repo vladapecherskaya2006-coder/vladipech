@@ -906,28 +906,29 @@ const STYLES=[
  {k:'Pastel Soft',ic:'🌸',p:['#fde8ec','#f7c8d4','#cfe3dc','#9fb7c9'],font:'DM Sans',sample:'Ag',m:'Gentle skin, morning haze, calm'},
  {k:'Bold Pop',ic:'⚡',p:['#ffde00','#ff3b30','#0047ff','#111111'],font:'InterD',sample:'Ag',m:'Loud colour, graphic cuts, energy'},
 ];
+const FR={pal_winter:['07d68bc4-625a-49d4-bd4f-aa0ffaba3528','swar2',["#0b0d14", "#2b3550", "#6f7fa6", "#c79bb0", "#e8dfe6"]],pal_golden:['1026e8f7-9e27-4e78-8380-ff3ba3d3d680','zara1',["#241d21", "#694a40", "#a28063", "#ccc7bc", "#ded4c3"]],pal_rose:['f1e38475-72c3-47f3-8a16-d3a0a9c48e87','okb1',["#1e1b21", "#4a2f31", "#c98a96", "#877b70", "#beb3a8"]],pal_peach:['2ab73076-669e-4998-9f6b-da9a7239ae89','pfanner1',["#382731", "#5e251a", "#693828", "#6d5040", "#b9a586"]],pal_noir:['b2fdd81f-b23d-400f-88f1-c35ab5beab00','swar1',["#05040a", "#1d1424", "#4b3654", "#9a7fa8", "#d8c6e0"]],pal_fog:['8cd57227-dc2d-4899-afc4-6583507d22de','mango1',["#3f3c37", "#858075", "#bcbab3", "#d9d7d0", "#e7e5e1"]],cam_dolly:['266886c5-9986-48fe-97b1-ced4b8c6187e','zara1',[]],cam_pan:['6532439b-03d4-4f91-ab92-198ea24139b0','pfanner1',[]],cam_tilt:['1ab46bb8-8768-4f19-bcff-227122cfe846','swar1',[]],cam_orbit:['7ad0b592-04e4-4b43-999a-fdd6a385ecee','bag',[]],cam_crane:['b40a4503-b9da-4cce-9088-a3787a50bebf','santa1',[]],cam_fpv:['8b9d02d2-c91e-4c7b-a1c5-07f0b267ed93','santa2',[]],li_golden:['f2a32b02-1490-49e0-bfd9-fcc68c60ec78','zara1',[]],li_window:['a41ef5b3-9915-414c-967c-04d869018ce8','mango2',[]],li_day:['3218106f-34f8-4809-9210-18c282d773cb','pfanner1',[]],li_studio:['c72353ef-9253-4854-a809-0aac3e2ae46a','santa1',[]],li_sun:['51428b44-147c-4fff-a117-d9a79fdf3532','pfanner1',[]],li_beauty:['cb18a03c-0d5c-4564-9192-3616b813b860','mango1',[]]};
 const AD={
  pal:{n:'Colour palettes',items:[
-  {img:'p:santa',t:'Cold Winter',d:'Icy blue, snow white and steel — crisp, fresh, high-altitude. Made for winter sports and drinks.',st:2},
-  {img:'p:zara',t:'Warm Golden',d:'Honey light against dark earth — autumn warmth and nostalgia for fashion.',st:0},
-  {img:'dream',t:'Rose Dream',d:'Blush, peach and cloud cream — soft, dreamy and feminine. Beauty and accessories.',st:3},
-  {img:'p:pfanner',t:'Retro Peach',d:'Gingham, peach and summer grass — a warm ’70s editorial for food & drink.',st:1},
-  {img:'p:swar',t:'Jewel Noir',d:'Ink black with amethyst light — luxury, mystery, jewellery and fragrance.',st:7},
-  {img:'p:mango',t:'Autumn Fog',d:'Khaki, stone and fog grey — quiet, European and minimal.',st:4}]},
+  {img:'f:pal_winter',t:'Cold Winter',d:'Glacier blue, ink black and a flash of amethyst — crisp, high-altitude luxury for winter campaigns.',st:7},
+  {img:'f:pal_golden',t:'Warm Golden',d:'Honey light against dark leather and dry grass — autumn warmth and nostalgia for fashion.',st:0},
+  {img:'f:pal_rose',t:'Rose Dream',d:'Blush pink, cream and old-film brown — soft, feminine, retro. Beauty and accessories.',st:3},
+  {img:'f:pal_peach',t:'Retro Peach',d:'Gingham, peach and summer grass — a warm ’70s editorial for food & drink.',st:1},
+  {img:'f:pal_noir',t:'Jewel Noir',d:'Ink black with amethyst light — luxury, mystery, jewellery and fragrance.',st:7},
+  {img:'f:pal_fog',t:'Autumn Fog',d:'Stone, khaki and fog grey — quiet, European and minimal.',st:4}]},
  cam:{n:'Camera movement',items:[
-  {img:'p:okb',t:'Dolly in',m:'dolly',d:'A slow push towards the face — builds intimacy and tension.',st:0},
-  {img:'p:mango',t:'Pan',m:'pan',d:'A sideways glide across the scene — sets the place and the mood.',st:4},
-  {img:'swar2',t:'Tilt up',m:'tilt',d:'From the product up to the face — the reveal that tells the story.',st:7},
-  {img:'bag',t:'Orbit',m:'orbit',d:'Circling the product — makes any object feel iconic.',st:3},
-  {img:'dream',t:'Crane down',m:'crane',d:'Descending from the sky into the scene — epic openings.',st:3},
-  {img:'santa2',t:'FPV dive',m:'fpv',d:'Drone-style flight — speed, adrenaline and impossible angles.',st:2}]},
+  {img:'f:cam_dolly',t:'Dolly in',m:'dolly',d:'A slow push towards the hero as she walks in — builds intimacy and tension.',st:0},
+  {img:'f:cam_pan',t:'Pan',m:'pan',d:'A sideways glide across the lake and meadow — sets the place and the mood.',st:1},
+  {img:'f:cam_tilt',t:'Tilt up',m:'tilt',d:'From the peaks up into the sky — the reveal that opens the story.',st:7},
+  {img:'f:cam_orbit',t:'Orbit',m:'orbit',d:'Circling the hero in a surreal scene — makes any moment feel iconic.',st:3},
+  {img:'f:cam_crane',t:'Crane down',m:'crane',d:'Descending from the peaks onto the characters — epic openings.',st:2},
+  {img:'f:cam_fpv',t:'FPV dive',m:'fpv',d:'Drone-style flight with the athlete — speed, adrenaline and impossible angles.',st:2}]},
  light:{n:'Lighting',items:[
-  {img:'p:zara',t:'Golden hour',d:'Low warm sun, long shadows, glowing edges.',st:0},
-  {img:'mango2',t:'Window light',d:'Soft directional daylight — calm, intimate, real.',st:4},
-  {img:'p:mango',t:'Overcast fog',d:'Diffused grey light — moody, quiet and editorial.',st:4},
-  {img:'okb1',t:'Studio backlight',d:'A bright backdrop and silhouettes — casting-room drama.',st:1},
-  {img:'p:swar',t:'Low-key',d:'Deep shadow with one hard light — luxury and mystery.',st:7},
-  {img:'p:pandora',t:'Firelight glow',d:'Warm practical lights and sparkle — the feeling of Christmas.',st:6}]}
+  {img:'f:li_golden',t:'Golden hour',d:'Low warm sun, long shadows, glowing edges.',st:0},
+  {img:'f:li_window',t:'Archway light',d:'Soft directional daylight through stone arches — calm, intimate, real.',st:4},
+  {img:'f:li_day',t:'Soft daylight',d:'Open summer light on a picnic — natural, fresh and honest for products.',st:1},
+  {img:'f:li_studio',t:'Blue hour glow',d:'Village lights under the last blue of the sky — the feeling of Christmas.',st:2},
+  {img:'f:li_sun',t:'Hard backlight',d:'Sun flaring through leaves — summer energy and texture.',st:1},
+  {img:'f:li_beauty',t:'Beauty light',d:'Soft frontal key and warm shadows — flawless real skin.',st:4}]}
 };
 const PALS=[['Alpine Red',['#b5101b','#fbf1e6','#22383a','#f2a35c']],['Glacier',['#e8f1f5','#9cc3d5','#3f6e8c','#1b2b3a']],['Golden Hour',['#ffe1b3','#f7a35c','#c4553a','#4a2a22']],['Forest Moss',['#e7ecd9','#a9b38f','#4d6040','#1f2a1c']],['Blush',['#fde8ec','#f4b6c2','#c97b8f','#5b3341']],['Monochrome',['#ffffff','#bdbdbd','#5a5a5a','#111111']],['Electric',['#0047ff','#ff3b30','#ffde00','#111111']],['Champagne',['#f6efe4','#e3cfa8','#b8913f','#3a2f22']]];
 const PROJ=[
@@ -1036,9 +1037,9 @@ function mountSite(root, opts){
     if(!p.img)q('[data-gal]').innerHTML=`<div style="position:absolute;inset:0">${p.art}</div>`;});
   const WP=window.__WPAL||{};
   const FB={santa:'santa1',zara:'zara1',pfanner:'pfanner1',swar:'swar1',mango:'mango1',okb:'okb2',pandora:'pandora1'};
-  const imgSrc=k=>k.startsWith('p:')?(posterOf(k.slice(2))||W[FB[k.slice(2)]]):W[k];
-  const palOf=k=>k.startsWith('p:')?(WP[FB[k.slice(2)]]||[]):(WP[k]||[]);
-  const fbAttr=k=>k.startsWith('p:')?` onerror="this.onerror=null;this.src=window.__W['${FB[k.slice(2)]}']"`:'';
+  const imgSrc=k=>k.startsWith('f:')?(REMOTE?CF+FR[k.slice(2)][0]+'.jpg':W[FR[k.slice(2)][1]]):k.startsWith('p:')?(posterOf(k.slice(2))||W[FB[k.slice(2)]]):W[k];
+  const palOf=k=>k.startsWith('f:')?(FR[k.slice(2)][2].length?FR[k.slice(2)][2]:(WP[FR[k.slice(2)][1]]||[])):k.startsWith('p:')?(WP[FB[k.slice(2)]]||[]):(WP[k]||[]);
+  const fbAttr=k=>k.startsWith('f:')?` onerror="this.onerror=null;this.src=window.__W['${FR[k.slice(2)][1]}']"`:k.startsWith('p:')?` onerror="this.onerror=null;this.src=window.__W['${FB[k.slice(2)]}']"`:'';
   let adk='pal';
   function drawAD(){q('[data-adtabs]').innerHTML=Object.entries(AD).map(([k,v])=>`<button class="fchip ${k===adk?'on':''}" data-adk="${k}">${v.n}</button>`).join('');
     q('[data-ad]').innerHTML=AD[adk].items.map((it,i)=>`<button class="ad" data-adi="${i}"><img class="${it.m?'m-'+it.m:''}" src="${imgSrc(it.img)||''}"${fbAttr(it.img)} alt="${esc(it.t)}" loading="lazy">${it.m?'<span class="mv">▶ move</span>':''}<span class="ov"><b>${esc(it.t)}</b><span>${esc(it.d)}</span>${adk==='pal'?`<div class="sws">${palOf(it.img).map(c=>`<i style="background:${c}"></i>`).join('')}</div>`:''}</span></button>`).join('');}
