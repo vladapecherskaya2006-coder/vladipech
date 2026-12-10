@@ -298,3 +298,42 @@ body{font-family:Manrope,system-ui,sans-serif;font-size:15.5px;-webkit-font-smoo
 .moonb svg{flex:none}.moonb .nx{font-size:12.5px;opacity:.7;margin-top:6px}
 details.other h4{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--ink);margin:16px 0 4px}
 .hero .ask{color:#ffe2b8;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+
+/* ===== v4: deep readings ===== */
+.how4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(min-width:760px){.how4{grid-template-columns:repeat(4,1fr)}}
+.how4 div{background:#fbf4ea;border-radius:12px;padding:10px 12px}
+.how4 b{display:block;font-family:"Cormorant Garamond",serif;font-size:18px;color:var(--red)}
+.how4 span{font-size:13px;color:var(--muted);line-height:1.4}
+details.howto summary h5::after{content:none}
+.elbars div{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.elbars span{width:74px}.elbars i{display:block;height:10px;border-radius:6px}.elbars b{font-weight:600}
+.el-fire{background:var(--fire)}.el-earth{background:var(--earth)}.el-air{background:#8fb7d8}.el-water{background:var(--water)}
+.pg{font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols",serif;color:var(--red);margin-right:2px}
+.dg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;background:#eee4d6;color:#5a4a40}
+.dg-dom,.dg-exa{background:#e1efdc;color:#2f6a3a}.dg-det,.dg-fal{background:#f6dcdc;color:#8f1018}
+.pstr.weak{border-left:4px solid var(--red)}.pstr.strong{border-left:4px solid #4f8a3c}
+details.prac ul{padding-left:20px;margin:6px 0}details.prac ul li{margin:4px 0;line-height:1.45}
+.hn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--cream);font:600 15px/1 Manrope,sans-serif;margin-right:6px;vertical-align:2px}
+details.mxrow{display:block}
+details.mxrow summary{flex-direction:row!important;gap:14px;align-items:center}
+details.mxrow summary h5::after{content:none}
+.mxb{flex:1}.mxb h5{margin:0}.arc{margin:2px 0 0!important;color:var(--red);font-size:14px}
+.qrow{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}.ql{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qrow .btn{align-self:flex-start;margin-top:2px}
+.yq{font-family:"Cormorant Garamond",serif;font-size:20px;font-style:italic;text-align:center;margin:6px 0}
+.deck{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px}
+.deck.n4 .flip,.deck.n5 .flip,.deck.n6 .flip{width:min(28vw,130px)}
+.flip{position:relative}
+.flip .fl{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck .flip{margin-bottom:22px}
+.deck.small{gap:8px}.mini{width:74px;border-radius:8px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.2)}.mini svg{display:block;width:100%;height:auto}.mini.rev svg{transform:rotate(180deg)}
+.tread .pos{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tread.maj{border-left:4px solid var(--gold)}.tread.s-wands{border-left:4px solid var(--fire)}.tread.s-cups{border-left:4px solid var(--water)}.tread.s-swords{border-left:4px solid #8f9aa3}.tread.s-coins{border-left:4px solid var(--earth)}
+.rv{font-family:Manrope,sans-serif;font-size:12px;color:var(--red);font-weight:500}
+.card.clar{background:#fbf4ea}.card.clar .affbtns{justify-content:flex-start;margin:10px 0}
+details.howto summary{list-style:none;cursor:pointer}details.howto summary::-webkit-details-marker{display:none}
+details.prac summary h5{justify-content:flex-start!important;gap:6px;align-items:center}
+details.prac summary h5::after{margin-left:auto;padding-left:8px}
+.top{transition:background .25s,box-shadow .25s}
+.top.solid{background:rgba(122,10,16,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.25)}

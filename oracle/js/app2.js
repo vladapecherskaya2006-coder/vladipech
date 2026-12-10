@@ -48,14 +48,22 @@
     if (!A.birth) { const w = document.createElement('div'); body.appendChild(w); A.birthForm(w, A.renderAll); return; }
     const [y, m, d] = A.birth.date.split('-').map(Number);
     const M = matrixCalc(y, m, d);
-    const row = (k) => { const n = M[k], ar = C.arcana[n]; const p = C.matrixPos[k];
-      return `<div class="card mxrow"><div class="mxn">${n}</div><div><h5>${esc(p[0])} — ${esc(arcName(n))}</h5><p class="note">${esc(p[1])}</p>
-      <p><b>${esc(U.plus)}:</b> ${esc(ar[0])}</p><p><b>${esc(U.minus)}:</b> ${esc(ar[1])}</p>
-      ${k === 'C' || k === 'E' ? `<p><b>${esc(U.moneyL)}:</b> ${esc(ar[2])}</p>` : ''}${k === 'A' || k === 'E' ? `<p><b>${esc(U.loveL)}:</b> ${esc(ar[3])}</p>` : ''}</div></div>`; };
-    const prow = k => { const n = M[k], p = C.matrixPos[k]; return `<div class="card mxrow"><div class="mxn s">${n}</div><div><h5>${esc(p[0])} — ${esc(arcName(n))}</h5><p class="note">${esc(p[1])}</p><p>${esc(C.arcana[n][0])}</p></div></div>`; };
+    const kw = n => C.arcanaKw ? C.arcanaKw[n] : '';
+    const work = n => C.arcanaWork ? C.arcanaWork[n] : '';
+    const head = (n, title) => `<div class="mxn">${n}</div><div class="mxb"><h5>${esc(title)}</h5><p class="arc">${esc(arcName(n))}${kw(n) ? ' · ' + esc(kw(n)) : ''}</p>`;
+    const row = k => { const n = M[k], ar = C.arcana[n], p = C.matrixPos[k];
+      return `<details class="card mxrow prac" ${k === 'E' ? 'open' : ''}><summary>${head(n, p[0])}</div></summary><p class="note">${esc(p[1])}</p>
+        <p><b>${esc(U.plus)}:</b> ${esc(ar[0])}</p><p><b>${esc(U.minus)}:</b> ${esc(ar[1])}</p><p class="ask"><b>${esc(C.whatToDo || '')}:</b> ${esc(work(n))}</p></details>`; };
+    const chan = (k, label, field) => { const n = M[k], ar = C.arcana[n];
+      return `<div class="card mxrow">${head(n, label)}<p>${esc(ar[field])}</p><p class="ask"><b>${esc(C.fromArcana || '')}:</b> ${esc(work(n))}</p></div></div>`; };
+    const prow = k => { const n = M[k], p = C.matrixPos[k];
+      return `<details class="card mxrow prac"><summary>${head(n, p[0])}</div></summary><p class="note">${esc(p[1])}</p><p>${esc(C.arcana[n][0])}</p><p class="ask"><b>${esc(C.whatToDo || '')}:</b> ${esc(work(n))}</p></details>`; };
     body.innerHTML = A.birthSummary() + matrixSVG(M) +
-      `<h3>${esc(U.matrixMain)}</h3>${['E', 'A', 'B', 'C', 'D'].map(row).join('')}
-       <h3>${esc(U.purposes)}</h3><div class="mxp">${['sky', 'earth', 'personal', 'male', 'female', 'social', 'spirit'].map(prow).join('')}</div>`;
+      (C.matrixHow ? `<details class="card howto" open><summary><h5>${esc(C.mxHowTitle)}</h5></summary><div class="how4">${C.matrixHow.map(h => `<div><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('')}</div></details>` : '') +
+      `<h3>${esc(U.matrixMain)}</h3>${['E', 'A', 'B', 'C', 'D'].map(row).join('')}` +
+      (C.moneyTitle ? `<h3>💰 ${esc(C.moneyTitle)}</h3><p class="note">${esc(C.moneyInfo)}</p>${chan('C', C.matrixPos.C[0], 2)}${chan('H', 'H · ' + C.matrixPos.C[0], 2)}
+        <h3>♡ ${esc(C.loveTitle)}</h3><p class="note">${esc(C.loveInfo)}</p>${chan('sky', C.matrixPos.sky[0], 3)}${chan('C', C.matrixPos.C[0], 3)}` : '') +
+      `<h3>${esc(U.purposes)}</h3>${['personal', 'social', 'spirit'].map(prow).join('')}<div class="mxp">${['sky', 'earth', 'male', 'female'].map(prow).join('')}</div>`;
     A.bindEdit(body);
   }
 
@@ -474,7 +482,14 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
 
   EXT.push({
     render(api) { A = api; renderChat(); renderMatrix(); renderRunes(); renderDreams(); renderTs(); renderMed(); renderAff(); renderWitch(); renderMinerals(); },
-    onShow(v, prev) { if (prev === 'med' && v !== 'med') { stopMed(); renderMed(); } if (v === 'chat') { const m = $('#cMsgs'); if (m) m.scrollTop = m.scrollHeight; } }
+    onShow(v, prev) {
+      if (prev === 'med' && v !== 'med') { stopMed(); renderMed(); }
+      if (v === 'chat') {
+        const pf = A.store.get('chatPrefill', null);
+        if (pf) { A.store.set('chatPrefill', null); chatTopic = pf.topic || chatTopic; renderChat(); const i = $('#cIn'); if (i) { i.value = pf.text; i.dispatchEvent(new Event('input')); i.focus(); } }
+        const m = $('#cMsgs'); if (m) m.scrollTop = m.scrollHeight;
+      }
+    }
   });
   window.KoiExtTest = { matrixCalc, interpretDream: (t) => interpretDream(t, false), offlineReply: (t) => offlineReply(t, false), setTopic: t => chatTopic = t };
 })();
