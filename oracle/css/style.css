@@ -405,3 +405,9 @@ main{contain:layout paint}
 .trig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}
 .trig div{background:#fbf4ea;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
 .trig .tg{font-size:30px;line-height:1;color:var(--red)}.trig b{font-size:14px}.trig small{color:var(--muted);font-size:12.5px}
+#fDate{font-size:18px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.dhint{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.ysugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ysugg button{border:1px solid #e7d6bf;background:#fbf4ea;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.ysugg button:hover{border-color:var(--red);color:var(--red)}
+.ysugg button.fut{border-style:dashed}

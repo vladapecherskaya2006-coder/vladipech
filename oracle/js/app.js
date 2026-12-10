@@ -114,14 +114,12 @@
     const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     const [by, bm, bd] = b.date ? b.date.split('-').map(Number) : [null, null, null];
     const [bh, bmi] = b.time ? b.time.split(':').map(Number) : [null, null];
-    const mNames = Array.from({ length: 12 }, (_, i) => { try { return new Intl.DateTimeFormat(lang === 'uk' ? 'uk' : lang, { month: 'long' }).format(new Date(2000, i, 1)); } catch (e) { return String(i + 1); } });
     const opt = (v, label, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${label}</option>`;
     const pad = n => String(n).padStart(2, '0');
     host.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('birthTitle')}</h3>
-      <div class="field"><label>${t('date')}</label><div class="dgrid">
-        <select id="fD" aria-label="day">${opt('', '—', !bd)}${Array.from({ length: 31 }, (_, i) => opt(i + 1, i + 1, bd === i + 1)).join('')}</select>
-        <select id="fM" aria-label="month">${opt('', '—', !bm)}${mNames.map((n, i) => opt(i + 1, n, bm === i + 1)).join('')}</select>
-        <input id="fY" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="bday-year" placeholder="${new Date().getFullYear() - 25}" value="${by || ''}" aria-label="year"></div></div>
+      <div class="field"><label>${t('date')}</label>
+        <input id="fDate" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="${U.datePh}" value="${bd ? pad(bd) + '.' + pad(bm) + '.' + by : ''}" aria-label="${t('date')}">
+        <div class="dhint" id="fDh">${esc(U.dateHint)}</div><div class="ysugg" id="fYs"></div></div>
       <div class="field"><label>${t('time')}</label><div class="tgrid">
         <select id="fH" aria-label="hour">${opt('', '—', bh == null)}${Array.from({ length: 24 }, (_, i) => opt(i, pad(i), bh === i)).join('')}</select><span>:</span>
         <select id="fMi" aria-label="minute">${opt('', '—', bmi == null)}${Array.from({ length: 60 }, (_, i) => opt(i, pad(i), bmi === i)).join('')}</select></div></div>
@@ -135,10 +133,34 @@
       <div class="err" id="fErr"></div>
       <button class="btn" id="fGo">${t('calc')}</button></div>`;
     let picked = b.place && !b.place.manual ? b.place : null;
-    const city = $('#fCity', host), sug = $('.sugg', host), noT = $('#fNoTime', host), hEl = $('#fH', host), miEl = $('#fMi', host), yEl = $('#fY', host);
+    const city = $('#fCity', host), sug = $('.sugg', host), noT = $('#fNoTime', host), hEl = $('#fH', host), miEl = $('#fMi', host), dEl = $('#fDate', host), ys = $('#fYs', host);
+    const NOW_Y = new Date().getFullYear(), Y_MIN = 1000, Y_MAX = 2100;
+    const fmtDate = digits => { let v = digits.slice(0, 2); if (digits.length > 2) v += '.' + digits.slice(2, 4); if (digits.length > 4) v += '.' + digits.slice(4, 8); return v; };
+    const parseDate = str => {
+      const m = String(str).trim().match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{3,4})$/) || String(str).replace(/\D/g, '').match(/^(\d{2})(\d{2})(\d{4})$/);
+      if (!m) return null; const d = +m[1], mo = +m[2], y = +m[3];
+      if (y < Y_MIN || y > Y_MAX || mo < 1 || mo > 12) return null;
+      const dt = new Date(Date.UTC(2000, mo - 1, d)); dt.setUTCFullYear(y);
+      return dt.getUTCDate() === d && dt.getUTCMonth() === mo - 1 ? { d, mo, y } : null;
+    };
+    const yearSuggest = () => {
+      const digits = dEl.value.replace(/\D/g, ''); if (digits.length < 4) { ys.innerHTML = ''; return; }
+      const pre = digits.slice(4, 8); if (pre.length === 4) { ys.innerHTML = ''; return; }
+      let list = [];
+      if (!pre) list = [NOW_Y, NOW_Y - 10, NOW_Y - 20, NOW_Y - 25, NOW_Y - 30, NOW_Y - 35, NOW_Y - 40, NOW_Y - 50, NOW_Y - 60, NOW_Y + 1];
+      else { for (let y = Y_MAX; y >= Y_MIN; y--) if (String(y).startsWith(pre)) list.push(y); list.sort((a, b) => Math.abs(a - NOW_Y + 20) - Math.abs(b - NOW_Y + 20)); }
+      ys.innerHTML = list.slice(0, 14).map(y => `<button type="button" data-y="${y}" class="${y > NOW_Y ? 'fut' : ''}">${y}</button>`).join('');
+    };
+    dEl.addEventListener('input', () => {
+      const raw = dEl.value, digits = raw.replace(/\D/g, '');
+      // keep typed separators working: "1.3.2006" style is accepted on submit; auto-format pure digit typing
+      if (!/^\d{1,2}\D\d{1,2}(\D\d{0,4})?$/.test(raw)) { const f = fmtDate(digits); if (f !== raw) dEl.value = f; }
+      yearSuggest();
+    });
+    dEl.addEventListener('focus', yearSuggest);
+    ys.addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (!b) return; const digits = dEl.value.replace(/\D/g, ''); dEl.value = fmtDate(digits.slice(0, 4) + b.dataset.y); ys.innerHTML = ''; dEl.focus(); });
     const setNoTime = () => { hEl.disabled = miEl.disabled = noT.checked; if (noT.checked) { hEl.value = ''; miEl.value = ''; } };
     noT.onchange = setNoTime; setNoTime();
-    yEl.oninput = () => { const v = yEl.value.replace(/\D/g, '').slice(0, 4); if (v !== yEl.value) yEl.value = v; };
     hEl.onchange = () => { if (hEl.value !== '' && miEl.value === '') miEl.value = '0'; };
     let tzFilled = false;
     const fillTz = () => { if (tzFilled) return; tzFilled = true; const cur = $('#fTz', host).value; const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC']; $('#fTz', host).innerHTML = zones.map(z => `<option ${z === cur ? 'selected' : ''}>${z}</option>`).join(''); };
@@ -161,10 +183,9 @@
     };
     $('#fGo', host).onclick = () => {
       const err = $('#fErr', host);
-      const dd = +$('#fD', host).value, mm = +$('#fM', host).value, yy = +yEl.value;
-      const valid = dd && mm && yy >= 1800 && yy <= 2100 && new Date(Date.UTC(yy, mm - 1, dd)).getUTCDate() === dd;
-      if (!valid) { err.textContent = t('needDate'); (yy ? $('#fD', host) : yEl).focus(); return; }
-      const date = `${yy}-${pad(mm)}-${pad(dd)}`;
+      const pd = parseDate(dEl.value);
+      if (!pd) { err.textContent = t('needDate') + ' ' + U.dateHint; dEl.focus(); return; }
+      const date = `${String(pd.y).padStart(4, '0')}-${pad(pd.mo)}-${pad(pd.d)}`;
       const time = !noT.checked && hEl.value !== '' ? `${pad(+hEl.value)}:${pad(+(miEl.value || 0))}` : null;
       let place = picked;
       if ($('#fManual', host).checked) {
@@ -292,7 +313,7 @@
       houseInfo = `<p class="note">${t('ascendant')}: ${sg(as)} ${fmtDeg(ch.houses.asc % 30)} · ${t('mc')}: ${sg(mc)} ${fmtDeg(ch.houses.mc % 30)} · ${ch.houses.system === 'placidus' ? t('housesNote') : t('equalNote')}</p>`;
     }
     body.innerHTML = birthSummary() + `<h3 style="margin-top:12px">${t('bigThree')}</h3>${three}${wheelSVG(ch)}${houseInfo}
-      ${c.noTime ? `<p class="note">${t('noTimeNote')}</p>` : ''}
+      ${c.noTime ? `<p class="note">${t('noTimeNote')}</p>` : ''}${c.local.y < 1800 || c.local.y > 2050 ? `<p class="cnote">${esc(U.precNote)}</p>` : ''}
       <h3>${t('planetsTitle')}</h3>${plan}<h3>${t('aspectsTitle')}</h3>${asp}${natalDeep(ch, c.noTime)}<p class="note">${t('disclaimer')}</p>`;
     bindEdit(body);
   }
