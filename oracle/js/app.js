@@ -410,7 +410,7 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installBtn').hidden = false; });
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (ios && !standalone) $('#installBtn').hidden = false;
+  if (ios && !standalone && /github\.io$/.test(location.hostname)) $('#installBtn').hidden = false;
   $('#installBtn').onclick = async () => {
     if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; $('#installBtn').hidden = true; }
     else { $('#modalText').textContent = t('installHint'); $('#modal').classList.add('on'); }

@@ -1,0 +1,425 @@
+/* Koi Oracle — app */
+(function () {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('koi:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('koi:' + k, JSON.stringify(v)); } catch (e) { } }
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- language ---------- */
+  const navLang = (navigator.language || 'en').slice(0, 2);
+  let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de' })[navLang] || 'en');
+  let L = I18N[lang], C, U;
+  const t = k => L.ui[k];
+  function setLang(l) {
+    lang = l; L = I18N[l]; store.set('lang', l); document.documentElement.lang = l === 'uk' ? 'uk' : l;
+    C = Object.assign({}, CONTENT[l] || CONTENT.en);
+    U = UI2[l];
+    C.chat = Object.assign({}, (CONTENT[l] || CONTENT.en).chat, U.chat || {});
+    if (U.moonPhases) { C.moonPhases = U.moonPhases; C.moonAdvice = U.moonAdvice; }
+    $('#lang').value = l;
+    $('#installBtn').textContent = t('install');
+    buildNav();
+    renderAll();
+    go(view);
+  }
+
+  /* ---------- pond ---------- */
+  const pond = $('#pond');
+  let scene = null;
+  const KOI = ['kohaku', 'ogon', 'sanke'];
+  const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  Promise.all(KOI.map(n => Promise.all([loadImg(`img/${n}.webp`), loadImg(`img/${n}_sh.webp`)]))).then(arr => {
+    const sprites = arr.filter(([a, b]) => a && b).map(([img, shadow]) => ({ img, shadow }));
+    const mob = innerWidth < 760;
+    scene = createScene($('.bg', pond), $('.fg', pond), { sprites, fishCount: mob ? 5 : 8, unitFactor: mob ? 0.42 : 0.25, fishScale: mob ? 1 : 1.15, seed: 11 });
+    const fit = () => scene.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2));
+    fit(); addEventListener('resize', fit);
+    let last = performance.now();
+    (function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!document.hidden) { scene.step(dt); scene.render(); }
+      requestAnimationFrame(loop);
+    })(last);
+  });
+  addEventListener('pointermove', e => scene && scene.pointerMove(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', e => {
+    if (!scene) return;
+    if (e.target.closest('.sheet,.gcard,nav,header,aside,.today,.lines,.oracle-ui button,input,select,button,textarea,.modal')) return;
+    scene.pointerDown(e.clientX, e.clientY);
+    if (view === 'oracle') castLine();
+  });
+
+  /* ---------- navigation ---------- */
+  let view = 'home';
+  const IDS = SECTIONS.map(s => s[0]);
+  // one <section> per id
+  IDS.forEach(id => { if (!document.querySelector(`.view[data-v="${id}"]`)) { const s = document.createElement('section'); s.className = 'view'; s.dataset.v = id; $('#main').appendChild(s); } });
+  function buildNav() {
+    const btn = ([id, ch]) => `<button data-go="${id}" class="${id === view ? 'on' : ''}" aria-label="${esc(U.sec[id][1])}"><span class="ch">${ch}</span><span class="lb">${esc(U.sec[id][0])}</span></button>`;
+    $('nav.tabs .wrap').innerHTML = SECTIONS.map(btn).join('');
+    $('#rail').innerHTML = U.groups.map((g, gi) => `<div class="rg"><small>${esc(g)}</small>${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
+      `<button data-go="${id}" class="${id === view ? 'on' : ''}"><span class="ch">${ch}</span><span><b>${esc(U.sec[id][0])}</b><i>${esc(U.sec[id][1])}</i></span></button>`).join('')}</div>`).join('');
+    $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  }
+  function go(v) {
+    if (!IDS.includes(v)) v = 'home';
+    const prev = view; view = v;
+    $$('.view').forEach(s => s.classList.toggle('on', s.dataset.v === v));
+    $$('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+    const nb = $(`nav.tabs [data-go="${v}"]`); if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: 'nearest', inline: 'center' });
+    $('#oracleUI').hidden = v !== 'oracle';
+    if (prev !== v) $('#main').scrollTop = 0;
+    document.body.dataset.view = v;
+    EXT.forEach(x => x.onShow && x.onShow(v, prev));
+    if (location.hash !== '#' + v) history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v);
+  }
+  const EXT = window.KOI_EXT || [];
+
+  /* ---------- birth data ---------- */
+  let birth = store.get('birth', null); // {date:'YYYY-MM-DD', time:'HH:MM'|null, place:{name,lat,lon,tz}}
+  function tzOffsetMin(tz, ms) {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+    const p = Object.fromEntries(f.formatToParts(new Date(ms)).filter(x => x.type !== 'literal').map(x => [x.type, +x.value]));
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - ms) / 60000);
+  }
+  function toUTC(y, m, d, h, mi, tz) {
+    const local = Date.UTC(y, m - 1, d, h, mi);
+    let ms = local;
+    for (let i = 0; i < 4; i++) { const n = local - tzOffsetMin(tz, ms) * 60000; if (n === ms) break; ms = n; }
+    const D = new Date(ms);
+    return { y: D.getUTCFullYear(), m: D.getUTCMonth() + 1, d: D.getUTCDate(), h: D.getUTCHours(), mi: D.getUTCMinutes() };
+  }
+  function birthCalc() {
+    const [y, m, d] = birth.date.split('-').map(Number);
+    const noTime = !birth.time;
+    const [h, mi] = noTime ? [12, 0] : birth.time.split(':').map(Number);
+    const utc = toUTC(y, m, d, h, mi, birth.place.tz);
+    return { local: { y, m, d, h, mi, noTime }, utc, noTime };
+  }
+  function cityLabel(c) { return c[0].split('|')[0] + ', ' + c[1]; }
+  function birthSummary() {
+    const p = birth.place;
+    return `<div class="summary">📅 <b>${esc(birth.date)}</b> · <b>${birth.time ? esc(birth.time) : '—'}</b> · <b>${esc(p.name)}</b> <button class="link" data-act="edit">${t('edit')}</button></div>`;
+  }
+  function birthForm(host, done) {
+    const b = birth || {};
+    const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC']);
+    const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    host.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('birthTitle')}</h3>
+      <div class="row"><div class="field"><label>${t('date')}</label><input type="date" id="fDate" min="1800-01-01" max="2100-12-31" value="${b.date || ''}"></div>
+      <div class="field"><label>${t('time')}</label><input type="time" id="fTime" value="${b.time || ''}"></div></div>
+      <label class="check"><input type="checkbox" id="fNoTime" ${b.date && !b.time ? 'checked' : ''}> ${t('unknownTime')}</label>
+      <div class="field"><label>${t('place')}</label><input id="fCity" autocomplete="off" placeholder="${t('placeHint')}" value="${b.place && !b.place.manual ? esc(b.place.name) : ''}"><div class="sugg" hidden></div></div>
+      <label class="check"><input type="checkbox" id="fManual" ${b.place && b.place.manual ? 'checked' : ''}> ${t('manual')}</label>
+      <div id="fMan" ${b.place && b.place.manual ? '' : 'hidden'}><div class="row">
+        <div class="field"><label>${t('coords')}</label><input id="fLat" inputmode="decimal" placeholder="47.80" value="${b.place && b.place.manual ? b.place.lat : ''}"></div>
+        <div class="field"><label>&nbsp;</label><input id="fLon" inputmode="decimal" placeholder="13.04" value="${b.place && b.place.manual ? b.place.lon : ''}"></div></div>
+        <div class="field"><label>${t('tz')}</label><select id="fTz">${zones.map(z => `<option ${z === ((b.place && b.place.tz) || myTz) ? 'selected' : ''}>${z}</option>`).join('')}</select></div></div>
+      <div class="err" id="fErr"></div>
+      <button class="btn" id="fGo">${t('calc')}</button></div>`;
+    let picked = b.place && !b.place.manual ? b.place : null;
+    const city = $('#fCity', host), sug = $('.sugg', host), timeEl = $('#fTime', host), noT = $('#fNoTime', host);
+    noT.onchange = () => { timeEl.disabled = noT.checked; if (noT.checked) timeEl.value = ''; };
+    timeEl.disabled = noT.checked;
+    $('#fManual', host).onchange = e => { $('#fMan', host).hidden = !e.target.checked; city.disabled = e.target.checked; };
+    city.disabled = $('#fManual', host).checked;
+    city.oninput = () => {
+      picked = null;
+      const q = city.value.trim().toLowerCase();
+      if (q.length < 2) { sug.hidden = true; return; }
+      const res = CITIES.filter(c => c[0].toLowerCase().split('|').some(n => n.startsWith(q) || n.includes(' ' + q))).slice(0, 8);
+      sug.innerHTML = res.map((c, i) => `<div data-i="${CITIES.indexOf(c)}">${esc(c[0].split('|')[0])} <small>${c[1]}</small></div>`).join('');
+      sug.hidden = !res.length;
+    };
+    sug.onclick = e => {
+      const d = e.target.closest('[data-i]'); if (!d) return;
+      const c = CITIES[+d.dataset.i];
+      picked = { name: cityLabel(c), lat: c[2], lon: c[3], tz: c[4] };
+      city.value = picked.name; sug.hidden = true;
+    };
+    $('#fGo', host).onclick = () => {
+      const err = $('#fErr', host);
+      const date = $('#fDate', host).value;
+      if (!date) { err.textContent = t('needDate'); return; }
+      let place = picked;
+      if ($('#fManual', host).checked) {
+        const lat = parseFloat($('#fLat', host).value.replace(',', '.')), lon = parseFloat($('#fLon', host).value.replace(',', '.'));
+        if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) { err.textContent = t('needPlace'); return; }
+        place = { name: `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon, tz: $('#fTz', host).value, manual: true };
+      }
+      if (!place) { err.textContent = t('needPlace'); return; }
+      birth = { date, time: noT.checked ? null : (timeEl.value || null), place };
+      store.set('birth', birth);
+      done();
+    };
+  }
+
+  /* ---------- Chinese ---------- */
+  const ANIMAL_CH = { rat: '鼠', ox: '牛', tiger: '虎', rabbit: '兔', dragon: '龙', snake: '蛇', horse: '马', goat: '羊', monkey: '猴', rooster: '鸡', dog: '狗', pig: '猪' };
+  const EL_CH = { wood: '木', fire: '火', earth: '土', metal: '金', water: '水' };
+  const elTag = el => `<span class="tag" style="background:var(--${el})">${EL_CH[el]} ${L.elements[el][0]}</span>`;
+  function renderChinese() {
+    const host = $('[data-v=chinese]');
+    host.innerHTML = `<div class="sheet"><h2>${t('tabChinese')} · 命</h2><p class="lead">${t('homeCards')[0]}</p><div id="cBody"></div></div>`;
+    const body = $('#cBody', host);
+    if (!birth) { birthForm(body, renderAll); return; }
+    const c = birthCalc();
+    const r = BaZi.bazi(c.local, c.utc);
+    const an = L.animals[r.animal];
+    const yy = r.yearYang ? t('yang') : t('yin');
+    const dmEl = r.dayMasterEl;
+    const ord = ['wood', 'fire', 'earth', 'metal', 'water'];
+    const max = Math.max(...ord.map(e => r.count[e]));
+    const strongest = ord.filter(e => r.count[e] === max), weakest = ord.filter(e => r.count[e] === Math.min(...ord.map(x => r.count[x])));
+    const pils = r.pillars.map(p => `<div class="pil ${p.key === 'day' ? 'dm' : ''}"><small>${t('pillars')[p.key]}</small>
+      <div class="c" style="color:var(--${p.stemEl})">${p.stem}</div><div class="c" style="color:var(--${p.branchEl})">${p.branch}</div>
+      <div class="py">${p.stemPy} ${p.branchPy}</div><div class="py">${L.elements[p.stemEl][0]} · ${L.animals[p.animal][0]}</div></div>`).join('');
+    body.innerHTML = birthSummary() + `
+      <div class="card big"><div class="bigch">${ANIMAL_CH[r.animal]}</div><div>
+        <small class="note">${t('yearOf')} ${r.chineseYear}</small><h4>${an[0]}</h4>
+        ${elTag(r.yearElement)}<span class="tag" style="background:#444">${yy}</span></div></div>
+      <div class="card"><p style="margin:0;line-height:1.5">${an[1]}</p></div>
+      <h3>${t('dayMaster')}</h3>
+      <div class="card big"><div class="bigch" style="background:var(--${dmEl})">${BaZi.STEMS[r.dayMaster]}</div><p style="margin:0;line-height:1.5">${L.stems[r.dayMaster]}</p></div>
+      <h3>${t('pillarsTitle')}</h3>
+      <div class="pillars ${r.pillars.length === 3 ? 'p3' : ''}">${pils}</div>
+      ${c.noTime ? `<p class="note">${t('noTimeNote')}</p>` : ''}
+      <h3>${t('balance')}</h3>
+      <div class="card bars">${ord.map(e => `<div class="b"><span>${EL_CH[e]} ${L.elements[e][0]}</span><i style="width:${8 + r.count[e] * 34}px;background:var(--${e})"></i> ${r.count[e]}</div>`).join('')}</div>
+      <div class="card"><p style="margin:0 0 6px"><b>${t('strongest')}:</b> ${strongest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}</p>
+      <p style="margin:0"><b>${t('weakest')}:</b> ${weakest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}</p></div>
+      <p class="note">${t('disclaimer')}</p>`;
+    bindEdit(body);
+  }
+  function bindEdit(body) { const b = $('[data-act=edit]', body); if (b) b.onclick = () => { birthForm(body, renderAll); }; }
+
+  /* ---------- Natal ---------- */
+  const PG = { sun: '☉', moon: '☽', mercury: '☿', venus: '♀', mars: '♂', jupiter: '♃', saturn: '♄', uranus: '♅', neptune: '♆', pluto: '♇', node: '☊' };
+  const SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map(g => g + '︎');
+  const g = s => s + '︎';
+  const fmtDeg = d => `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, '0')}′`;
+  const ASP_COL = { conjunction: '#c8922e', sextile: '#2f5f8a', square: '#b3111b', trine: '#4f8a3c', opposition: '#b3111b' };
+  function wheelSVG(ch) {
+    const S = 420, C = S / 2, R1 = 200, R2 = 168, R3 = 120, R4 = 88;
+    const asc = ch.houses ? ch.houses.asc : 0;
+    const ang = lon => (180 + (lon - asc)) * Math.PI / 180; // ASC at left, counter-clockwise
+    const P = (lon, r) => [C + r * Math.cos(ang(lon)), C - r * Math.sin(ang(lon))];
+    let s = `<svg class="wheel" viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols',serif">`;
+    s += `<circle cx="${C}" cy="${C}" r="${R1}" fill="#b3111b"/><circle cx="${C}" cy="${C}" r="${R2}" fill="#fbf4ea"/><circle cx="${C}" cy="${C}" r="${R4}" fill="#fff" stroke="rgba(34,16,16,.15)"/>`;
+    for (let i = 0; i < 12; i++) {
+      const [x1, y1] = P(i * 30, R1), [x2, y2] = P(i * 30, R2);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f7eddf" stroke-width="1"/>`;
+      const [tx, ty] = P(i * 30 + 15, (R1 + R2) / 2);
+      s += `<text x="${tx}" y="${ty + 7}" text-anchor="middle" font-size="19" fill="#f7eddf">${SG[i]}</text>`;
+    }
+    for (let d = 0; d < 360; d += 5) { const [a, b] = P(d, R2), [c2, e] = P(d, R2 - (d % 30 === 0 ? 10 : 5)); s += `<line x1="${a}" y1="${b}" x2="${c2}" y2="${e}" stroke="rgba(34,16,16,.35)"/>`; }
+    if (ch.houses) {
+      ch.houses.cusps.forEach((cu, i) => {
+        const [x1, y1] = P(cu, R2), [x2, y2] = P(cu, R4), main = i % 3 === 0;
+        s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? '#221010' : 'rgba(34,16,16,.3)'}" stroke-width="${main ? 1.6 : 1}"/>`;
+        const nx = ch.houses.cusps[(i + 1) % 12], mid = cu + (((nx - cu) + 360) % 360) / 2;
+        const [hx, hy] = P(mid, R4 + 10); s += `<text x="${hx}" y="${hy + 4}" text-anchor="middle" font-size="10" fill="#7a5a52" font-family="DM Sans,sans-serif">${i + 1}</text>`;
+      });
+      const [ax, ay] = P(asc, R1 + 2); s += `<text x="${ax - 4}" y="${ay - 6}" text-anchor="end" font-size="12" fill="#f7eddf" font-family="DM Sans,sans-serif" font-weight="700">AC</text>`;
+    }
+    // aspects
+    for (const a of ch.aspects) {
+      if (a.type === 'conjunction') continue;
+      const [x1, y1] = P(ch.pos[a.a].lon, R4 - 2), [x2, y2] = P(ch.pos[a.b].lon, R4 - 2);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ASP_COL[a.type]}" stroke-width="${a.orb < 2 ? 1.6 : 1}" opacity=".75"/>`;
+    }
+    // planets with spacing
+    const list = Object.entries(ch.pos).map(([k, p]) => ({ k, lon: p.lon, d: p.lon })).sort((a, b) => a.lon - b.lon);
+    for (let it = 0; it < 30; it++) for (let i = 0; i < list.length; i++) {
+      const a = list[i], b = list[(i + 1) % list.length];
+      let diff = ((b.d - a.d) + 360) % 360; if (list.length > 1 && diff < 8) { const push = (8 - diff) / 2; a.d -= push; b.d += push; }
+    }
+    for (const p of list) {
+      const [x, y] = P(p.d, (R2 + R3) / 2 - 4), [x1, y1] = P(p.lon, R2), [x2, y2] = P(p.lon, R2 - 8);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b3111b" stroke-width="1.5"/>`;
+      s += `<text x="${x}" y="${y + 7}" text-anchor="middle" font-size="19" fill="#221010">${g(PG[p.k])}</text>`;
+    }
+    return s + '</svg>';
+  }
+  function renderNatal() {
+    const host = $('[data-v=natal]');
+    host.innerHTML = `<div class="sheet"><h2>${t('natalTitle')} · 星</h2><p class="lead">${t('homeCards')[1]}</p><div id="nBody"></div></div>`;
+    const body = $('#nBody', host);
+    if (!birth) { birthForm(body, renderAll); return; }
+    const c = birthCalc();
+    const ch = Astro.chart({ ...c.utc, lat: c.noTime ? null : birth.place.lat, lon: birth.place.lon });
+    const sg = i => L.signs[i][0];
+    const big3 = [['sun', ch.pos.sun], ['moon', ch.pos.moon]];
+    let three = `<div class="three"><div class="card"><small>${L.planets.sun[0]}</small><b>${g(SG[ch.pos.sun.sign])} ${sg(ch.pos.sun.sign)}</b></div>
+      <div class="card"><small>${L.planets.moon[0]}</small><b>${g(SG[ch.pos.moon.sign])} ${sg(ch.pos.moon.sign)}</b></div>`;
+    if (ch.houses) { const as = Math.floor(ch.houses.asc / 30); three += `<div class="card"><small>${t('ascendant')}</small><b>${SG[as]} ${sg(as)}</b></div>`; }
+    three += '</div>';
+    const plan = Astro.PLANETS.map(k => {
+      const p = ch.pos[k];
+      const hs = p.house ? ` · ${p.house} ${t('houseWord')}` : '';
+      return `<div class="card pl"><div class="g">${g(PG[k])}</div><div><h5>${L.planets[k][0]} — ${sg(p.sign)} ${fmtDeg(p.deg)}${hs}${p.retro ? ' · ℞ ' + t('retro') : ''}</h5>
+        <p><b>${t('focus')}</b> ${L.planets[k][1]}</p><p><b>${t('style')}</b> ${L.signs[p.sign][1]}</p>${p.house ? `<p><b>${t('area')}</b> ${L.houses[p.house - 1]}</p>` : ''}</div></div>`;
+    }).join('');
+    const asp = ch.aspects.slice(0, 8).map(a => `<div class="card pl"><div class="g" style="font-size:18px">${g(PG[a.a])}${g(PG[a.b])}</div><div><h5>${L.planets[a.a][0]} ${L.aspects[a.type][0]} ${L.planets[a.b][0]} <span class="note">${t('orb')} ${a.orb.toFixed(1)}°</span></h5><p>${L.aspects[a.type][1]}</p></div></div>`).join('');
+    let houseInfo = '';
+    if (ch.houses) {
+      const as = Math.floor(ch.houses.asc / 30), mc = Math.floor(ch.houses.mc / 30);
+      houseInfo = `<p class="note">${t('ascendant')}: ${sg(as)} ${fmtDeg(ch.houses.asc % 30)} · ${t('mc')}: ${sg(mc)} ${fmtDeg(ch.houses.mc % 30)} · ${ch.houses.system === 'placidus' ? t('housesNote') : t('equalNote')}</p>`;
+    }
+    body.innerHTML = birthSummary() + `<h3 style="margin-top:12px">${t('bigThree')}</h3>${three}${wheelSVG(ch)}${houseInfo}
+      ${c.noTime ? `<p class="note">${t('noTimeNote')}</p>` : ''}
+      <h3>${t('planetsTitle')}</h3>${plan}<h3>${t('aspectsTitle')}</h3>${asp}<p class="note">${t('disclaimer')}</p>`;
+    bindEdit(body);
+  }
+
+  /* ---------- Tarot ---------- */
+  const SUITS = ['wands', 'cups', 'swords', 'coins'];
+  const DECK = [...Array.from({ length: 22 }, (_, i) => ({ major: true, i })), ...SUITS.flatMap(suit => Array.from({ length: 14 }, (_, rank) => ({ suit, rank })))];
+  const cardName = c => c.major ? L.tarot.major[c.i][0] : L.tarot.nameFmt.replace('{rank}', L.tarot.ranks[c.rank]).replace('{suit}', L.tarot.suits[c.suit]);
+  const cardMeaning = (c, rev) => c.major ? L.tarot.major[c.i][rev ? 2 : 1] : L.tarot.minor[c.suit][c.rank][rev ? 1 : 0];
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+  function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function drawCards(n, seed) {
+    const r = seed != null ? rng(seed) : Math.random, pool = [...DECK.keys()], out = [];
+    for (let k = 0; k < n; k++) { const j = Math.floor(r() * pool.length); out.push({ idx: pool.splice(j, 1)[0], rev: r() < 0.3 }); }
+    return out;
+  }
+  let tarotMode = 'daily', tarotDraw = null, opened = new Set();
+  function dailyDraw() {
+    const today = new Date().toISOString().slice(0, 10);
+    let salt = store.get('salt', null); if (!salt) { salt = Math.floor(Math.random() * 1e9); store.set('salt', salt); }
+    return drawCards(1, hashStr(today + salt));
+  }
+  function renderTarot() {
+    const host = $('[data-v=tarot]');
+    if (!tarotDraw) { tarotDraw = dailyDraw(); opened = new Set(); }
+    const n = tarotDraw.length;
+    const cards = tarotDraw.map((d, i) => {
+      const c = DECK[d.idx];
+      return `<div class="flip ${n === 1 ? 'one' : ''} ${opened.has(i) ? 'open' : ''}" data-i="${i}"><div class="in"><div class="bk">${Cards.backSVG()}</div>
+        <div class="f ${d.rev ? 'rev' : ''}">${Cards.cardSVG(c, cardName(c))}</div></div></div>`;
+    }).join('');
+    const reading = tarotDraw.map((d, i) => {
+      if (!opened.has(i)) return '';
+      const c = DECK[d.idx];
+      return `<div class="card"><h5>${n === 3 ? t('positions')[i] + ' — ' : ''}${cardName(c)}</h5><p class="note">${d.rev ? t('reversed') : t('upright')}</p><p>${cardMeaning(c, d.rev)}</p></div>`;
+    }).join('');
+    host.innerHTML = `<div class="sheet"><h2>${t('tarotTitle')} · 牌</h2><p class="lead">${t('tarotLead')}</p>
+      <div class="seg"><button data-m="daily" class="${tarotMode === 'daily' ? 'on' : ''}">${t('daily')}</button><button data-m="three" class="${tarotMode === 'three' ? 'on' : ''}">${t('three')}</button></div>
+      <div class="deck">${cards}</div><p class="note" style="text-align:center">${opened.size < n ? t('tapReveal') : ''}</p>
+      <div class="reading">${reading}</div>
+      ${tarotMode === 'three' ? `<div style="text-align:center"><button class="btn" id="tAgain">${t('again')}</button></div>` : ''}
+      <p class="note">${t('disclaimer')}</p></div>`;
+    $$('.seg button', host).forEach(b => b.onclick = () => { tarotMode = b.dataset.m; tarotDraw = tarotMode === 'daily' ? dailyDraw() : drawCards(3); opened = new Set(); renderTarot(); });
+    $$('.flip', host).forEach(f => f.onclick = () => { const i = +f.dataset.i; if (opened.has(i)) return; opened.add(i); f.classList.add('open'); setTimeout(renderTarot, 750); });
+    const ag = $('#tAgain', host); if (ag) ag.onclick = () => { tarotDraw = drawCards(3); opened = new Set(); renderTarot(); };
+  }
+
+  /* ---------- I Ching oracle ---------- */
+  const TRI_KEY = [7, 1, 2, 4, 0, 6, 5, 3]; // Qian Zhen Kan Gen Kun Xun Li Dui (bits bottom→top)
+  const KW = [[1, 25, 6, 33, 12, 44, 13, 10], [34, 51, 40, 62, 16, 32, 55, 54], [5, 3, 29, 39, 8, 48, 63, 60], [26, 27, 4, 52, 23, 18, 22, 41],
+    [11, 24, 7, 15, 2, 46, 36, 19], [9, 42, 59, 53, 20, 57, 37, 61], [14, 21, 64, 56, 35, 50, 30, 38], [43, 17, 47, 31, 45, 28, 49, 58]];
+  const triIdx = bits => TRI_KEY.indexOf(bits[0] + bits[1] * 2 + bits[2] * 4);
+  const hexNum = yang => KW[triIdx(yang.slice(3, 6))][triIdx(yang.slice(0, 3))];
+  let lines = [], lastCoins = null;
+  function castLine() {
+    if (lines.length >= 6) return;
+    const coins = [0, 0, 0].map(() => Math.random() < 0.5 ? 3 : 2);
+    const v = coins.reduce((a, b) => a + b, 0);
+    lines.push(v); lastCoins = coins;
+    renderOracleUI();
+    if (lines.length === 6) setTimeout(renderOracle, 900);
+  }
+  const lnHTML = (yang, mv) => `<div class="ln ${mv ? 'mv' : ''}">${yang ? '<i></i>' : '<i></i><i></i>'}</div>`;
+  function renderOracleUI() {
+    const ui = $('#oracleUI');
+    const ls = Array.from({ length: 6 }, (_, i) => i < lines.length ? lnHTML(lines[i] % 2 === 1, lines[i] === 6 || lines[i] === 9) : '<div class="ln empty"><i></i></div>').join('');
+    ui.innerHTML = (lines.length < 6 ? `<div class="coins">${lastCoins ? lastCoins.map(c => `<div class="coin ${c === 3 ? 'y' : ''}"></div>`).join('') : ''}</div>` : '') +
+      `<div class="lines">${ls}</div>` + (lines.length < 6 ? `<div class="hint">${t('cast')} · ${t('lineOf')} ${lines.length + 1} ${t('of')} 6</div>` : '');
+  }
+  function renderOracle() {
+    const host = $('[data-v=oracle]');
+    const q = store.get('q', '');
+    if (lines.length < 6) {
+      host.innerHTML = `<div class="otop"><h2>${t('oracleTitle')} · 易</h2><p>${t('oracleLead')}</p><input id="oQ" placeholder="${t('question')}" value="${esc(q)}"></div>`;
+      $('#oQ').oninput = e => store.set('q', e.target.value);
+      renderOracleUI(); return;
+    }
+    $('#oracleUI').innerHTML = '';
+    const yang = lines.map(v => v % 2 ? 1 : 0), moving = lines.map(v => v === 6 || v === 9);
+    const n1 = hexNum(yang), changed = yang.map((y, i) => moving[i] ? 1 - y : y), n2 = moving.some(Boolean) ? hexNum(changed) : null;
+    const fig = (ys, mv) => `<div class="hexfig">${ys.map((y, i) => lnHTML(y, mv && mv[i])).join('')}</div>`;
+    const block = (n, ys, mv, label) => `<div class="card hexrow">${fig(ys, mv)}<div style="flex:1;min-width:180px"><small class="note">${label}</small>
+      <div class="hexnum">${n} · ${L.hex[n - 1][0]}</div><p style="margin:6px 0 0;line-height:1.45">${L.hex[n - 1][1]}</p></div></div>`;
+    const mvList = moving.map((m, i) => m ? i + 1 : null).filter(Boolean);
+    host.innerHTML = `<div class="sheet"><h2>${t('oracleTitle')} · 易</h2>${q ? `<p class="lead">“${esc(q)}”</p>` : ''}
+      ${block(n1, yang, moving, t('primary'))}
+      <p class="note">${mvList.length ? t('moving') + ': ' + mvList.join(', ') : t('noMoving')}</p>
+      ${n2 ? block(n2, changed, null, t('becoming')) : ''}
+      <div style="text-align:center"><button class="btn" id="oReset">${t('reset')}</button></div><p class="note">${t('disclaimer')}</p></div>`;
+    $('#oReset').onclick = () => { lines = []; lastCoins = null; renderOracle(); $('#main').scrollTop = 0; };
+  }
+
+  /* ---------- Home ---------- */
+  function moonNow() {
+    const d = new Date(), ch = Astro.chart({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), lat: null, lon: 0 });
+    const el = Astro.norm(ch.pos.moon.lon - ch.pos.sun.lon);
+    return { phase: Math.floor((el + 22.5) / 45) % 8, sign: ch.pos.moon.sign, illum: Math.round((1 - Math.cos(el * Math.PI / 180)) * 50), elong: el };
+  }
+  function moonSVG(el) {
+    const k = Math.cos(el * Math.PI / 180), waxing = el < 180, r = 18, rx = Math.abs(k) * r;
+    const lit = waxing ? 1 : 0;
+    return `<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#3a1a1a"/>` +
+      `<path d="M20 2 A18 18 0 0 ${lit} 20 38 A${rx} 18 0 0 ${k > 0 ? (waxing ? 0 : 1) : (waxing ? 1 : 0)} 20 2Z" fill="#f7eddf"/></svg>`;
+  }
+  function renderHome() {
+    const host = $('[data-v=home]');
+    const m = moonNow();
+    const today = new Date().toISOString().slice(0, 10);
+    const dd = dailyDraw()[0], dc = DECK[dd.idx];
+    const r = rng(hashStr('rune' + today + store.get('salt', 1)));
+    const ri = Math.floor(r() * 24);
+    const cats = Object.keys(C.affirmations), cat = cats[Math.floor(r() * cats.length)];
+    const aff = C.affirmations[cat][Math.floor(r() * C.affirmations[cat].length)];
+    host.innerHTML = `<div class="hero"><h1>${t('homeTitle').replace(/(\S+)\.?$/, '<i>$1</i>')}</h1><p>${t('homeLead')}</p></div>
+      <div class="today">
+        <button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonIn} ${L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>
+        <button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>
+        <button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>
+        <button class="tcard" data-go2="aff"><div class="ic">願</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>
+      </div>
+      ${U.groups.map((g, gi) => gi === 0 ? '' : `<h3 class="ghead">${esc(g)}</h3><div class="grid4">${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
+        `<button class="gcard" data-go2="${id}"><span class="ch">${ch}</span><b>${esc(U.sec[id][0])}</b><span>${esc(U.sec[id][1])}</span></button>`).join('')}</div>`).join('')}
+      <button class="chatcta" data-go2="chat"><span class="ch">明</span><span><b>${esc(C.chat.name)}</b><i>${esc(U.sec.chat[1])}</i></span><span class="arr">→</span></button>
+      <p class="foot">${t('tagline')}<br>${t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>')}</p>`;
+    $$('[data-go2]', host).forEach(b => b.onclick = () => go(b.dataset.go2));
+  }
+  const RUNE_GLYPHS = ['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ','ᚾ','ᛁ','ᛃ','ᛇ','ᛈ','ᛉ','ᛊ','ᛏ','ᛒ','ᛖ','ᛗ','ᛚ','ᛜ','ᛞ','ᛟ'];
+
+  const API = {
+    $, $$, esc, store, go, get lang() { return lang; }, get L() { return L; }, get C() { return C; }, get U() { return U; }, t,
+    get birth() { return birth; }, birthCalc, birthForm, birthSummary, bindEdit, renderAll: () => renderAll(),
+    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, moonNow, RUNE_GLYPHS, get view() { return view; }
+  };
+  function renderAll() { renderHome(); renderChinese(); renderNatal(); renderTarot(); renderOracle(); EXT.forEach(x => x.render(API)); }
+
+  /* ---------- install ---------- */
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('#installBtn').hidden = false; });
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !standalone && /github\.io$/.test(location.hostname)) $('#installBtn').hidden = false;
+  $('#installBtn').onclick = async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; $('#installBtn').hidden = true; }
+    else { $('#modalText').textContent = t('installHint'); $('#modal').classList.add('on'); }
+  };
+  $('#modalOk').onclick = () => $('#modal').classList.remove('on');
+  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
+
+  $('#lang').onchange = e => setLang(e.target.value);
+  view = location.hash.slice(1) || 'home';
+  setLang(lang);
+  window.__koi = { go, castLine, get lines() { return lines; } };
+})();
