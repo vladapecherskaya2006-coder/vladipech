@@ -10,14 +10,19 @@
   /* ---------- language ---------- */
   const navLang = (navigator.language || 'en').slice(0, 2);
   let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de' })[navLang] || 'en');
-  let L = I18N[lang];
+  let L = I18N[lang], C, U;
   const t = k => L.ui[k];
   function setLang(l) {
     lang = l; L = I18N[l]; store.set('lang', l); document.documentElement.lang = l === 'uk' ? 'uk' : l;
+    C = Object.assign({}, CONTENT[l] || CONTENT.en);
+    U = UI2[l];
+    C.chat = Object.assign({}, (CONTENT[l] || CONTENT.en).chat, U.chat || {});
+    if (U.moonPhases) { C.moonPhases = U.moonPhases; C.moonAdvice = U.moonAdvice; }
     $('#lang').value = l;
-    $$('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
     $('#installBtn').textContent = t('install');
+    buildNav();
     renderAll();
+    go(view);
   }
 
   /* ---------- pond ---------- */
@@ -41,22 +46,36 @@
   addEventListener('pointermove', e => scene && scene.pointerMove(e.clientX, e.clientY), { passive: true });
   addEventListener('pointerdown', e => {
     if (!scene) return;
-    if (e.target.closest('.sheet,.gcard,nav,header,.lines,.oracle-ui button,input,select,button,.modal')) return;
+    if (e.target.closest('.sheet,.gcard,nav,header,aside,.today,.lines,.oracle-ui button,input,select,button,textarea,.modal')) return;
     scene.pointerDown(e.clientX, e.clientY);
     if (view === 'oracle') castLine();
   });
 
   /* ---------- navigation ---------- */
   let view = 'home';
-  function go(v) {
-    view = v;
-    $$('.view').forEach(s => s.classList.toggle('on', s.dataset.v === v));
-    $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === v));
-    $('#oracleUI').hidden = v !== 'oracle';
-    $('#main').scrollTop = 0;
-    if (location.hash !== '#' + v) history.replaceState(null, '', v === 'home' ? location.pathname : '#' + v);
+  const IDS = SECTIONS.map(s => s[0]);
+  // one <section> per id
+  IDS.forEach(id => { if (!document.querySelector(`.view[data-v="${id}"]`)) { const s = document.createElement('section'); s.className = 'view'; s.dataset.v = id; $('#main').appendChild(s); } });
+  function buildNav() {
+    const btn = ([id, ch]) => `<button data-go="${id}" class="${id === view ? 'on' : ''}" aria-label="${esc(U.sec[id][1])}"><span class="ch">${ch}</span><span class="lb">${esc(U.sec[id][0])}</span></button>`;
+    $('nav.tabs .wrap').innerHTML = SECTIONS.map(btn).join('');
+    $('#rail').innerHTML = U.groups.map((g, gi) => `<div class="rg"><small>${esc(g)}</small>${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
+      `<button data-go="${id}" class="${id === view ? 'on' : ''}"><span class="ch">${ch}</span><span><b>${esc(U.sec[id][0])}</b><i>${esc(U.sec[id][1])}</i></span></button>`).join('')}</div>`).join('');
+    $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   }
-  $$('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.go));
+  function go(v) {
+    if (!IDS.includes(v)) v = 'home';
+    const prev = view; view = v;
+    $$('.view').forEach(s => s.classList.toggle('on', s.dataset.v === v));
+    $$('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
+    const nb = $(`nav.tabs [data-go="${v}"]`); if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: 'nearest', inline: 'center' });
+    $('#oracleUI').hidden = v !== 'oracle';
+    if (prev !== v) $('#main').scrollTop = 0;
+    document.body.dataset.view = v;
+    EXT.forEach(x => x.onShow && x.onShow(v, prev));
+    if (location.hash !== '#' + v) history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v);
+  }
+  const EXT = window.KOI_EXT || [];
 
   /* ---------- birth data ---------- */
   let birth = store.get('birth', null); // {date:'YYYY-MM-DD', time:'HH:MM'|null, place:{name,lat,lon,tz}}
@@ -344,16 +363,47 @@
   }
 
   /* ---------- Home ---------- */
+  function moonNow() {
+    const d = new Date(), ch = Astro.chart({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), lat: null, lon: 0 });
+    const el = Astro.norm(ch.pos.moon.lon - ch.pos.sun.lon);
+    return { phase: Math.floor((el + 22.5) / 45) % 8, sign: ch.pos.moon.sign, illum: Math.round((1 - Math.cos(el * Math.PI / 180)) * 50), elong: el };
+  }
+  function moonSVG(el) {
+    const k = Math.cos(el * Math.PI / 180), waxing = el < 180, r = 18, rx = Math.abs(k) * r;
+    const lit = waxing ? 1 : 0;
+    return `<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#3a1a1a"/>` +
+      `<path d="M20 2 A18 18 0 0 ${lit} 20 38 A${rx} 18 0 0 ${k > 0 ? (waxing ? 0 : 1) : (waxing ? 1 : 0)} 20 2Z" fill="#f7eddf"/></svg>`;
+  }
   function renderHome() {
     const host = $('[data-v=home]');
-    const ch = ['命', '星', '牌', '易'], go2 = ['chinese', 'natal', 'tarot', 'oracle'], tab = ['tabChinese', 'tabNatal', 'tabTarot', 'tabOracle'];
+    const m = moonNow();
+    const today = new Date().toISOString().slice(0, 10);
+    const dd = dailyDraw()[0], dc = DECK[dd.idx];
+    const r = rng(hashStr('rune' + today + store.get('salt', 1)));
+    const ri = Math.floor(r() * 24);
+    const cats = Object.keys(C.affirmations), cat = cats[Math.floor(r() * cats.length)];
+    const aff = C.affirmations[cat][Math.floor(r() * C.affirmations[cat].length)];
     host.innerHTML = `<div class="hero"><h1>${t('homeTitle').replace(/(\S+)\.?$/, '<i>$1</i>')}</h1><p>${t('homeLead')}</p></div>
-      <div class="grid4">${ch.map((c, i) => `<button class="gcard" data-go2="${go2[i]}"><span class="ch">${c}</span><b>${t(tab[i])}</b><span>${t('homeCards')[i]}</span></button>`).join('')}</div>
+      <div class="today">
+        <button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonIn} ${L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>
+        <button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>
+        <button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>
+        <button class="tcard" data-go2="aff"><div class="ic">願</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>
+      </div>
+      ${U.groups.map((g, gi) => gi === 0 ? '' : `<h3 class="ghead">${esc(g)}</h3><div class="grid4">${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
+        `<button class="gcard" data-go2="${id}"><span class="ch">${ch}</span><b>${esc(U.sec[id][0])}</b><span>${esc(U.sec[id][1])}</span></button>`).join('')}</div>`).join('')}
+      <button class="chatcta" data-go2="chat"><span class="ch">明</span><span><b>${esc(C.chat.name)}</b><i>${esc(U.sec.chat[1])}</i></span><span class="arr">→</span></button>
       <p class="foot">${t('tagline')}<br>${t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>')}</p>`;
     $$('[data-go2]', host).forEach(b => b.onclick = () => go(b.dataset.go2));
   }
+  const RUNE_GLYPHS = ['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ','ᚾ','ᛁ','ᛃ','ᛇ','ᛈ','ᛉ','ᛊ','ᛏ','ᛒ','ᛖ','ᛗ','ᛚ','ᛜ','ᛞ','ᛟ'];
 
-  function renderAll() { renderHome(); renderChinese(); renderNatal(); renderTarot(); renderOracle(); }
+  const API = {
+    $, $$, esc, store, go, get lang() { return lang; }, get L() { return L; }, get C() { return C; }, get U() { return U; }, t,
+    get birth() { return birth; }, birthCalc, birthForm, birthSummary, bindEdit, renderAll: () => renderAll(),
+    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, moonNow, RUNE_GLYPHS, get view() { return view; }
+  };
+  function renderAll() { renderHome(); renderChinese(); renderNatal(); renderTarot(); renderOracle(); EXT.forEach(x => x.render(API)); }
 
   /* ---------- install ---------- */
   let deferred = null;
@@ -366,10 +416,10 @@
     else { $('#modalText').textContent = t('installHint'); $('#modal').classList.add('on'); }
   };
   $('#modalOk').onclick = () => $('#modal').classList.remove('on');
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
 
   $('#lang').onchange = e => setLang(e.target.value);
+  view = location.hash.slice(1) || 'home';
   setLang(lang);
-  const h = location.hash.slice(1); go(['chinese', 'natal', 'tarot', 'oracle'].includes(h) ? h : 'home');
   window.__koi = { go, castLine, get lines() { return lines; } };
 })();

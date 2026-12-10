@@ -1,0 +1,459 @@
+/* Koi Oracle — extended sections: chat, matrix, runes, dreams, transurfing, meditation, affirmations, witch, minerals */
+(function () {
+  const EXT = window.KOI_EXT = window.KOI_EXT || [];
+  let A; // app API
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const host = id => document.querySelector(`.view[data-v="${id}"]`);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const SPEECH = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', uk: 'uk-UA' };
+  const sheet = (id, ch, inner) => `<div class="sheet"><h2>${esc(A.U.sec[id][0])} · ${ch}</h2><p class="lead">${esc(A.U.sec[id][1])}</p>${A.U.contentNote && id !== 'chat' ? `<p class="cnote">${esc(A.U.contentNote)}</p>` : ''}${inner}</div>`;
+  const srcBlock = idxs => `<details class="src"><summary>${esc(A.U.sourcesTitle)}</summary><ul>${idxs.map(i => `<li>${esc(A.C.srcList[i])}</li>`).join('')}</ul></details>`;
+  const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const red = n => { while (n > 22) n = String(n).split('').reduce((a, b) => a + +b, 0); return n; };
+  const dsum = n => String(n).split('').reduce((a, b) => a + +b, 0);
+  const arcName = n => A.L.tarot.major[n % 22][0];
+  function speak(text) {
+    try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[A.lang]; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { }
+  }
+
+  /* ================= MATRIX ================= */
+  function matrixCalc(y, m, d) {
+    const a = red(d), b = m, c = red(dsum(y)), dd = red(a + b + c), e = red(a + b + c + dd);
+    const f = red(a + b), g = red(b + c), h = red(c + dd), i = red(dd + a);
+    const sky = red(b + dd), earth = red(a + c), personal = red(sky + earth);
+    const male = red(f + h), female = red(g + i), social = red(male + female), spirit = red(personal + social);
+    return { A: a, B: b, C: c, D: dd, E: e, F: f, G: g, H: h, I: i, sky, earth, personal, male, female, social, spirit };
+  }
+  function matrixSVG(M) {
+    const S = 320, c = S / 2, R = 120, r2 = 85;
+    const pts = { A: [c - R, c], B: [c, c - R], C: [c + R, c], D: [c, c + R], F: [c - r2, c - r2], G: [c + r2, c - r2], H: [c + r2, c + r2], I: [c - r2, c + r2], E: [c, c] };
+    let s = `<svg class="mx" viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
+    s += `<polygon points="${['A', 'B', 'C', 'D'].map(k => pts[k].join(',')).join(' ')}" fill="none" stroke="#b3111b" stroke-width="1.5"/>`;
+    s += `<polygon points="${['F', 'G', 'H', 'I'].map(k => pts[k].join(',')).join(' ')}" fill="none" stroke="#c8922e" stroke-width="1.2"/>`;
+    s += `<line x1="${pts.A[0]}" y1="${c}" x2="${pts.C[0]}" y2="${c}" stroke="rgba(34,16,16,.15)"/><line x1="${c}" y1="${pts.B[1]}" x2="${c}" y2="${pts.D[1]}" stroke="rgba(34,16,16,.15)"/>`;
+    for (const k of Object.keys(pts)) {
+      const [x, y] = pts[k], big = k === 'E', main = 'ABCD'.includes(k);
+      s += `<circle cx="${x}" cy="${y}" r="${big ? 26 : main ? 21 : 17}" fill="${big ? '#b3111b' : main ? '#fff' : '#fbf4ea'}" stroke="${main || big ? '#b3111b' : '#c8922e'}" stroke-width="2"/>`;
+      s += `<text x="${x}" y="${y + (big ? 8 : 6)}" text-anchor="middle" font-family="Crimson,serif" font-size="${big ? 22 : main ? 18 : 15}" font-weight="600" fill="${big ? '#f7eddf' : '#221010'}">${M[k]}</text>`;
+    }
+    const lab = { A: [c - R, c + 38], B: [c, c - R - 28], C: [c + R, c + 38], D: [c, c + R + 38] };
+    for (const k in lab) s += `<text x="${lab[k][0]}" y="${lab[k][1]}" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#7a5a52">${k}</text>`;
+    return s + '</svg>';
+  }
+  function renderMatrix() {
+    const h = host('matrix'), C = A.C, U = A.U;
+    h.innerHTML = sheet('matrix', '數', `<p class="note">${esc(C.matrixIntro)}</p><div id="mxBody"></div>${srcBlock([2])}`);
+    const body = $('#mxBody', h);
+    if (!A.birth) { const w = document.createElement('div'); body.appendChild(w); A.birthForm(w, A.renderAll); return; }
+    const [y, m, d] = A.birth.date.split('-').map(Number);
+    const M = matrixCalc(y, m, d);
+    const row = (k) => { const n = M[k], ar = C.arcana[n]; const p = C.matrixPos[k];
+      return `<div class="card mxrow"><div class="mxn">${n}</div><div><h5>${esc(p[0])} — ${esc(arcName(n))}</h5><p class="note">${esc(p[1])}</p>
+      <p><b>${esc(U.plus)}:</b> ${esc(ar[0])}</p><p><b>${esc(U.minus)}:</b> ${esc(ar[1])}</p>
+      ${k === 'C' || k === 'E' ? `<p><b>${esc(U.moneyL)}:</b> ${esc(ar[2])}</p>` : ''}${k === 'A' || k === 'E' ? `<p><b>${esc(U.loveL)}:</b> ${esc(ar[3])}</p>` : ''}</div></div>`; };
+    const prow = k => { const n = M[k], p = C.matrixPos[k]; return `<div class="card mxrow"><div class="mxn s">${n}</div><div><h5>${esc(p[0])} — ${esc(arcName(n))}</h5><p class="note">${esc(p[1])}</p><p>${esc(C.arcana[n][0])}</p></div></div>`; };
+    body.innerHTML = A.birthSummary() + matrixSVG(M) +
+      `<h3>${esc(U.matrixMain)}</h3>${['E', 'A', 'B', 'C', 'D'].map(row).join('')}
+       <h3>${esc(U.purposes)}</h3><div class="mxp">${['sky', 'earth', 'personal', 'male', 'female', 'social', 'spirit'].map(prow).join('')}</div>`;
+    A.bindEdit(body);
+  }
+
+  /* ================= RUNES ================= */
+  const NOREV = new Set([6, 8, 9, 10, 11, 12, 15, 21, 22]);
+  let runeDraw = null, runeMode = 'three';
+  function castRunes(n) {
+    const pool = [...Array(24).keys()], out = [];
+    for (let k = 0; k < n; k++) { const i = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; out.push({ i, rev: !NOREV.has(i) && Math.random() < 0.35 }); }
+    return out;
+  }
+  function runeText(r, posLabel) {
+    const R = A.C.runes[r.i];
+    return { glyph: A.RUNE_GLYPHS[r.i], name: R[0], key: R[1], text: r.rev && R[3] ? R[3] : R[2], rev: r.rev, advice: R[4], pos: posLabel };
+  }
+  function renderRunes() {
+    const h = host('runes'), C = A.C, U = A.U;
+    const spreads = C.runeSpreads;
+    const labels = { one: [spreads.one], three: spreads.three.split(': ')[1].split(' · '), five: spreads.five.split(': ')[1].split(' · ') };
+    const n = { one: 1, three: 3, five: 5 }[runeMode];
+    const tiles = runeDraw ? runeDraw.map((r, k) => { const x = runeText(r, labels[runeMode][k]); return `<div class="rtile ${r.rev ? 'rev' : ''}" style="animation-delay:${k * 0.18}s"><span>${x.glyph}</span><small>${esc(x.name)}</small></div>`; }).join('') :
+      Array.from({ length: n }, () => '<div class="rtile back"><span>ᛟ</span></div>').join('');
+    const reading = runeDraw ? runeDraw.map((r, k) => { const x = runeText(r, labels[runeMode][k]);
+      return `<div class="card"><h5>${runeMode !== 'one' ? esc(x.pos) + ' — ' : ''}<span class="rg">${x.glyph}</span> ${esc(x.name)} <span class="note">· ${esc(x.key)}${x.rev ? ' · ' + esc(U.reversed) : ''}${NOREV.has(r.i) ? ' · ' + esc(U.noRev) : ''}</span></h5><p>${esc(x.text)}</p><p><b>${esc(U.advice)}:</b> ${esc(x.advice)}</p></div>`; }).join('') : '';
+    h.innerHTML = sheet('runes', '符', `<div class="seg">${['one', 'three', 'five'].map(k => `<button data-m="${k}" class="${runeMode === k ? 'on' : ''}">${esc(spreads[k].split(':')[0])}</button>`).join('')}</div>
+      <div class="rbag">${tiles}</div><div style="text-align:center"><button class="btn" id="rCast">${esc(runeDraw ? U.again : U.cast)}</button></div>
+      <div class="reading">${reading}</div><p class="note">${esc(C.runeSource)}</p>${srcBlock([3])}`);
+    $$('.seg button', h).forEach(b => b.onclick = () => { runeMode = b.dataset.m; runeDraw = null; renderRunes(); });
+    $('#rCast', h).onclick = () => { runeDraw = castRunes(n); renderRunes(); };
+  }
+
+  /* ================= DREAMS ================= */
+  function tokens(text) { return text.toLowerCase().replace(/ё/g, 'е').split(/[^a-zа-яіїєґäöüß'-]+/i).filter(Boolean); }
+  function matchStems(text, stems) {
+    const low = ' ' + text.toLowerCase().replace(/ё/g, 'е') + ' ', toks = tokens(text);
+    let first = Infinity;
+    for (let st of stems) {
+      st = st.toLowerCase().replace(/ё/g, 'е');
+      if (st.includes(' ')) { const p = low.indexOf(' ' + st); if (p >= 0) first = Math.min(first, p); continue; }
+      const exact = st.startsWith('='); if (exact) st = st.slice(1);
+      const k = toks.findIndex(w => exact ? w === st : w.startsWith(st));
+      if (k >= 0) first = Math.min(first, k * 10);
+    }
+    return first;
+  }
+  function interpretDream(text, recurring) {
+    const C = A.C;
+    const langs = Object.values(CONTENT);
+    const found = C.dreams.map((d, i) => ({ d, at: Math.min(...langs.map(L => L.dreams[i] ? matchStems(text, L.dreams[i][0]) : Infinity)) })).filter(x => x.at < Infinity).sort((a, b) => a.at - b.at).slice(0, 7).map(x => x.d);
+    const emos = Object.keys(C.dreamEmotions).filter(k => langs.some(L => L.dreamEmotions[k] && matchStems(text, L.dreamEmotions[k][0]) < Infinity)).map(k => C.dreamEmotions[k][1]);
+    return { found, emos, recurring };
+  }
+  function dreamHTML(res) {
+    const U = A.U, C = A.C;
+    if (!res.found.length && !res.emos.length) return `<div class="card">${esc(C.dreamNoMatch)}</div>`;
+    let s = '';
+    if (res.found.length) s += `<div class="card sum"><h5>${esc(U.overall)}</h5><p>${esc(U.dreamSum.replace('{list}', res.found.map(d => d[1].toLowerCase()).join(', ')))}</p></div>`;
+    if (res.emos.length) s += `<div class="card"><h5>${esc(U.feelKey)}</h5>${res.emos.map(e => `<p>${esc(e)}</p>`).join('')}</div>`;
+    if (res.found.length) s += `<h3>${esc(U.symbols)}</h3>` + res.found.map(d => `<div class="card dsym"><h5>${esc(d[1])}</h5><p>${esc(d[2])}</p><p><b>${esc(U.logic)}:</b> ${esc(d[3])}</p><p class="ask"><b>${esc(U.askYou)}:</b> ${esc(d[4])}</p></div>`).join('');
+    s += `<div class="card act"><h5>${esc(U.action)}</h5>${res.recurring ? `<p><b>${esc(U.recurring)}.</b></p>` : ''}<p>${esc(U.dreamAction)}</p></div>`;
+    return s;
+  }
+  function dreamText(res) {
+    const U = A.U, C = A.C;
+    if (!res.found.length && !res.emos.length) return C.dreamNoMatch;
+    let s = res.found.length ? U.dreamSum.replace('{list}', res.found.map(d => d[1].toLowerCase()).join(', ')) + '\n\n' : '';
+    res.emos.forEach(e => s += '**' + U.feelKey + '.** ' + e + '\n\n');
+    res.found.forEach(d => s += `**${d[1]}.** ${d[2]}\n${U.logic}: ${d[3]}\n${U.askYou}: ${d[4]}\n\n`);
+    return s + '**' + U.action + '.** ' + U.dreamAction;
+  }
+  let lastDream = null;
+  function renderDreams() {
+    const h = host('dreams'), C = A.C, U = A.U;
+    const hist = A.store.get('dreams', []);
+    h.innerHTML = sheet('dreams', '夢', `<p class="note">${esc(C.dreamIntro)}</p>
+      <textarea id="dText" rows="6" placeholder="${esc(U.dreamPh)}">${esc(lastDream ? lastDream.text : '')}</textarea>
+      <label class="check"><input type="checkbox" id="dRec" ${lastDream && lastDream.rec ? 'checked' : ''}> ${esc(U.recurring)}</label>
+      <button class="btn" id="dGo">${esc(U.interpret)}</button>
+      <div id="dOut">${lastDream ? dreamHTML(interpretDream(lastDream.text, lastDream.rec)) : ''}</div>
+      <details class="src"><summary>${esc(U.principles)}</summary><ol>${C.dreamPrinciples.map(p => `<li>${esc(p)}</li>`).join('')}</ol></details>
+      ${hist.length ? `<h3>${esc(U.history)}</h3>${hist.slice(0, 12).map((x, i) => `<button class="hist" data-i="${i}"><small>${esc(x.date)}</small> ${esc(x.text.slice(0, 80))}${x.text.length > 80 ? '…' : ''}</button>`).join('')}` : ''}
+      ${srcBlock([1])}`);
+    $('#dGo', h).onclick = () => {
+      const text = $('#dText', h).value.trim(); if (!text) return;
+      lastDream = { text, rec: $('#dRec', h).checked, date: new Date().toISOString().slice(0, 10) };
+      const hs = A.store.get('dreams', []); if (!hs.length || hs[0].text !== text) { hs.unshift(lastDream); A.store.set('dreams', hs.slice(0, 30)); }
+      renderDreams(); setTimeout(() => { const o = $('#dOut', h); o && o.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    };
+    $$('.hist', h).forEach(b => b.onclick = () => { lastDream = hist[+b.dataset.i]; renderDreams(); });
+  }
+
+  /* ================= TRANSURFING ================= */
+  function tsCard(p, open) {
+    const U = A.U;
+    return `<details class="card prac" ${open ? 'open' : ''}><summary><h5>${esc(p[0])}</h5><small>${esc(p[1])}</small></summary><p>${esc(p[2])}</p>
+      <p><b>${esc(U.steps)}:</b></p><ol>${p[3].map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note"><b>${esc(U.when)}:</b> ${esc(p[4])}</p></details>`;
+  }
+  function renderTs() {
+    const h = host('ts'), C = A.C;
+    h.innerHTML = sheet('ts', '道', `<p class="note">${esc(C.tsIntro)}</p>${C.ts.map((p, i) => tsCard(p, i === 0)).join('')}${srcBlock([0])}`);
+  }
+
+  /* ================= MEDITATION ================= */
+  let med = null; // running session
+  function stopMed() {
+    if (!med) return;
+    cancelAnimationFrame(med.raf); clearTimeout(med.to);
+    try { speechSynthesis.cancel(); } catch (e) { }
+    const au = med.audio; if (au) { try { au.gain.gain.setTargetAtTime(0, au.ctx.currentTime, 0.4); setTimeout(() => { try { au.ctx.close(); } catch (e) { } }, 1500); } catch (e) { } }
+    med = null;
+  }
+  function pondSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+      const gain = ctx.createGain(); gain.gain.value = 0;
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), og = ctx.createGain();
+      o1.frequency.value = 110; o2.frequency.value = 164.8; o1.type = o2.type = 'sine'; og.gain.value = 0.05;
+      src.connect(lp).connect(gain); o1.connect(og); o2.connect(og); og.connect(gain); gain.connect(ctx.destination);
+      src.start(); o1.start(); o2.start(); gain.gain.setTargetAtTime(0.35, ctx.currentTime, 1.5);
+      return { ctx, gain };
+    } catch (e) { return null; }
+  }
+  function renderMed() {
+    const h = host('med'), C = A.C, U = A.U;
+    stopMed();
+    const voice = A.store.get('medVoice', false), snd = A.store.get('medSound', true);
+    h.innerHTML = sheet('med', '靜', `<div class="medlist">${C.meditations.map((m, i) => `<button class="card medi" data-i="${i}"><span class="mm">${m[1]}<small>${esc(U.min)}</small></span><span><h5>${esc(m[0])}</h5><span class="note">${esc(m[3])}</span></span></button>`).join('')}</div>
+      <label class="check"><input type="checkbox" id="mVoice" ${voice ? 'checked' : ''}> ${esc(U.voice)}</label>
+      <label class="check"><input type="checkbox" id="mSound" ${snd ? 'checked' : ''}> ${esc(U.sound)}</label>${srcBlock([0, 1])}`);
+    $('#mVoice', h).onchange = e => A.store.set('medVoice', e.target.checked);
+    $('#mSound', h).onchange = e => A.store.set('medSound', e.target.checked);
+    $$('.medi', h).forEach(b => b.onclick = () => openMed(+b.dataset.i));
+  }
+  function openMed(i) {
+    const m = A.C.meditations[i], U = A.U, h = host('med');
+    stopMed();
+    h.innerHTML = `<div class="sheet medplay"><button class="link" id="mBack">← ${esc(A.U.sec.med[0])}</button><h2>${esc(m[0])}</h2><p class="lead">${esc(m[3])}</p>
+      <div class="breath"><div class="orb" id="mOrb"></div><div class="bl" id="mPhase">${esc(U.start)}</div></div>
+      <div class="mstep" id="mStep">${esc(m[4][0])}</div><div class="mtime" id="mTime">${m[1]}:00</div>
+      <div style="text-align:center"><button class="btn" id="mGo">${esc(U.start)}</button></div></div>`;
+    $('#mBack', h).onclick = () => { stopMed(); renderMed(); };
+    $('#mGo', h).onclick = () => {
+      if (med) { stopMed(); $('#mGo', h).textContent = U.start; return; }
+      $('#mGo', h).textContent = U.stop;
+      const total = m[1] * 60, steps = m[4], per = total / steps.length, [bi, bh, bo, bh2] = m[2], cyc = bi + bh + bo + bh2;
+      const t0 = performance.now(); let lastStep = -1;
+      med = { audio: A.store.get('medSound', true) ? pondSound() : null };
+      const orb = $('#mOrb', h), ph = $('#mPhase', h), st = $('#mStep', h), tm = $('#mTime', h);
+      const tick = () => {
+        if (!med) return;
+        const el = (performance.now() - t0) / 1000;
+        if (el >= total) { ph.textContent = '✓'; st.textContent = U.done; tm.textContent = '0:00'; orb.style.transform = 'scale(.7)'; if (A.store.get('medVoice', false)) speak(U.done); const a = med; med = { audio: a.audio }; stopMed(); $('#mGo', h).textContent = U.start; return; }
+        const k = Math.min(steps.length - 1, Math.floor(el / per));
+        if (k !== lastStep) { lastStep = k; st.textContent = steps[k]; st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); if (A.store.get('medVoice', false)) speak(steps[k]); }
+        const c = el % cyc; let sc, lab;
+        if (c < bi) { sc = 0.55 + 0.45 * (c / bi); lab = U.inhale; }
+        else if (c < bi + bh) { sc = 1; lab = U.hold; }
+        else if (c < bi + bh + bo) { sc = 1 - 0.45 * ((c - bi - bh) / bo); lab = U.exhale; }
+        else { sc = 0.55; lab = U.hold; }
+        orb.style.transform = `scale(${sc.toFixed(3)})`; ph.textContent = lab;
+        const left = Math.ceil(total - el); tm.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        med.raf = requestAnimationFrame(tick);
+      };
+      tick();
+    };
+  }
+
+  /* ================= AFFIRMATIONS ================= */
+  let affCat = null, affIdx = 0;
+  function renderAff() {
+    const h = host('aff'), C = A.C, U = A.U;
+    const cats = Object.keys(C.affirmations); if (!affCat) affCat = cats[0];
+    const favs = A.store.get('affFav', []), counts = A.store.get('affCnt', {});
+    const list = affCat === 'fav' ? favs : C.affirmations[affCat];
+    if (affIdx >= list.length) affIdx = 0;
+    const cur = list[affIdx];
+    h.innerHTML = sheet('aff', '願', `<p class="note">${esc(C.affIntro)}</p>
+      <div class="chips">${cats.map(k => `<button data-c="${k}" class="${affCat === k ? 'on' : ''}">${esc(C.affCats[k])}</button>`).join('')}<button data-c="fav" class="${affCat === 'fav' ? 'on' : ''}">★ ${esc(U.favs)}</button></div>
+      ${cur ? `<div class="affcard"><div class="seal2">願</div><p>${esc(cur)}</p><small>${esc(U.repeat)}: ${counts[cur] || 0}</small></div>
+      <div class="affbtns"><button class="btn ghost" id="aRep">× ${esc(U.repeat)}</button><button class="btn ghost" id="aSay">🔈 ${esc(U.readAloud)}</button><button class="btn ghost" id="aFav">${favs.includes(cur) ? '★' : '☆'} ${esc(U.fav)}</button><button class="btn" id="aNext">${esc(U.next)} →</button></div>` : `<div class="card">☆</div>`}
+      ${srcBlock([1])}`);
+    $$('.chips button', h).forEach(b => b.onclick = () => { affCat = b.dataset.c; affIdx = 0; renderAff(); });
+    if (!cur) return;
+    $('#aNext', h).onclick = () => { affIdx = (affIdx + 1) % list.length; renderAff(); };
+    $('#aSay', h).onclick = () => speak(cur);
+    $('#aRep', h).onclick = () => { counts[cur] = (counts[cur] || 0) + 1; A.store.set('affCnt', counts); renderAff(); };
+    $('#aFav', h).onclick = () => { const i = favs.indexOf(cur); i >= 0 ? favs.splice(i, 1) : favs.push(cur); A.store.set('affFav', favs); renderAff(); };
+  }
+
+  /* ================= WITCH ================= */
+  let witchCat = 'all';
+  function renderWitch() {
+    const h = host('witch'), C = A.C, U = A.U, m = A.moonNow();
+    const items = C.witch.filter(w => witchCat === 'all' || w[0] === witchCat);
+    h.innerHTML = sheet('witch', '巫', `<div class="card moonb"><div class="mph">${['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][m.phase]}</div><div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(U.moonIn)} ${esc(A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p></div></div>
+      <p class="note">${esc(C.witchIntro)}</p>
+      <div class="chips"><button data-c="all" class="${witchCat === 'all' ? 'on' : ''}">${esc(U.all)}</button>${Object.keys(C.witchCats).map(k => `<button data-c="${k}" class="${witchCat === k ? 'on' : ''}">${esc(C.witchCats[k])}</button>`).join('')}</div>
+      ${items.map(w => `<details class="card prac"><summary><h5>${esc(w[1])}</h5><small>${esc(C.witchCats[w[0]])} · ${esc(w[2])}</small></summary>
+        <p><b>${esc(U.need)}:</b> ${w[3].map(esc).join(', ')}</p><p><b>${esc(U.steps)}:</b></p><ol>${w[4].map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note"><b>${esc(U.note)}:</b> ${esc(w[5])}</p></details>`).join('')}`);
+    $$('.chips button', h).forEach(b => b.onclick = () => { witchCat = b.dataset.c; renderWitch(); });
+  }
+
+  /* ================= MINERALS ================= */
+  const MCOL = [['#f6c1cc', '#e89aab'], ['#9b6bc4', '#5e2f8a'], ['#f4f7fa', '#c9d6df'], ['#f3c64b', '#d99a1c'], ['#b8822a', '#5a3510'], ['#2b2b2b', '#0d0d0d'], ['#6fa36a', '#2f6a3a'], ['#3fae6a', '#13703b'], ['#eef1f7', '#a9c0dc'], ['#6c7a86', '#2e5d8a'], ['#2f9d5e', '#0d5a32'], ['#d8b24a', '#8a6a1c'], ['#7cc28f', '#3b8a52'], ['#7d7f84', '#2f3134'], ['#e8743b', '#a8321a'], ['#2443a8', '#0e1f66'], ['#56c1c4', '#2a8a96'], ['#2a2a2e', '#000'], ['#f0a93a', '#b05e10'], ['#fbf4ea', '#e0d3c0'], ['#9c1c2a', '#55070f'], ['#9a7cd6', '#3aa47a'], ['#fafafa', '#e4ddd2'], ['#1f9a5a', '#0b5c34']];
+  let minQ = '';
+  function renderMinerals() {
+    const h = host('minerals'), C = A.C, U = A.U;
+    h.innerHTML = sheet('minerals', '石', `<p class="note">${esc(C.minIntro)}</p><input class="search" id="mQ" placeholder="${esc(U.search)}" value="${esc(minQ)}"><div class="mgrid" id="mGrid"></div>${srcBlock([4])}`);
+    const draw = () => {
+      const q = minQ.toLowerCase();
+      $('#mGrid', h).innerHTML = C.minerals.map((m, i) => ({ m, i })).filter(({ m }) => !q || (m[0] + ' ' + m[5] + ' ' + m[6] + ' ' + m[3]).toLowerCase().includes(q)).map(({ m, i }) =>
+        `<details class="card mcard"><summary><span class="gem" style="background:radial-gradient(circle at 35% 30%,#fff8 0,#fff0 35%),linear-gradient(135deg,${MCOL[i][0]},${MCOL[i][1]})"></span><span><h5>${esc(m[0])}</h5><small>${esc(m[6])}</small></span></summary>
+        <table><tr><td>${esc(U.formula)}</td><td>${esc(m[1])}</td></tr><tr><td>${esc(U.mohs)}</td><td>${esc(m[2])}</td></tr><tr><td>${esc(U.color)}</td><td>${esc(m[3])}</td></tr><tr><td>${esc(U.origin)}</td><td>${esc(m[4])}</td></tr></table>
+        <p><b>${esc(U.lore)}:</b> ${esc(m[5])}</p><p><b>${esc(U.care)}:</b> ${esc(m[7])}</p></details>`).join('');
+    };
+    draw();
+    $('#mQ', h).oninput = e => { minQ = e.target.value; draw(); };
+  }
+
+  /* ================= CHAT: Ming Xin ================= */
+  let ai = null, aiChecked = false, chatTopic = 'general', pendingImgs = [], busy = false;
+  const chatLog = () => A.store.get('chat', []);
+  const saveLog = l => A.store.set('chat', l.slice(-60));
+  function checkAI() {
+    if (aiChecked) return; aiChecked = true;
+    try {
+      if (window.claude && typeof window.claude.use === 'function') {
+        window.claude.use('sample').then(s => { ai = s || null; updateStatus(); }).catch(() => { ai = null; updateStatus(); });
+      }
+    } catch (e) { ai = null; }
+  }
+  function updateStatus() { const s = $('#chatStatus'); if (s) { s.textContent = ai ? A.U.aiOn : A.U.aiOff; s.className = 'cst ' + (ai ? 'on' : ''); } const n = $('#offNote'); if (n) n.hidden = !!ai; }
+  function profileText() {
+    if (!A.birth) return 'Birth data: not given.';
+    try {
+      const c = A.birthCalc(), b = BaZi.bazi(c.local, c.utc);
+      const ch = Astro.chart({ ...c.utc, lat: c.noTime ? null : A.birth.place.lat, lon: A.birth.place.lon });
+      const sg = i => I18N.en.signs[i][0];
+      const [y, m, d] = A.birth.date.split('-').map(Number), M = matrixCalc(y, m, d);
+      return `Birth: ${A.birth.date} ${A.birth.time || '(time unknown)'} in ${A.birth.place.name}. Sun ${sg(ch.pos.sun.sign)}, Moon ${sg(ch.pos.moon.sign)}${ch.houses ? ', Ascendant ' + sg(Math.floor(ch.houses.asc / 30)) : ''}. ` +
+        `Planets: ${Astro.PLANETS.map(k => k + ' ' + sg(ch.pos[k].sign) + (ch.pos[k].house ? ' H' + ch.pos[k].house : '') + (ch.pos[k].retro ? ' R' : '')).join(', ')}. ` +
+        `BaZi: year animal ${b.animal} (${b.yearElement}), Day Master ${BaZi.STEMS[b.dayMaster]} (${b.dayMasterEl}, ${b.dayMasterYang ? 'yang' : 'yin'}), pillars ${b.pillars.map(p => p.stem + p.branch).join(' ')}, elements ${JSON.stringify(b.count)}. ` +
+        `Destiny Matrix (Ladini): personality ${M.A}, gifts ${M.B}, material ${M.C}, karmic tail ${M.D}, comfort zone ${M.E}, personal purpose ${M.personal}, social ${M.social}, spiritual ${M.spirit}.`;
+    } catch (e) { return 'Birth data present but could not compute.'; }
+  }
+  function sysPrompt() {
+    const m = A.moonNow(), langName = { ru: 'Russian', en: 'English', de: 'German', uk: 'Ukrainian' }[A.lang];
+    return `You are Ming Xin (明心, "clear heart"), the personal guide inside the Koi Oracle app by @vladipech.ai — a calm Chinese-inspired koi-pond world. You are warm, wise, precise and grounded.
+Knowledge you draw on: Chinese astrology and BaZi (Four Pillars, Day Master, five elements); Western astrology (tropical, Placidus); the Destiny Matrix by Natalia Ladini (22 arcana energies); Rider-Waite-Smith tarot; Elder Futhark runes (rune poems); I Ching (King Wen); dream interpretation following John Kehoe's "Mind Power" chapter on dreams (the dream is always about the dreamer, symbols are not literal, the feeling is the key, recurring dreams carry a message until understood, set an intention before sleep); Vadim Zeland's Reality Transurfing (importance, pendulums, slides, outer intention, coordination of intention, frailing, mirror of the world, Tufti's braid); meditation and breathing; affirmations in Kehoe's style (present tense, positive); gentle folk intention rituals (never anything that targets another person's will); minerals (state real geology — formula, Mohs hardness — and label energy properties as tradition).
+How you answer: in ${langName}. Be concrete, not generic: name the symbols you use and explain the logic of each interpretation (why this card/rune/symbol means this for THIS question). 120–250 words unless the user asks for more. Use short paragraphs, light **bold**, no headings. End with one gentle next step or one clarifying question.
+When the user wants a reading, ALWAYS call the tool (draw_tarot, cast_runes, cast_iching) — never invent a draw. For dreams, call dream_symbols with the dream text to ground the reading, then go deeper than the dictionary. If a photo is attached, describe what you see and interpret it within the chosen topic (palms, spreads, crystals, signs); if unsure what a stone is, say so.
+Boundaries: present esoteric content as tools for reflection, not facts. No medical, legal or investment certainty — suggest a professional for health, legal or money decisions. Never predict death, illness or disaster. If the user mentions self-harm, suicide or acute crisis: stop the reading, respond with care, and point to help (Austria: Telefonseelsorge 142, emergency 112, or local services).
+User profile: ${profileText()}
+Moon now: ${I18N.en.signs[m.sign][0]}, phase ${CONTENT.en.moonPhases[m.phase]} (${m.illum}% lit). Today: ${new Date().toISOString().slice(0, 10)}.
+Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
+  }
+  function toolsFor() {
+    return [
+      { name: 'draw_tarot', description: 'Draw real random tarot cards from the 78-card deck. Returns card names, upright/reversed and the app\'s meaning.', inputSchema: { type: 'object', properties: { count: { type: 'integer', minimum: 1, maximum: 5 } }, required: ['count'] },
+        execute: ({ count }) => A.drawCards(Math.max(1, Math.min(5, count || 1))).map(d => { const c = A.DECK[d.idx]; return { card: A.cardName(c), reversed: d.rev, meaning: A.cardMeaning(c, d.rev) }; }) },
+      { name: 'cast_runes', description: 'Cast real random Elder Futhark runes. Returns rune, keyword, reversed flag, meaning and advice.', inputSchema: { type: 'object', properties: { count: { type: 'integer', minimum: 1, maximum: 5 } }, required: ['count'] },
+        execute: ({ count }) => castRunes(Math.max(1, Math.min(5, count || 1))).map(r => { const x = runeText(r); return { rune: x.glyph + ' ' + x.name, keyword: x.key, reversed: x.rev, meaning: x.text, advice: x.advice }; }) },
+      { name: 'cast_iching', description: 'Cast an I Ching hexagram with the three-coin method. Returns primary hexagram, changing lines and the resulting hexagram.', inputSchema: { type: 'object', properties: {} },
+        execute: () => { const r = ichingCast(); return { primary: r.n1 + ' ' + A.L.hex[r.n1 - 1][0], text: A.L.hex[r.n1 - 1][1], changing_lines: r.mv, becomes: r.n2 ? r.n2 + ' ' + A.L.hex[r.n2 - 1][0] : null, becomes_text: r.n2 ? A.L.hex[r.n2 - 1][1] : null }; } },
+      { name: 'dream_symbols', description: 'Look up the dream symbols and emotions found in a dream text in the app\'s Kehoe-based dream dictionary.', inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
+        execute: ({ text }) => { const r = interpretDream(text || '', false); return { symbols: r.found.map(d => ({ symbol: d[1], meaning: d[2], logic: d[3], ask_yourself: d[4] })), emotions: r.emos }; } }
+    ];
+  }
+  function ichingCast() {
+    const lines = Array.from({ length: 6 }, () => [0, 0, 0].map(() => Math.random() < 0.5 ? 3 : 2).reduce((a, b) => a + b, 0));
+    const yang = lines.map(v => v % 2), mv = lines.map((v, i) => (v === 6 || v === 9) ? i + 1 : 0).filter(Boolean);
+    const n1 = A.hexNum(yang), ch = yang.map((y, i) => (lines[i] === 6 || lines[i] === 9) ? 1 - y : y);
+    return { n1, mv, n2: mv.length ? A.hexNum(ch) : null };
+  }
+  /* offline answer engine */
+  function offlineReply(text, hadImg) {
+    const C = A.C, CH = C.chat, U = A.U, low = text.toLowerCase();
+    if (Object.values(CONTENT).some(L => L.chat.crisisWords.some(w => low.includes(w)))) return CH.crisis || CONTENT.en.chat.crisis;
+    let topic = chatTopic;
+    if (topic === 'general') {
+      if (/сон|снил|сни|dream|traum|сонн|наснил/.test(low)) topic = 'dream';
+      else if (/деньг|денег|доход|заработ|финанс|богат|работ|money|income|job|career|geld|грош|робот/.test(low)) topic = 'money';
+      else if (/любов|любв|любим|отношен|парн|девуш|муж|жена|love|relationship|partner|boyfriend|girlfriend|liebe|кохан|стосун/.test(low)) topic = 'love';
+      else if (Object.values(CONTENT).some(L => Object.values(L.chat.feelWords).some(v => v[0].some(w => low.includes(w))))) topic = 'feel';
+    }
+    let out = hadImg ? (CH.photoOffline || CONTENT.en.chat.photoOffline) + '\n\n' : '';
+    const fmtCards = (arr, labels) => arr.map((d, i) => { const c = A.DECK[d.idx]; return `**${labels ? labels[i] + ' — ' : ''}${A.cardName(c)}${d.rev ? ' (' + U.reversed + ')' : ''}.** ${A.cardMeaning(c, d.rev)}`; }).join('\n\n');
+    const m = A.moonNow();
+    switch (topic) {
+      case 'dream': return out + (text.length < 12 ? C.dreamIntro : dreamText(interpretDream(text, /снова|опять|повтор|again|recurr|wieder/.test(low))));
+      case 'tarot': return out + fmtCards(A.drawCards(3), A.L.ui.positions) + '\n\n' + (CH.askNext || '');
+      case 'runes': { const rs = castRunes(3), lab = C.runeSpreads.three.split(': ')[1].split(' · ');
+        return out + rs.map((r, i) => { const x = runeText(r); return `**${lab[i]} — ${x.glyph} ${x.name}${x.rev ? ' (' + U.reversed + ')' : ''}.** ${x.text}\n${U.advice}: ${x.advice}`; }).join('\n\n'); }
+      case 'iching': { const r = ichingCast(); return out + `**${r.n1} · ${A.L.hex[r.n1 - 1][0]}.** ${A.L.hex[r.n1 - 1][1]}` + (r.n2 ? `\n\n${A.L.ui.moving}: ${r.mv.join(', ')}\n**${A.L.ui.becoming}: ${r.n2} · ${A.L.hex[r.n2 - 1][0]}.** ${A.L.hex[r.n2 - 1][1]}` : '\n\n' + A.L.ui.noMoving); }
+      case 'money': { const w = pick(C.witch.filter(x => x[0] === 'money')); return out + CH.money.replace('{aff}', pick(C.affirmations.money)).replace('{ritual}', w[1]).replace('{moon}', C.moonPhases[m.phase] + ': ' + C.moonAdvice[m.phase]); }
+      case 'love': { const w = pick(C.witch.filter(x => x[0] === 'love')); return out + CH.love.replace('{aff}', pick(C.affirmations.love)).replace('{ritual}', w[1]); }
+      case 'feel': { const fw = CH.feelWords || CONTENT.en.chat.feelWords; const hk = Object.keys(fw).find(k => Object.values(CONTENT).some(L => L.chat.feelWords[k][0].some(w => low.includes(w)))) || 'anxiety'; const hit = fw[hk];
+        return out + hit[1] + '\n\n«' + pick(C.affirmations.calm) + '»'; }
+      case 'chart': {
+        if (!A.birth) return out + A.U.birthNeeded;
+        const c = A.birthCalc(), b = BaZi.bazi(c.local, c.utc), ch = Astro.chart({ ...c.utc, lat: c.noTime ? null : A.birth.place.lat, lon: A.birth.place.lon });
+        const [y, mo, d] = A.birth.date.split('-').map(Number), M = matrixCalc(y, mo, d), sg = i => A.L.signs[i][0];
+        return out + `**${A.L.planets.sun[0]}: ${sg(ch.pos.sun.sign)}** — ${A.L.signs[ch.pos.sun.sign][1]}\n**${A.L.planets.moon[0]}: ${sg(ch.pos.moon.sign)}** — ${A.L.signs[ch.pos.moon.sign][1]}` +
+          (ch.houses ? `\n**${A.L.ui.ascendant}: ${sg(Math.floor(ch.houses.asc / 30))}**` : '') +
+          `\n\n**${A.L.animals[b.animal][0]} · ${A.L.elements[b.yearElement][0]}.** ${A.L.animals[b.animal][1]}\n**${A.L.ui.dayMaster}: ${BaZi.STEMS[b.dayMaster]}.** ${A.L.stems[b.dayMaster]}` +
+          `\n\n**${C.matrixPos.E[0]}: ${M.E} — ${arcName(M.E)}.** ${C.arcana[M.E][0]}\n**${C.matrixPos.personal[0]}: ${M.personal} — ${arcName(M.personal)}.** ${C.arcana[M.personal][0]}`;
+      }
+      case 'ts': { const keys = [['важн', 'import', 'wicht'], ['маятн', 'pendul', 'pendel'], ['слайд', 'slide'], ['цел', 'goal', 'ziel'], ['неудач', 'fail', 'плох'], ['фрейл', 'frail', 'люд', 'people'], ['зеркал', 'mirror', 'spiegel'], ['намерен', 'intent', 'absicht'], ['сил', 'energ', 'устал', 'tired'], ['кос', 'braid', 'тафти', 'tufti'], ['автопилот', 'autopilot', 'осознан', 'aware'], ['достоин', 'deserve', 'позволя', 'allow']];
+        let k = keys.findIndex(ks => ks.some(w => low.includes(w))); if (k < 0) k = Math.floor(Math.random() * C.ts.length);
+        const p = C.ts[k]; return out + `**${p[0]}** (${p[1]})\n${p[2]}\n\n${p[3].map((s, i) => (i + 1) + ') ' + s).join('\n')}\n\n${U.when}: ${p[4]}`; }
+      default: { const d = A.drawCards(1)[0], c = A.DECK[d.idx];
+        return out + (CH.general || CONTENT.en.chat.general) + `\n\n**${A.cardName(c)}${d.rev ? ' (' + U.reversed + ')' : ''}.** ${A.cardMeaning(c, d.rev)}\n\n«${pick(C.affirmations.self)}»\n\n${CH.askNext || ''}`; }
+    }
+  }
+  function bubble(msg) {
+    return `<div class="msg ${msg.role}">${msg.role === 'assistant' ? '<span class="av">明</span>' : ''}<div class="bb">${msg.imgs ? msg.imgs.map(u => `<img src="${esc(u)}" alt="">`).join('') : ''}${msg.img && !msg.imgs ? '<span class="note">🖼</span> ' : ''}${md(msg.text)}</div></div>`;
+  }
+  function renderChat() {
+    checkAI();
+    const h = host('chat'), CH = A.C.chat, U = A.U;
+    const log = chatLog();
+    h.innerHTML = `<div class="sheet chat"><div class="chead"><div class="cav">明</div><div><h2>${esc(CH.name)}</h2><span id="chatStatus" class="cst">${esc(ai ? U.aiOn : U.aiOff)}</span></div><div class="sp"></div><button class="link" id="cClear">${esc(CH.clear || 'New')}</button></div>
+      <p class="note" id="offNote" ${ai ? 'hidden' : ''}>${esc(CH.offlineNote)}</p>
+      <div class="msgs" id="cMsgs">${bubble({ role: 'assistant', text: CH.welcome })}${log.map(bubble).join('')}</div>
+      <div class="chips topics">${Object.entries(CH.topics).map(([k, v]) => `<button data-tp="${k}" class="${chatTopic === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>
+      <div class="prev" id="cPrev"></div>
+      <div class="composer"><label class="cbtn" title="${esc(U.photo)}">📷<input type="file" id="cFile" accept="image/*" multiple hidden></label>
+      <textarea id="cIn" rows="1" placeholder="${esc(CH.placeholder)}"></textarea><button class="cbtn send" id="cSend" aria-label="${esc(U.send)}">➤</button></div></div>`;
+    const msgs = $('#cMsgs', h), inp = $('#cIn', h);
+    const scroll = () => { msgs.scrollTop = msgs.scrollHeight; };
+    setTimeout(scroll, 30);
+    $$('.topics button', h).forEach(b => b.onclick = () => { chatTopic = b.dataset.tp; $$('.topics button', h).forEach(x => x.classList.toggle('on', x === b)); inp.focus(); });
+    $('#cClear', h).onclick = () => { saveLog([]); pendingImgs = []; renderChat(); };
+    inp.oninput = () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; };
+    inp.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); send(); } };
+    $('#cFile', h).onchange = async e => {
+      for (const f of [...e.target.files].slice(0, 3)) pendingImgs.push(await shrink(f));
+      e.target.value = ''; drawPrev();
+    };
+    const drawPrev = () => { const p = $('#cPrev', h); p.innerHTML = pendingImgs.map((x, i) => `<span><img src="${x.url}" alt=""><button data-i="${i}">×</button></span>`).join(''); $$('button', p).forEach(b => b.onclick = () => { pendingImgs.splice(+b.dataset.i, 1); drawPrev(); }); };
+    drawPrev();
+    $('#cSend', h).onclick = send;
+    async function send() {
+      const text = inp.value.trim(); if ((!text && !pendingImgs.length) || busy) return;
+      busy = true; inp.value = ''; inp.style.height = 'auto';
+      const imgs = pendingImgs; pendingImgs = []; drawPrev();
+      const log = chatLog();
+      const um = { role: 'user', text: text || '🖼', img: imgs.length > 0 };
+      log.push(um); saveLog(log);
+      msgs.insertAdjacentHTML('beforeend', bubble({ ...um, imgs: imgs.map(x => x.url) }));
+      msgs.insertAdjacentHTML('beforeend', `<div class="msg assistant typing"><span class="av">明</span><div class="bb"><span class="dots"><i></i><i></i><i></i></span> ${esc(A.C.chat.thinking || '')}</div></div>`);
+      scroll();
+      const tb = msgs.lastElementChild.querySelector('.bb');
+      let reply = '';
+      if (ai) {
+        try {
+          const hist = log.slice(-16).map(x => ({ role: x.role, content: x.text + (x.img ? ' [photo attached]' : '') }));
+          while (hist.length && hist[0].role !== 'user') hist.shift();
+          const fixed = []; for (const m of hist) { if (fixed.length && fixed[fixed.length - 1].role === m.role) fixed[fixed.length - 1].content += '\n\n' + m.content; else fixed.push({ ...m }); }
+          fixed[0].content = sysPrompt() + '\n\n---\nUser message:\n' + fixed[0].content;
+          const opts = { cache: false, tools: toolsFor(), onText: ({ text }) => { tb.innerHTML = md(text); scroll(); } };
+          if (imgs.length) { try { const lim = await ai.limits(); if (lim && lim.images) opts.images = imgs.map(x => x.blob); } catch (e) { } }
+          const r = await ai(fixed, opts);
+          reply = r.text;
+        } catch (e) {
+          if (e && e.code === 'not_granted') { ai = null; updateStatus(); }
+          reply = (e && e.text) || offlineReply(text, imgs.length > 0);
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 700 + Math.random() * 600));
+        reply = offlineReply(text, imgs.length > 0);
+      }
+      msgs.lastElementChild.classList.remove('typing'); tb.innerHTML = md(reply);
+      const l2 = chatLog(); l2.push({ role: 'assistant', text: reply }); saveLog(l2);
+      busy = false; scroll();
+    }
+  }
+  function shrink(file) {
+    return new Promise(res => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, 1024 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b => res({ blob: b, url: c.toDataURL('image/jpeg', 0.6) }), 'image/jpeg', 0.85);
+      };
+      img.onerror = () => res({ blob: file, url: '' });
+      img.src = url;
+    });
+  }
+
+  EXT.push({
+    render(api) { A = api; renderChat(); renderMatrix(); renderRunes(); renderDreams(); renderTs(); renderMed(); renderAff(); renderWitch(); renderMinerals(); },
+    onShow(v, prev) { if (prev === 'med' && v !== 'med') { stopMed(); renderMed(); } if (v === 'chat') { const m = $('#cMsgs'); if (m) m.scrollTop = m.scrollHeight; } }
+  });
+  window.KoiExtTest = { matrixCalc, interpretDream: (t) => interpretDream(t, false), offlineReply: (t) => offlineReply(t, false), setTopic: t => chatTopic = t };
+})();

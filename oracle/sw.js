@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v1';
+const V = 'koi-oracle-v2';
 const FILES = [
   './',
   'css/style.css',
@@ -19,10 +19,14 @@ const FILES = [
   'img/sanke_sh.webp',
   'index.html',
   'js/app.js',
+  'js/app2.js',
   'js/astro.js',
   'js/bazi.js',
   'js/cards.js',
   'js/cities.js',
+  'js/content_en.js',
+  'js/content_ru.js',
+  'js/i18n2.js',
   'js/i18n_de.js',
   'js/i18n_en.js',
   'js/i18n_ru.js',

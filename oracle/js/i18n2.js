@@ -1,0 +1,88 @@
+/* UI strings for the extended sections (all 4 languages). Content falls back to EN for DE/UK. */
+window.SECTIONS = [
+ // id, icon, group
+ ['home', '池', 0], ['chat', '明', 0],
+ ['chinese', '命', 1], ['natal', '星', 1], ['matrix', '數', 1],
+ ['tarot', '牌', 2], ['runes', '符', 2], ['oracle', '易', 2],
+ ['dreams', '夢', 3], ['ts', '道', 3], ['med', '靜', 3], ['aff', '願', 3], ['witch', '巫', 3], ['minerals', '石', 3]
+];
+window.UI2 = {
+ru: {
+ groups: ['Пруд', 'Ты', 'Гадание', 'Путь'],
+ sec: { home: ['Пруд', 'Главная'], chat: ['Мин Синь', 'Личный помощник'], chinese: ['Китай', 'Животное, стихия, Ба Цзы'], natal: ['Натал', 'Натальная карта'], matrix: ['Матрица', 'Матрица судьбы'], tarot: ['Таро', 'Карта дня и расклад'], runes: ['Руны', 'Старший Футарк'], oracle: ['Оракул', 'И-Цзин кои'], dreams: ['Сонник', 'Толкование снов'], ts: ['Трансерфинг', 'Практики Зеланда'], med: ['Медитации', 'Дыхание и визуализация'], aff: ['Аффирмации', 'Слова-намерения'], witch: ['Ведьма', 'Советы и ритуалы'], minerals: ['Минералы', 'Камни и их силы'] },
+ homeTitle2: 'Всё о тебе — в одном пруду', moonNow: 'Луна сейчас', moonIn: 'в знаке', cardToday: 'Карта дня', runeToday: 'Руна дня', affToday: 'Аффирмация дня',
+ draw: 'Вытянуть', cast: 'Бросить руны', again: 'Ещё раз', reversed: 'перевёрнута', advice: 'Совет', noRev: 'не переворачивается',
+ interpret: 'Растолковать сон', dreamPh: 'Опиши сон: где ты был(а), кто был рядом, что происходило и что ты чувствовал(а)…', symbols: 'Символы твоего сна', logic: 'Логика', askYou: 'Спроси себя', feelKey: 'Ключ — чувство', overall: 'Общий смысл', action: 'Что сделать (по Кехо)', principles: 'Принципы толкования', recurring: 'Этот сон повторяется', dreamAction: 'Перед сном скажи себе: «Сегодня я пойму, что хочет сказать мне этот сон». Утром запиши первое, что вспомнишь. Если сон повторяется — значит, послание ещё не услышано; когда поймёшь его и сделаешь шаг наяву, сон уйдёт.', dreamSum: 'Главные темы: {list}. Сон говорит о тебе и твоём нынешнем состоянии — это не предсказание, а подсказка подсознания.', history: 'Мои сны',
+ steps: 'Шаги', when: 'Когда применять', book: 'Источник', need: 'Понадобится', time: 'Время', note: 'Традиция',
+ start: 'Начать', stop: 'Стоп', inhale: 'Вдох', hold: 'Пауза', exhale: 'Выдох', min: 'мин', voice: 'Озвучивать шаги', sound: 'Звук пруда', done: 'Практика завершена. Побудь в тишине ещё немного.',
+ next: 'Следующая', readAloud: 'Прочитать вслух', fav: 'В избранное', favs: 'Избранное', repeat: 'Повторено', all: 'Все',
+ formula: 'Формула', mohs: 'Твёрдость (Моос)', color: 'Цвет', origin: 'Месторождения', lore: 'Традиция', use: 'Для чего', care: 'Факт и уход', search: 'Поиск камня…',
+ matrixCalc: 'Рассчитать', plus: 'В плюсе', minus: 'В минусе', moneyL: 'Деньги', loveL: 'Отношения', matrixMain: 'Главные энергии', purposes: 'Предназначения',
+ send: 'Отправить', photo: 'Фото', aiOn: 'ИИ подключён', aiOff: 'Офлайн-режим', topic: 'Тема',
+ contentNote: '', sourcesTitle: 'Источники', birthNeeded: 'Для этого раздела нужна дата рождения.'
+},
+en: {
+ groups: ['Pond', 'You', 'Divination', 'Path'],
+ sec: { home: ['Pond', 'Home'], chat: ['Ming Xin', 'Personal guide'], chinese: ['Chinese', 'Animal, element, BaZi'], natal: ['Natal', 'Natal chart'], matrix: ['Matrix', 'Destiny Matrix'], tarot: ['Tarot', 'Daily card & spread'], runes: ['Runes', 'Elder Futhark'], oracle: ['Oracle', 'Koi I Ching'], dreams: ['Dreams', 'Dream interpretation'], ts: ['Transurfing', 'Zeland\'s practices'], med: ['Meditation', 'Breath & visualisation'], aff: ['Affirmations', 'Words of intention'], witch: ['Witch', 'Tips & rituals'], minerals: ['Minerals', 'Stones & their powers'] },
+ homeTitle2: 'Everything about you — in one pond', moonNow: 'Moon now', moonIn: 'in', cardToday: 'Card of the day', runeToday: 'Rune of the day', affToday: 'Affirmation of the day',
+ draw: 'Draw', cast: 'Cast runes', again: 'Again', reversed: 'reversed', advice: 'Advice', noRev: 'not reversible',
+ interpret: 'Interpret dream', dreamPh: 'Describe your dream: where you were, who was there, what happened and what you felt…', symbols: 'Symbols in your dream', logic: 'Logic', askYou: 'Ask yourself', feelKey: 'Key — the feeling', overall: 'Overall meaning', action: 'What to do (per Kehoe)', principles: 'Principles of interpretation', recurring: 'This dream recurs', dreamAction: 'Before sleep tell yourself: "Tonight I will understand what this dream is telling me." In the morning write down the first thing you remember. If a dream recurs, its message hasn\'t been heard yet; once you understand it and take a step in waking life, the dream will go.', dreamSum: 'Main themes: {list}. The dream is about you and your current state — not a prediction, but a hint from your subconscious.', history: 'My dreams',
+ steps: 'Steps', when: 'When to use', book: 'Source', need: 'You\'ll need', time: 'Timing', note: 'Tradition',
+ start: 'Start', stop: 'Stop', inhale: 'Inhale', hold: 'Hold', exhale: 'Exhale', min: 'min', voice: 'Read steps aloud', sound: 'Pond sound', done: 'Practice complete. Stay in the silence a little longer.',
+ next: 'Next', readAloud: 'Read aloud', fav: 'Favourite', favs: 'Favourites', repeat: 'Repeated', all: 'All',
+ formula: 'Formula', mohs: 'Hardness (Mohs)', color: 'Colour', origin: 'Deposits', lore: 'Tradition', use: 'Used for', care: 'Fact & care', search: 'Search a stone…',
+ matrixCalc: 'Calculate', plus: 'In balance', minus: 'Out of balance', moneyL: 'Money', loveL: 'Relationships', matrixMain: 'Main energies', purposes: 'Purposes',
+ send: 'Send', photo: 'Photo', aiOn: 'AI connected', aiOff: 'Offline mode', topic: 'Topic',
+ contentNote: '', sourcesTitle: 'Sources', birthNeeded: 'This section needs your birth date.'
+},
+de: {
+ groups: ['Teich', 'Du', 'Orakel', 'Weg'],
+ sec: { home: ['Teich', 'Start'], chat: ['Ming Xin', 'Persönliche Begleiterin'], chinese: ['China', 'Tier, Element, BaZi'], natal: ['Radix', 'Geburtshoroskop'], matrix: ['Matrix', 'Schicksalsmatrix'], tarot: ['Tarot', 'Tageskarte & Legung'], runes: ['Runen', 'Älteres Futhark'], oracle: ['Orakel', 'Koi-I-Ging'], dreams: ['Träume', 'Traumdeutung'], ts: ['Transurfing', 'Zelands Praktiken'], med: ['Meditation', 'Atem & Visualisierung'], aff: ['Affirmationen', 'Worte der Absicht'], witch: ['Hexe', 'Tipps & Rituale'], minerals: ['Mineralien', 'Steine & ihre Kräfte'] },
+ homeTitle2: 'Alles über dich — in einem Teich', moonNow: 'Mond jetzt', moonIn: 'in', cardToday: 'Tageskarte', runeToday: 'Rune des Tages', affToday: 'Affirmation des Tages',
+ draw: 'Ziehen', cast: 'Runen werfen', again: 'Nochmal', reversed: 'umgekehrt', advice: 'Rat', noRev: 'nicht umkehrbar',
+ interpret: 'Traum deuten', dreamPh: 'Beschreibe deinen Traum: wo du warst, wer da war, was geschah und was du gefühlt hast…', symbols: 'Symbole deines Traums', logic: 'Logik', askYou: 'Frag dich', feelKey: 'Schlüssel — das Gefühl', overall: 'Gesamtbedeutung', action: 'Was tun (nach Kehoe)', principles: 'Prinzipien der Deutung', recurring: 'Dieser Traum wiederholt sich', dreamAction: 'Sag dir vor dem Schlafen: „Heute verstehe ich, was mir dieser Traum sagen will.“ Schreib morgens das Erste auf, woran du dich erinnerst. Wiederholt sich ein Traum, ist seine Botschaft noch nicht gehört; wenn du sie verstehst und im Wachleben einen Schritt machst, verschwindet er.', dreamSum: 'Hauptthemen: {list}. Der Traum handelt von dir und deinem jetzigen Zustand — keine Vorhersage, sondern ein Hinweis des Unterbewusstseins.', history: 'Meine Träume',
+ steps: 'Schritte', when: 'Wann anwenden', book: 'Quelle', need: 'Du brauchst', time: 'Zeitpunkt', note: 'Tradition',
+ start: 'Start', stop: 'Stopp', inhale: 'Einatmen', hold: 'Halten', exhale: 'Ausatmen', min: 'Min', voice: 'Schritte vorlesen', sound: 'Teichklang', done: 'Übung beendet. Bleib noch einen Moment in der Stille.',
+ next: 'Weiter', readAloud: 'Vorlesen', fav: 'Favorit', favs: 'Favoriten', repeat: 'Wiederholt', all: 'Alle',
+ formula: 'Formel', mohs: 'Härte (Mohs)', color: 'Farbe', origin: 'Vorkommen', lore: 'Tradition', use: 'Wofür', care: 'Fakt & Pflege', search: 'Stein suchen…',
+ matrixCalc: 'Berechnen', plus: 'Im Gleichgewicht', minus: 'Aus dem Gleichgewicht', moneyL: 'Geld', loveL: 'Beziehungen', matrixMain: 'Hauptenergien', purposes: 'Bestimmungen',
+ send: 'Senden', photo: 'Foto', aiOn: 'KI verbunden', aiOff: 'Offline-Modus', topic: 'Thema',
+ contentNote: 'Die Inhalte dieses Bereichs sind vorerst auf Englisch — die deutsche Fassung folgt.', sourcesTitle: 'Quellen', birthNeeded: 'Für diesen Bereich brauchst du dein Geburtsdatum.'
+},
+uk: {
+ groups: ['Ставок', 'Ти', 'Ворожіння', 'Шлях'],
+ sec: { home: ['Ставок', 'Головна'], chat: ['Мін Сінь', 'Особистий помічник'], chinese: ['Китай', 'Тварина, стихія, Ба Цзи'], natal: ['Натал', 'Натальна карта'], matrix: ['Матриця', 'Матриця долі'], tarot: ['Таро', 'Карта дня і розклад'], runes: ['Руни', 'Старший Футарк'], oracle: ['Оракул', 'І-Цзин коі'], dreams: ['Сонник', 'Тлумачення снів'], ts: ['Трансерфінг', 'Практики Зеланда'], med: ['Медитації', 'Дихання і візуалізація'], aff: ['Афірмації', 'Слова-наміри'], witch: ['Відьма', 'Поради й ритуали'], minerals: ['Мінерали', 'Камені та їхня сила'] },
+ homeTitle2: 'Усе про тебе — в одному ставку', moonNow: 'Місяць зараз', moonIn: 'у знаку', cardToday: 'Карта дня', runeToday: 'Руна дня', affToday: 'Афірмація дня',
+ draw: 'Витягнути', cast: 'Кинути руни', again: 'Ще раз', reversed: 'перевернута', advice: 'Порада', noRev: 'не перевертається',
+ interpret: 'Розтлумачити сон', dreamPh: 'Опиши сон: де ти був(ла), хто був поруч, що відбувалося і що ти відчував(ла)…', symbols: 'Символи твого сну', logic: 'Логіка', askYou: 'Запитай себе', feelKey: 'Ключ — почуття', overall: 'Загальний зміст', action: 'Що зробити (за Кехо)', principles: 'Принципи тлумачення', recurring: 'Цей сон повторюється', dreamAction: 'Перед сном скажи собі: «Сьогодні я зрозумію, що хоче сказати мені цей сон». Уранці запиши перше, що згадаєш. Якщо сон повторюється — послання ще не почуте; коли зрозумієш його і зробиш крок наяву, сон піде.', dreamSum: 'Головні теми: {list}. Сон про тебе і твій нинішній стан — це не передбачення, а підказка підсвідомості.', history: 'Мої сни',
+ steps: 'Кроки', when: 'Коли застосовувати', book: 'Джерело', need: 'Знадобиться', time: 'Час', note: 'Традиція',
+ start: 'Почати', stop: 'Стоп', inhale: 'Вдих', hold: 'Пауза', exhale: 'Видих', min: 'хв', voice: 'Озвучувати кроки', sound: 'Звук ставка', done: 'Практику завершено. Побудь у тиші ще трохи.',
+ next: 'Наступна', readAloud: 'Прочитати вголос', fav: 'В обране', favs: 'Обране', repeat: 'Повторено', all: 'Усі',
+ formula: 'Формула', mohs: 'Твердість (Моос)', color: 'Колір', origin: 'Родовища', lore: 'Традиція', use: 'Для чого', care: 'Факт і догляд', search: 'Пошук каменю…',
+ matrixCalc: 'Розрахувати', plus: 'У плюсі', minus: 'У мінусі', moneyL: 'Гроші', loveL: 'Стосунки', matrixMain: 'Головні енергії', purposes: 'Призначення',
+ send: 'Надіслати', photo: 'Фото', aiOn: 'ШІ підключено', aiOff: 'Офлайн-режим', topic: 'Тема',
+ contentNote: 'Тексти цього розділу поки англійською — українська версія буде згодом.', sourcesTitle: 'Джерела', birthNeeded: 'Для цього розділу потрібна дата народження.'
+}
+};
+window.UI2.de.chat = {
+ name: 'Ming Xin',
+ welcome: 'Hallo. Ich bin Ming Xin, 明心 — „das klare Herz“.\n\nIch bin deine persönliche Begleiterin in diesem stillen Teich: Astrologie und BaZi, Schicksalsmatrix, Tarot und Runen, Träume, Transurfing-Praktiken und Meditation.\n\nIch bin hier, um dir Klarheit zu schenken: zu sehen, was geschieht, zu verstehen, woher es kommt, und den nächsten behutsamen Schritt zu wählen.\n\nErzähl mir, was dir auf dem Herzen liegt, oder wähle unten ein Thema. Du kannst auch ein Foto schicken — eine Legung, eine Handfläche, einen Kristall oder ein Zeichen, das dir aufgefallen ist.',
+ topics: { general: 'Jede Frage', dream: 'Träume', tarot: 'Tarot', runes: 'Runen', iching: 'I Ging', love: 'Liebe & Beziehung', money: 'Geld & Arbeit', feel: 'Gefühle', chart: 'Mein Horoskop', ts: 'Transurfing' },
+ placeholder: 'Schreib Ming Xin…',
+ offlineNote: 'Offline-Modus: Ich antworte aus dem Wissen der App. Freies Gespräch mit KI und Fotodeutung gibt es in der Version mit KI.',
+ thinking: 'Ming Xin blickt in den Teich…',
+ clear: 'Neues Gespräch'
+};
+window.UI2.uk.chat = {
+ name: 'Мін Сінь',
+ welcome: 'Вітаю. Я — Мін Сінь, 明心, що означає «ясне серце».\n\nЯ твій особистий провідник у цьому тихому ставку: астрологія і Ба Цзи, матриця долі, Таро й руни, сни, практики Трансерфінгу та медитації.\n\nЯ тут, щоб допомогти тобі внести ясність: побачити, що відбувається, зрозуміти, звідки це прийшло, і обрати наступний дбайливий крок.\n\nРозкажи, що в тебе на серці, або обери тему нижче. Можеш надіслати фото — розкладу, долоні, кристала чи знаку, який тебе зачепив.',
+ topics: { general: 'Будь-яке питання', dream: 'Сонник', tarot: 'Таро', runes: 'Руни', iching: 'І-Цзин', love: 'Кохання і стосунки', money: 'Гроші й робота', feel: 'Емоції й почуття', chart: 'Моя карта', ts: 'Трансерфінг' },
+ placeholder: 'Напиши Мін Сінь…',
+ offlineNote: 'Офлайн-режим: відповідаю на основі знань застосунку. Вільна розмова з ШІ та розбір фото працюють у версії з підключеним ШІ.',
+ thinking: 'Мін Сінь дивиться у ставок…',
+ clear: 'Нова розмова'
+};
+window.UI2.de.moonPhases = ['Neumond', 'Zunehmende Sichel', 'Erstes Viertel', 'Zunehmender Mond', 'Vollmond', 'Abnehmender Mond', 'Letztes Viertel', 'Abnehmende Sichel'];
+window.UI2.de.moonAdvice = ['Zeit für Absichten und neue Wünsche.', 'Säe Samen: beginne kleine Dinge.', 'Handle, überwinde Widerstand.', 'Zeit der Anziehung: Geld, Liebe, Wachstum.', 'Höhepunkt der Energie: Dankbarkeit, Bilanz, Fülle-Rituale.', 'Lass Überflüssiges los, gib, vergib.', 'Reinigung und Ordnung.', 'Ruhe, Stille, Vorbereitung auf den neuen Zyklus.'];
+window.UI2.uk.moonPhases = ['Молодик', 'Молодий серп', 'Перша чверть', 'Зростаючий Місяць', 'Повня', 'Спадний Місяць', 'Остання чверть', 'Старий серп'];
+window.UI2.uk.moonAdvice = ['Час намірів і нових бажань.', 'Сій зерна: починай маленькі справи.', 'Дій, долай опір.', 'Час притягання: гроші, кохання, зростання.', 'Пік енергії: вдячність, підсумки, ритуали достатку.', 'Відпускай зайве, віддавай, прощай.', 'Очищення і наведення ладу.', 'Відпочинок, тиша, підготовка до нового циклу.'];
