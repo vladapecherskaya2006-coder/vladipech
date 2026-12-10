@@ -373,14 +373,29 @@
     for (let k = 0; k < n && pool.length; k++) out.push({ idx: pool.splice(Math.floor(Math.random() * pool.length), 1)[0], rev: Math.random() < 0.3 });
     return out;
   }
-  function cardDeep(d, pos) {
+  const MAJ_EL = ['air', 'air', 'water', 'earth', 'fire', 'earth', 'air', 'water', 'fire', 'earth', 'fire', 'air', 'water', 'water', 'fire', 'earth', 'fire', 'air', 'water', 'fire', 'fire', 'earth'];
+  const SUIT_EL = { wands: 'fire', cups: 'water', swords: 'air', coins: 'earth' };
+  const SIGN_EL = ['fire', 'earth', 'air', 'water'];
+  function sunElement() { try { if (!birth) return null; const c = birthCalc(); return SIGN_EL[Astro.chart({ ...c.utc, lat: null, lon: 0 }).pos.sun.sign % 4]; } catch (e) { return null; } }
+  function dayReading(d) {
+    const c = DECK[d.idx], X = C, AL = X.areaL;
+    if (!AL) return '';
+    let w, l, n, q;
+    if (c.major) [w, l, n, q] = X.majorsToday[c.i];
+    else { const R = X.rankToday[c.rank], S = X.suitArea[c.suit]; w = `${R[0]} — ${S[0]}.`; l = `${R[1]}: ${S[1]}.`; n = `${R[2]} — ${S[2]}.`; q = R[3]; }
+    const el = c.major ? MAJ_EL[c.i] : SUIT_EL[c.suit], se = sunElement();
+    const you = se ? (el === se ? X.elemYou.same.replace('{e}', X.elNames[el]) : X.elemYou.diff.replace('{e}', X.elNames[el]).replace('{s}', X.elNames[se])) : '';
+    return `<div class="areas"><div><b>${esc(AL.work)}</b><span>${esc(w)}</span></div><div><b>${esc(AL.love)}</b><span>${esc(l)}</span></div><div><b>${esc(AL.inner)}</b><span>${esc(n)}</span></div></div>
+      ${you ? `<p class="you"><b>${esc(AL.forYou)}:</b> ${esc(you)}</p>` : ''}<p class="qday"><b>${esc(AL.q)}:</b> ${esc(q)}</p>`;
+  }
+  function cardDeep(d, pos, full) {
     const c = DECK[d.idx], X = C;
     let logic, advice = '';
     if (c.major) { logic = X.majorsDeep[c.i][0]; advice = X.majorsDeep[c.i][1]; }
     else { const S = X.suitsDeep[c.suit]; logic = `${S[0]} (${S[1]}) — ${S[2]}. ${X.ranksDeep[c.rank]}`; }
     return `<div class="card tread ${c.major ? 'maj' : 's-' + c.suit}"><small class="pos">${pos ? esc(pos) : ''}</small><h5>${esc(cardName(c))}${d.rev ? ` <span class="rv">↺ ${t('reversed')}</span>` : ''}</h5>
       <p><b>${esc(X.meaning)}:</b> ${esc(cardMeaning(c, d.rev))}</p><p><b>${esc(X.logic)}:</b> ${esc(logic)}${d.rev ? ' ' + esc(X.revNote) : ''}</p>
-      ${pos ? `<p class="note">${esc(X.inPos.replace('{p}', pos))}: ${esc(X.posHint[pos] || '')}</p>` : ''}${advice ? `<p class="ask"><b>${esc(X.adviceL)}:</b> ${esc(advice)}</p>` : ''}</div>`;
+      ${pos ? `<p class="note">${esc(X.inPos.replace('{p}', pos))}: ${esc(X.posHint[pos] || '')}</p>` : ''}${full ? dayReading(d) : ''}${advice ? `<p class="ask"><b>${esc(X.adviceL)}:</b> ${esc(advice)}</p>` : ''}</div>`;
   }
   function tarotSummary(all) {
     const X = C, maj = all.filter(d => DECK[d.idx].major).length, rev = all.filter(d => d.rev).length;
@@ -406,7 +421,7 @@
       ${tarotDraw ? `${tQ && tSpread !== 'day' ? `<p class="yq"><b>${esc(X.yourQ)}:</b> «${esc(tQ)}»</p>` : ''}
       <div class="deck n${n}">${tarotDraw.map((d, i) => flip(d, i, n === 1 ? 'one' : '')).join('')}</div>
       <p class="note" style="text-align:center">${!allOpen ? t('tapReveal') + (n > 1 ? ` · <button class="link" id="tAll">${esc(X.openAll)}</button>` : '') : ''}</p>
-      <div class="reading">${tarotDraw.map((d, i) => opened.has(i) ? cardDeep(d, labels[i]) : '').join('')}</div>
+      <div class="reading">${tarotDraw.map((d, i) => opened.has(i) ? cardDeep(d, labels[i], n <= 3) : '').join('')}</div>
       ${allOpen && n > 1 ? `<div class="card sum"><h5>${esc(X.summary)}</h5>${tarotSummary([...tarotDraw, ...clar.flatMap(x => x.cards)])}</div>` : ''}
       ${clar.map(x => `<h3>${esc(X.clarLabel)}${x.q ? ': «' + esc(x.q) + '»' : ''}</h3><div class="deck small">${x.cards.map(d => { const c = DECK[d.idx]; return `<div class="mini ${d.rev ? 'rev' : ''}">${Cards.cardSVG(c, cardName(c))}</div>`; }).join('')}</div>${x.cards.map(d => cardDeep(d, X.clarLabel)).join('')}`).join('')}
       ${allOpen ? `<div class="card clar"><h5>${esc(X.clarify)}</h5><input class="search" id="tCq" placeholder="${esc(X.clarifyPh)}"><div class="affbtns">${[1, 2, 3].map(k => `<button class="btn ghost" data-add="${k}">${esc(X['add' + k])}</button>`).join('')}</div>
@@ -458,13 +473,22 @@
     const yang = lines.map(v => v % 2 ? 1 : 0), moving = lines.map(v => v === 6 || v === 9);
     const n1 = hexNum(yang), changed = yang.map((y, i) => moving[i] ? 1 - y : y), n2 = moving.some(Boolean) ? hexNum(changed) : null;
     const fig = (ys, mv) => `<div class="hexfig">${ys.map((y, i) => lnHTML(y, mv && mv[i])).join('')}</div>`;
-    const block = (n, ys, mv, label) => `<div class="card hexrow">${fig(ys, mv)}<div style="flex:1;min-width:180px"><small class="note">${label}</small>
-      <div class="hexnum">${n} · ${L.hex[n - 1][0]}</div><p style="margin:6px 0 0;line-height:1.45">${L.hex[n - 1][1]}</p></div></div>`;
+    const X = C, IL = X.ichL, TG = X.trigrams;
+    const tri = ys => { const lo = triIdx(ys.slice(0, 3)), up = triIdx(ys.slice(3, 6)); return { lo: TG[lo], up: TG[up] }; };
+    const block = (n, ys, mv, label, main) => {
+      const D = X.hexDeep ? X.hexDeep[n - 1] : null, T = tri(ys);
+      return `<div class="card hexcard"><div class="hexrow">${fig(ys, mv)}<div style="flex:1;min-width:180px"><small class="note">${label}</small>
+        <div class="hexnum">${n} · ${esc(L.hex[n - 1][0])}</div><p class="hexq">${esc(L.hex[n - 1][1])}</p></div></div>
+        ${IL ? `<div class="trig"><div><span class="tg">${T.up[1]}</span><b>${esc(IL.upper)}: ${esc(T.up[0])}</b><small>${esc(T.up[2])}</small></div><div><span class="tg">${T.lo[1]}</span><b>${esc(IL.lower)}: ${esc(T.lo[0])}</b><small>${esc(T.lo[2])}</small></div></div>
+        <p class="note">${esc(IL.logicIntro)} ${esc(T.up[0])} + ${esc(T.lo[0])}.</p>` : ''}
+        ${D ? `<p><b>${esc(IL.meaning)}:</b> ${esc(D[0])}</p>${main ? `<div class="areas"><div><b>${esc(IL.work)}</b><span>${esc(D[2])}</span></div><div><b>${esc(IL.love)}</b><span>${esc(D[3])}</span></div></div>` : ''}<p class="ask"><b>${esc(IL.advice)}:</b> ${esc(D[1])}</p>` : ''}</div>`;
+    };
     const mvList = moving.map((m, i) => m ? i + 1 : null).filter(Boolean);
-    host.innerHTML = `<div class="sheet"><h2>${t('oracleTitle')} · 易</h2>${q ? `<p class="lead">“${esc(q)}”</p>` : ''}
-      ${block(n1, yang, moving, t('primary'))}
-      <p class="note">${mvList.length ? t('moving') + ': ' + mvList.join(', ') : t('noMoving')}</p>
-      ${n2 ? block(n2, changed, null, t('becoming')) : ''}
+    host.innerHTML = `<div class="sheet"><h2>${t('oracleTitle')} · 易</h2>${U.contentNote ? `<p class="cnote">${esc(U.contentNote)}</p>` : ''}
+      ${q ? `<p class="yq"><b>${esc(IL ? IL.yourQ : t('question'))}:</b> «${esc(q)}»</p>` : ''}
+      ${block(n1, yang, moving, t('primary'), true)}
+      ${mvList.length ? `<div class="card"><h5>${esc(IL ? IL.lines : t('moving'))}: ${mvList.join(', ')}</h5>${IL ? `<ul>${mvList.map(k => `<li>${esc(X.linePos[k - 1])}</li>`).join('')}</ul>` : ''}</div>` : `<p class="note">${t('noMoving')}</p>`}
+      ${n2 ? `<h3>${esc(IL ? IL.future : t('becoming'))}</h3>${block(n2, changed, null, t('becoming'), false)}` : ''}
       <div style="text-align:center"><button class="btn" id="oReset">${t('reset')}</button></div><p class="note">${t('disclaimer')}</p></div>`;
     $('#oReset').onclick = () => { lines = []; lastCoins = null; renderOracle(); $('#main').scrollTop = 0; };
   }

@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v5';
+const V = 'koi-oracle-v6';
 const FILES = [
   './',
   'css/style.css',
@@ -29,7 +29,14 @@ const FILES = [
   'js/i18n_en.js',
   'js/i18n_ru.js',
   'js/i18n_uk.js',
+  'js/med_en.js',
+  'js/med_ru.js',
+  'js/read_en.js',
+  'js/read_ru.js',
   'js/scene.js',
+  'js/sound.js',
+  'js/ts_en.js',
+  'js/ts_ru.js',
   'manifest.webmanifest',
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

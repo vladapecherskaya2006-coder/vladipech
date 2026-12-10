@@ -87,7 +87,10 @@
     const tiles = runeDraw ? runeDraw.map((r, k) => { const x = runeText(r, labels[runeMode][k]); return `<div class="rtile ${r.rev ? 'rev' : ''}" style="animation-delay:${k * 0.18}s"><span>${x.glyph}</span><small>${esc(x.name)}</small></div>`; }).join('') :
       Array.from({ length: n }, () => '<div class="rtile back"><span>ᛟ</span></div>').join('');
     const reading = runeDraw ? runeDraw.map((r, k) => { const x = runeText(r, labels[runeMode][k]);
-      return `<div class="card"><h5>${runeMode !== 'one' ? esc(x.pos) + ' — ' : ''}<span class="rg">${x.glyph}</span> ${esc(x.name)} <span class="note">· ${esc(x.key)}${x.rev ? ' · ' + esc(U.reversed) : ''}${NOREV.has(r.i) ? ' · ' + esc(U.noRev) : ''}</span></h5><p>${esc(x.text)}</p><p><b>${esc(U.advice)}:</b> ${esc(x.advice)}</p></div>`; }).join('') : '';
+      const RD = (C.runeDeep || CONTENT.en.runeDeep)[r.i], RL = C.runeDeepL || CONTENT.en.runeDeepL;
+      return `<div class="card rread"><h5>${runeMode !== 'one' ? `<small class="pos">${esc(x.pos)}</small>` : ''}<span class="rg big">${x.glyph}</span> ${esc(x.name)} <span class="note">· ${esc(x.key)}${x.rev ? ' · ' + esc(U.reversed) : ''}${NOREV.has(r.i) ? ' · ' + esc(U.noRev) : ''}</span></h5>
+        <p>${esc(x.text)}</p>${RD ? `<p class="note"><b>${esc(RL.ctx)}:</b> ${esc(RD[0])}</p><div class="areas"><div><b>${esc(RL.work)}</b><span>${esc(RD[1])}</span></div><div><b>${esc(RL.love)}</b><span>${esc(RD[2])}</span></div><div><b>${esc(RL.inner)}</b><span>${esc(RD[3])}</span></div></div>` : ''}
+        <p class="ask"><b>${esc(U.advice)}:</b> ${esc(x.advice)}</p></div>`; }).join('') : '';
     h.innerHTML = sheet('runes', '符', `<div class="seg">${['one', 'three', 'five'].map(k => `<button data-m="${k}" class="${runeMode === k ? 'on' : ''}">${esc(spreads[k].split(':')[0])}</button>`).join('')}</div>
       <div class="rbag">${tiles}</div><div style="text-align:center"><button class="btn" id="rCast">${esc(runeDraw ? U.again : U.cast)}</button></div>
       <div class="reading">${reading}</div><p class="note">${esc(C.runeSource)}</p>${srcBlock([3])}`);
@@ -161,45 +164,148 @@
     return `<details class="card prac" ${open ? 'open' : ''}><summary><h5>${esc(p[0])}</h5><small>${esc(p[1])}</small></summary><p>${esc(p[2])}</p>
       <p><b>${esc(U.steps)}:</b></p><ol>${p[3].map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note"><b>${esc(U.when)}:</b> ${esc(p[4])}</p></details>`;
   }
+  function tsDeepCard(p, i) {
+    const T = A.C.tsL || CONTENT.en.tsL;
+    return `<details class="card prac tsd" ${i === 0 ? 'open' : ''}><summary><h5><span class="tsn">${i + 1}</span> ${esc(p.t)}</h5><small>${esc(p.src)}</small></summary>
+      <div class="tsb"><h6>${esc(T.what)}</h6><p>${esc(p.what)}</p><h6>${esc(T.why)}</h6><p>${esc(p.why)}</p><h6>${esc(T.how)}</h6><p>${esc(p.how)}</p>
+      <h6>${esc(T.steps)}</h6><ol>${p.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      <h6>${esc(T.err)}</h6><ul>${p.err.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="tsex"><b>${esc(T.ex)}:</b> ${esc(p.ex)}</div></div></details>`;
+  }
   function renderTs() {
     const h = host('ts'), C = A.C;
-    h.innerHTML = sheet('ts', '道', `<p class="note">${esc(C.tsIntro)}</p>${C.ts.map((p, i) => tsCard(p, i === 0)).join('')}${srcBlock([0])}`);
+    const deep = C.tsDeep || CONTENT.en.tsDeep;
+    h.innerHTML = sheet('ts', '道', `<p class="note">${esc(C.tsIntro)}</p>${deep ? deep.map(tsDeepCard).join('') : C.ts.map((p, i) => tsCard(p, i === 0)).join('')}${srcBlock([0])}`);
   }
 
   /* ================= MEDITATION ================= */
-  let med = null; // running session
+  let med = null; // running breathing practice
   function stopMed() {
     if (!med) return;
     cancelAnimationFrame(med.raf); clearTimeout(med.to);
     try { speechSynthesis.cancel(); } catch (e) { }
-    const au = med.audio; if (au) { try { au.gain.gain.setTargetAtTime(0, au.ctx.currentTime, 0.4); setTimeout(() => { try { au.ctx.close(); } catch (e) { } }, 1500); } catch (e) { } }
+    if (med.sound) KoiSound.stop(1.5);
     med = null;
   }
-  function pondSound() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-      let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
-      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
-      const gain = ctx.createGain(); gain.gain.value = 0;
-      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), og = ctx.createGain();
-      o1.frequency.value = 110; o2.frequency.value = 164.8; o1.type = o2.type = 'sine'; og.gain.value = 0.05;
-      src.connect(lp).connect(gain); o1.connect(og); o2.connect(og); og.connect(gain); gain.connect(ctx.destination);
-      src.start(); o1.start(); o2.start(); gain.gain.setTargetAtTime(0.35, ctx.currentTime, 1.5);
-      return { ctx, gain };
-    } catch (e) { return null; }
+  /* --- narration: Claude voice when available, else device voice --- */
+  const Voice = {
+    tts: null, checked: false,
+    init() { if (this.checked) return; this.checked = true; try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('tts').then(t => { this.tts = t || null; }).catch(() => { }); } catch (e) { } },
+    best() {
+      try {
+        const code = SPEECH[A.lang].slice(0, 2), vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code));
+        return vs.find(v => /natural|neural|premium|enhanced|google|siri|milena|yuri|katya|samantha|anna|svetlana/i.test(v.name)) || vs[0] || null;
+      } catch (e) { return null; }
+    },
+    browser(text) {
+      return new Promise(res => {
+        let done = false; const fin = () => { if (!done) { done = true; res(); } };
+        if (!('speechSynthesis' in window)) return setTimeout(fin, 1500 + text.length * 70);
+        try { const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[A.lang]; u.rate = 0.82; const v = this.best(); if (v) u.voice = v; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); } catch (e) { fin(); }
+        setTimeout(fin, 3000 + text.length * 130);
+      });
+    },
+    speak(text) {
+      if (this.tts) return this.tts.speak(text, { voice: 'airy', rate: 0.82, language: A.lang === 'uk' ? 'uk' : A.lang }).catch(e => { if (e && e.code === 'not_granted') this.tts = null; return this.browser(text); });
+      return this.browser(text);
+    },
+    stop() { try { this.tts && this.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+  };
+  let medTab = 'listen', medKind = 'all', listening = null, sleepTimer = null;
+  const LL = () => A.C.listenL || CONTENT.en.listenL;
+  const approxMin = m => Math.max(1, Math.round((m.steps.reduce((a, s) => a + s[1] + s[0].length * 0.075, 0)) / 60));
+  function setSleepTimer(min) {
+    clearTimeout(sleepTimer); sleepTimer = null; A.store.set('sleepMin', min);
+    if (min > 0) sleepTimer = setTimeout(() => { stopListen(); KoiSound.fadeOut(20); renderMedIfOpen(); }, min * 60000);
+  }
+  function stopListen() { if (listening) { listening.cancel = true; listening = null; } Voice.stop(); }
+  function renderMedIfOpen() { if (A.view === 'med') renderMed(); }
+  const wait = (ms, tok) => new Promise(r => { const t0 = Date.now(); const iv = setInterval(() => { if (tok.cancel || Date.now() - t0 >= ms) { clearInterval(iv); r(); } }, 200); });
+  async function runListen(idx, from) {
+    const m = (A.C.listen || CONTENT.en.listen)[idx]; stopListen();
+    const tok = { idx, step: from || 0, cancel: false }; listening = tok;
+    const bg = A.store.get('medBg', null) ?? m.sound;
+    if (bg && KoiSound.playing !== bg) KoiSound.play(bg, A.store.get('medVol', 0.7));
+    for (let k = tok.step; k < m.steps.length; k++) {
+      if (tok.cancel) return; tok.step = k; paintStep(m, k);
+      await Voice.speak(m.steps[k][0]);
+      if (tok.cancel) return;
+      await wait(m.steps[k][1] * 1000, tok);
+    }
+    if (tok.cancel) return;
+    listening = null; paintStep(m, m.steps.length);
+    if (!sleepTimer) KoiSound.fadeOut(40);
+  }
+  function paintStep(m, k) {
+    const st = $('#lStep'), bar = $('#lBar'), btn = $('#lPlay');
+    if (st) { st.textContent = k < m.steps.length ? m.steps[k][0] : '✦'; st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); }
+    if (bar) bar.style.width = Math.round(100 * Math.min(k, m.steps.length) / m.steps.length) + '%';
+    if (btn) { const on = !!listening; btn.classList.toggle('on', on); btn.querySelector('span').textContent = on ? '❚❚' : '▶'; }
+  }
+  function soundControls() {
+    const L2 = LL(), C = A.C, curBg = A.store.get('medBg', null), vol = A.store.get('medVol', 0.7), tm = A.store.get('sleepMin', 0);
+    const SL = C.soundsList || CONTENT.en.soundsList;
+    return `<div class="ctrl"><label>${esc(L2.soundBg)}<select id="lBg"><option value="">${esc(L2.none)}</option>${SL.map(([k, n]) => `<option value="${k}" ${curBg === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <label>${esc(L2.vol)}<input type="range" id="lVol" min="0" max="1" step="0.05" value="${vol}"></label>
+      <label>${esc(L2.timer)}<select id="lTm">${[0, 15, 30, 60, 90].map(v => `<option value="${v}" ${tm === v ? 'selected' : ''}>${v ? v + ' ' + esc(L2.min) : esc(L2.off)}</option>`).join('')}</select></label></div>`;
+  }
+  function bindSoundControls(h, onBg) {
+    const bg = $('#lBg', h), vol = $('#lVol', h), tm = $('#lTm', h);
+    if (bg) bg.onchange = () => { const v = bg.value || null; A.store.set('medBg', v === null ? '' : v); if (onBg) onBg(v); };
+    if (vol) vol.oninput = () => { A.store.set('medVol', +vol.value); KoiSound.setVolume(+vol.value); };
+    if (tm) tm.onchange = () => setSleepTimer(+tm.value);
   }
   function renderMed() {
-    const h = host('med'), C = A.C, U = A.U;
-    stopMed();
-    const voice = A.store.get('medVoice', false), snd = A.store.get('medSound', true);
-    h.innerHTML = sheet('med', '靜', `<div class="medlist">${C.meditations.map((m, i) => `<button class="card medi" data-i="${i}"><span class="mm">${m[1]}<small>${esc(U.min)}</small></span><span><h5>${esc(m[0])}</h5><span class="note">${esc(m[3])}</span></span></button>`).join('')}</div>
-      <label class="check"><input type="checkbox" id="mVoice" ${voice ? 'checked' : ''}> ${esc(U.voice)}</label>
-      <label class="check"><input type="checkbox" id="mSound" ${snd ? 'checked' : ''}> ${esc(U.sound)}</label>${srcBlock([0, 1])}`);
-    $('#mVoice', h).onchange = e => A.store.set('medVoice', e.target.checked);
-    $('#mSound', h).onchange = e => A.store.set('medSound', e.target.checked);
+    const h = host('med'), C = A.C, U = A.U, L2 = LL();
+    stopMed(); Voice.init();
+    const list = C.listen || CONTENT.en.listen, kinds = [...new Set(list.map(m => m.kind))];
+    const tabs = `<div class="seg">${[['listen', L2.title], ['sounds', L2.sounds], ['practice', L2.practice]].map(([k, n]) => `<button data-t="${k}" class="${medTab === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
+    let body = '';
+    if (medTab === 'listen') {
+      body = `<p class="note">${esc(L2.listenHint)}</p><div class="chips"><button data-k="all" class="${medKind === 'all' ? 'on' : ''}">${esc(U.all)}</button>${kinds.map(k => `<button data-k="${k}" class="${medKind === k ? 'on' : ''}">${esc(L2.kinds[k] || k)}</button>`).join('')}</div>
+        <div class="lgrid">${list.map((m, i) => ({ m, i })).filter(x => medKind === 'all' || x.m.kind === medKind).map(({ m, i }) => `<button class="lcard k-${m.kind} ${listening && listening.idx === i ? 'playing' : ''}" data-l="${i}"><span class="lk">${esc(L2.kinds[m.kind] || m.kind)} · ${approxMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp">${listening && listening.idx === i ? '❚❚' : '▶'}</span></button>`).join('')}</div>`;
+    } else if (medTab === 'sounds') {
+      const SL = C.soundsList || CONTENT.en.soundsList, cur = KoiSound.playing;
+      const ICON = { rain: '雨', ocean: '海', stream: '溪', night: '夜', bowls: '鐘', brown: '靜', drone: '音' };
+      body = `<div class="sgrid">${SL.map(([k, n]) => `<button class="stile ${cur === k ? 'on' : ''}" data-s="${k}"><span class="si">${ICON[k]}</span><span>${esc(n)}</span></button>`).join('')}</div>${soundControls().replace(/<label>[^<]*<select id="lBg">[\s\S]*?<\/select><\/label>/, '')}`;
+    } else {
+      const snd = A.store.get('medSound', true), voice = A.store.get('medVoice', false);
+      body = `<div class="medlist">${C.meditations.map((m, i) => `<button class="card medi" data-i="${i}"><span class="mm">${m[1]}<small>${esc(U.min)}</small></span><span><h5>${esc(m[0])}</h5><span class="note">${esc(m[3])}</span></span></button>`).join('')}</div>
+        <label class="check"><input type="checkbox" id="mVoice" ${voice ? 'checked' : ''}> ${esc(U.voice)}</label>
+        <label class="check"><input type="checkbox" id="mSound" ${snd ? 'checked' : ''}> ${esc(U.sound)}</label>`;
+    }
+    const now = listening ? (C.listen || CONTENT.en.listen)[listening.idx] : null;
+    h.innerHTML = sheet('med', '靜', `${tabs}${now ? `<button class="nowbar" id="lNow"><span>♪ ${esc(L2.now)}:</span> <b>${esc(now.t)}</b> <i>■</i></button>` : ''}${body}${srcBlock([0, 1])}`);
+    $$('.seg button', h).forEach(b => b.onclick = () => { medTab = b.dataset.t; renderMed(); });
+    $$('[data-k]', h).forEach(b => b.onclick = () => { medKind = b.dataset.k; renderMed(); });
+    $$('[data-l]', h).forEach(b => b.onclick = () => openListen(+b.dataset.l));
+    $$('[data-s]', h).forEach(b => b.onclick = () => { const k = b.dataset.s; if (KoiSound.playing === k) KoiSound.stop(1.5); else KoiSound.play(k, A.store.get('medVol', 0.7)); setTimeout(renderMed, 50); });
+    const nb = $('#lNow', h); if (nb) nb.onclick = () => { stopListen(); KoiSound.stop(1.5); renderMed(); };
+    bindSoundControls(h);
+    const mv = $('#mVoice', h); if (mv) mv.onchange = e => A.store.set('medVoice', e.target.checked);
+    const ms = $('#mSound', h); if (ms) ms.onchange = e => A.store.set('medSound', e.target.checked);
     $$('.medi', h).forEach(b => b.onclick = () => openMed(+b.dataset.i));
+  }
+  function openListen(i) {
+    const m = (A.C.listen || CONTENT.en.listen)[i], L2 = LL(), h = host('med');
+    const active = listening && listening.idx === i;
+    h.innerHTML = `<div class="sheet lplay"><button class="link" id="lBack">← ${esc(A.U.sec.med[0])}</button>
+      <p class="lk">${esc(L2.kinds[m.kind] || m.kind)} · ${approxMin(m)} ${esc(L2.min)}</p><h2>${esc(m.t)}</h2><p class="lead">${esc(m.desc)}</p>
+      <div class="lorb ${active ? 'on' : ''}"><div class="ring"></div><button id="lPlay" class="${active ? 'on' : ''}" aria-label="${esc(L2.play)}"><span>${active ? '❚❚' : '▶'}</span></button></div>
+      <div class="lprog"><i id="lBar" style="width:${active ? Math.round(100 * listening.step / m.steps.length) : 0}%"></i></div>
+      <div class="mstep" id="lStep">${esc(active ? m.steps[listening.step][0] : L2.listenHint)}</div>
+      ${soundControls()}${Voice.tts ? '' : `<p class="note" style="text-align:center">${esc(L2.voiceNote)}</p>`}</div>`;
+    if (!A.store.get('medBg', null) && A.store.get('medBg', null) !== '') { const s = $('#lBg', h); if (s) s.value = m.sound; }
+    $('#lBack', h).onclick = () => renderMed();
+    bindSoundControls(h, v => { if (listening) { v ? KoiSound.play(v, A.store.get('medVol', 0.7)) : KoiSound.stop(1); } });
+    $('#lPlay', h).onclick = () => {
+      KoiSound.unlock();
+      if (listening && listening.idx === i) { const from = listening.step; stopListen(); listening = null; h.querySelector('.lorb').classList.remove('on'); paintStep(m, from); $('#lPlay').dataset.from = from; return; }
+      h.querySelector('.lorb').classList.add('on');
+      const from = +($('#lPlay').dataset.from || 0);
+      const bgSel = $('#lBg', h); if (bgSel) A.store.set('medBg', bgSel.value);
+      runListen(i, from); paintStep(m, from);
+    };
   }
   function openMed(i) {
     const m = A.C.meditations[i], U = A.U, h = host('med');
@@ -214,14 +320,16 @@
       $('#mGo', h).textContent = U.stop;
       const total = m[1] * 60, steps = m[4], per = total / steps.length, [bi, bh, bo, bh2] = m[2], cyc = bi + bh + bo + bh2;
       const t0 = performance.now(); let lastStep = -1;
-      med = { audio: A.store.get('medSound', true) ? pondSound() : null };
+      const useSound = A.store.get('medSound', true);
+      if (useSound) KoiSound.play('stream', A.store.get('medVol', 0.7));
+      med = { sound: useSound };
       const orb = $('#mOrb', h), ph = $('#mPhase', h), st = $('#mStep', h), tm = $('#mTime', h);
       const tick = () => {
         if (!med) return;
         const el = (performance.now() - t0) / 1000;
-        if (el >= total) { ph.textContent = '✓'; st.textContent = U.done; tm.textContent = '0:00'; orb.style.transform = 'scale(.7)'; if (A.store.get('medVoice', false)) speak(U.done); const a = med; med = { audio: a.audio }; stopMed(); $('#mGo', h).textContent = U.start; return; }
+        if (el >= total) { ph.textContent = '✓'; st.textContent = U.done; tm.textContent = '0:00'; orb.style.transform = 'scale(.7)'; if (A.store.get('medVoice', false)) Voice.speak(U.done); stopMed(); $('#mGo', h).textContent = U.start; return; }
         const k = Math.min(steps.length - 1, Math.floor(el / per));
-        if (k !== lastStep) { lastStep = k; st.textContent = steps[k]; st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); if (A.store.get('medVoice', false)) speak(steps[k]); }
+        if (k !== lastStep) { lastStep = k; st.textContent = steps[k]; st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); if (A.store.get('medVoice', false)) Voice.speak(steps[k]); }
         const c = el % cyc; let sc, lab;
         if (c < bi) { sc = 0.55 + 0.45 * (c / bi); lab = U.inhale; }
         else if (c < bi + bh) { sc = 1; lab = U.hold; }
@@ -306,10 +414,12 @@
       $('#mGrid', h).innerHTML = C.minerals.map((m, i) => ({ m, i })).filter(({ m }) => !q || (m[0] + ' ' + m[5] + ' ' + m[6] + ' ' + m[3]).toLowerCase().includes(q)).map(({ m, i }) =>
         `<details class="card mcard"><summary><span class="gem" style="background:radial-gradient(circle at 35% 30%,#fff8 0,#fff0 35%),linear-gradient(135deg,${MCOL[i][0]},${MCOL[i][1]})"></span><span><h5>${esc(m[0])}</h5><small>${esc(m[6])}</small></span></summary>
         <table><tr><td>${esc(U.formula)}</td><td>${esc(m[1])}</td></tr><tr><td>${esc(U.mohs)}</td><td>${esc(m[2])}</td></tr><tr><td>${esc(U.color)}</td><td>${esc(m[3])}</td></tr><tr><td>${esc(U.origin)}</td><td>${esc(m[4])}</td></tr></table>
-        <p><b>${esc(U.lore)}:</b> ${esc(m[5])}</p><p><b>${esc(U.care)}:</b> ${esc(m[7])}</p></details>`).join('');
+        ${(() => { const D = (C.minDeep || CONTENT.en.minDeep)[i], ML = C.minL || CONTENT.en.minL; return D ? `<p><b>${esc(ML.purpose)}:</b> ${esc(D[0])}</p><p><b>${esc(ML.brings)}:</b> ${esc(D[2])}</p><p><b>${esc(ML.combo)}:</b></p><div class="combo">${D[1].map(n => `<span>${esc(n)}</span>`).join('')}</div><p><b>${esc(ML.how)}:</b> ${esc(D[3])}</p><p class="note"><b>${esc(ML.zodiac)}:</b> ${esc(D[4])}</p>` : ''; })()}
+        <p class="note"><b>${esc(U.lore)}:</b> ${esc(m[5])}</p><p class="note"><b>${esc(U.care)}:</b> ${esc(m[7])}</p></details>`).join('');
     };
     draw();
     $('#mQ', h).oninput = e => { minQ = e.target.value; draw(); };
+    $('#mGrid', h).addEventListener('click', e => { const sp = e.target.closest('.combo span'); if (!sp) return; e.preventDefault(); minQ = sp.textContent; $('#mQ', h).value = minQ; draw(); const f = $('#mGrid details', h); if (f) f.open = true; });
   }
 
   /* ================= CHAT: Ming Xin ================= */
