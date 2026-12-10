@@ -118,3 +118,23 @@ listen: [
   ['Fall asleep to the sound of the rain. Good night.', 40]] }
 ]
 });
+Object.assign(window.CONTENT.en, {
+freqL: { tab: 'Frequencies', solf: 'Solfeggio frequencies', bin: 'Binaural beats', headphones: 'Headphones needed', note: 'Solfeggio frequencies are a popular meditation practice; there is no scientific proof of special effects, but many people find a steady tone calming. Binaural beats are a frequency difference between the left and right ear; some studies suggest they help relaxation and focus. Listen at a low volume. Do not use while driving or if you have epilepsy.' },
+freqs: [
+ { id: 'f174', type: 'solf', f: 174, t: '174 Hz', d: 'Releasing tension, a sense of grounding' },
+ { id: 'f285', type: 'solf', f: 285, t: '285 Hz', d: 'Recovery, rest for the body' },
+ { id: 'f396', type: 'solf', f: 396, t: '396 Hz', d: 'Letting go of fear and guilt' },
+ { id: 'f417', type: 'solf', f: 417, t: '417 Hz', d: 'Change, releasing the old' },
+ { id: 'f432', type: 'solf', f: 432, t: '432 Hz', d: 'Harmony, a soft "natural" tuning' },
+ { id: 'f528', type: 'solf', f: 528, t: '528 Hz', d: '"Love frequency": warmth, renewal' },
+ { id: 'f639', type: 'solf', f: 639, t: '639 Hz', d: 'Relationships, connection' },
+ { id: 'f741', type: 'solf', f: 741, t: '741 Hz', d: 'Clear thinking, self-expression' },
+ { id: 'f852', type: 'solf', f: 852, t: '852 Hz', d: 'Intuition, the inner voice' },
+ { id: 'f963', type: 'solf', f: 963, t: '963 Hz', d: 'Connection with the higher, a quiet mind' },
+ { id: 'bDelta', type: 'bin', beat: 2.5, c: 120, t: 'Delta 2.5 Hz', d: 'Deep sleep' },
+ { id: 'bTheta', type: 'bin', beat: 6, c: 180, t: 'Theta 6 Hz', d: 'Deep meditation, imagery' },
+ { id: 'bAlpha', type: 'bin', beat: 10, c: 200, t: 'Alpha 10 Hz', d: 'Calm, relaxation' },
+ { id: 'bBeta', type: 'bin', beat: 15, c: 220, t: 'Beta 15 Hz', d: 'Focus and concentration' },
+ { id: 'bGamma', type: 'bin', beat: 40, c: 240, t: 'Gamma 40 Hz', d: 'Alertness, clarity' }
+]
+});

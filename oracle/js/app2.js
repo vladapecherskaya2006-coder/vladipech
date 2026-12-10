@@ -189,34 +189,48 @@
   }
   /* --- narration: Claude voice when available, else device voice --- */
   const Voice = {
-    tts: null, checked: false,
-    init() { if (this.checked) return; this.checked = true; try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('tts').then(t => { this.tts = t || null; }).catch(() => { }); } catch (e) { } },
+    tts: null, checked: false, ready: null,
+    init() {
+      if (this.ready) return this.ready;
+      this.ready = new Promise(res => {
+        let done = false; const fin = () => { if (!done) { done = true; res(this.tts); } };
+        try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('tts').then(t => { this.tts = t || null; fin(); }).catch(fin); else fin(); } catch (e) { fin(); }
+        setTimeout(fin, 5000);
+      });
+      try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { }; } catch (e) { }
+      return this.ready;
+    },
     best() {
       try {
         const code = SPEECH[A.lang].slice(0, 2), vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code));
-        return vs.find(v => /natural|neural|premium|enhanced|google|siri|milena|yuri|katya|samantha|anna|svetlana/i.test(v.name)) || vs[0] || null;
+        const score = v => (/premium|enhanced|neural|natural/i.test(v.name) ? 10 : 0) + (/google/i.test(v.name) ? 6 : 0) + (/milena|katya|anna|svetlana|dariya|polina|samantha|ava|allison|anna|petra|marlene|lesya/i.test(v.name) ? 3 : 0) + (v.localService ? 0 : 1);
+        return vs.sort((a, b) => score(b) - score(a))[0] || null;
       } catch (e) { return null; }
     },
     browser(text) {
       return new Promise(res => {
         let done = false; const fin = () => { if (!done) { done = true; res(); } };
         if (!('speechSynthesis' in window)) return setTimeout(fin, 1500 + text.length * 70);
-        try { const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[A.lang]; u.rate = 0.82; const v = this.best(); if (v) u.voice = v; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); } catch (e) { fin(); }
-        setTimeout(fin, 3000 + text.length * 130);
+        try { const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[A.lang]; u.rate = 0.78; u.pitch = 0.95; u.volume = 0.9; const v = this.best(); if (v) u.voice = v; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); } catch (e) { fin(); }
+        setTimeout(fin, 3000 + text.length * 140);
       });
     },
-    speak(text) {
-      if (this.tts) return this.tts.speak(text, { voice: 'airy', rate: 0.82, language: A.lang === 'uk' ? 'uk' : A.lang }).catch(e => { if (e && e.code === 'not_granted') this.tts = null; return this.browser(text); });
+    file(url) {
+      return new Promise(res => { try { const a = new Audio(url); this.audio = a; a.volume = 1; a.onended = res; a.onerror = res; a.play().catch(res); } catch (e) { res(); } });
+    },
+    speak(text, url) {
+      if (url) return this.file(url);
+      if (this.tts) return this.tts.speak(text, { voice: A.store.get('ttsVoice', 'airy'), rate: 0.8, language: A.lang === 'uk' ? 'uk' : A.lang }).catch(e => { if (e && e.code === 'not_granted') this.tts = null; return this.browser(text); });
       return this.browser(text);
     },
-    stop() { try { this.tts && this.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } }
+    stop() { try { this.tts && this.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } try { this.audio && this.audio.pause(); } catch (e) { } }
   };
   let medTab = 'listen', medKind = 'all', listening = null, sleepTimer = null;
   const LL = () => A.C.listenL || CONTENT.en.listenL;
   const approxMin = m => Math.max(1, Math.round((m.steps.reduce((a, s) => a + s[1] + s[0].length * 0.075, 0)) / 60));
   function setSleepTimer(min) {
     clearTimeout(sleepTimer); sleepTimer = null; A.store.set('sleepMin', min);
-    if (min > 0) sleepTimer = setTimeout(() => { stopListen(); KoiSound.fadeOut(20); renderMedIfOpen(); }, min * 60000);
+    if (min > 0) sleepTimer = setTimeout(() => { stopListen(); KoiSound.fadeOut(20); if (window.KoiFreq) KoiFreq.stop(20); renderMedIfOpen(); }, min * 60000);
   }
   function stopListen() { if (listening) { listening.cancel = true; listening = null; } Voice.stop(); }
   function renderMedIfOpen() { if (A.view === 'med') renderMed(); }
@@ -225,10 +239,12 @@
     const m = (A.C.listen || CONTENT.en.listen)[idx]; stopListen();
     const tok = { idx, step: from || 0, cancel: false }; listening = tok;
     const bg = A.store.get('medBg', null) ?? m.sound;
-    if (bg && KoiSound.playing !== bg) KoiSound.play(bg, A.store.get('medVol', 0.7));
+    if (bg && KoiSound.playing !== bg) KoiSound.play(bg, A.store.get('medVol', 0.5));
+    await Voice.init();
+    const audio = (window.MED_AUDIO && MED_AUDIO[A.lang] && MED_AUDIO[A.lang][idx]) || null;
     for (let k = tok.step; k < m.steps.length; k++) {
       if (tok.cancel) return; tok.step = k; paintStep(m, k);
-      await Voice.speak(m.steps[k][0]);
+      await Voice.speak(m.steps[k][0], audio ? audio[k] : null);
       if (tok.cancel) return;
       await wait(m.steps[k][1] * 1000, tok);
     }
@@ -252,14 +268,16 @@
   function bindSoundControls(h, onBg) {
     const bg = $('#lBg', h), vol = $('#lVol', h), tm = $('#lTm', h);
     if (bg) bg.onchange = () => { const v = bg.value || null; A.store.set('medBg', v === null ? '' : v); if (onBg) onBg(v); };
-    if (vol) vol.oninput = () => { A.store.set('medVol', +vol.value); KoiSound.setVolume(+vol.value); };
+    if (vol) vol.oninput = () => { A.store.set('medVol', +vol.value); KoiSound.setVolume(+vol.value); if (window.KoiFreq) KoiFreq.setVolume(Math.min(0.6, +vol.value)); };
     if (tm) tm.onchange = () => setSleepTimer(+tm.value);
   }
   function renderMed() {
     const h = host('med'), C = A.C, U = A.U, L2 = LL();
     stopMed(); Voice.init();
+    if (medTab !== 'freq' && window.KoiFreq && KoiFreq.playing && medTab === 'listen') { /* keep playing */ }
     const list = C.listen || CONTENT.en.listen, kinds = [...new Set(list.map(m => m.kind))];
-    const tabs = `<div class="seg">${[['listen', L2.title], ['sounds', L2.sounds], ['practice', L2.practice]].map(([k, n]) => `<button data-t="${k}" class="${medTab === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
+    const FL = C.freqL || CONTENT.en.freqL, FQ = C.freqs || CONTENT.en.freqs;
+    const tabs = `<div class="seg seg4">${[['listen', L2.title], ['sounds', L2.sounds], ['freq', FL.tab], ['practice', L2.practice]].map(([k, n]) => `<button data-t="${k}" class="${medTab === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
     let body = '';
     if (medTab === 'listen') {
       body = `<p class="note">${esc(L2.listenHint)}</p><div class="chips"><button data-k="all" class="${medKind === 'all' ? 'on' : ''}">${esc(U.all)}</button>${kinds.map(k => `<button data-k="${k}" class="${medKind === k ? 'on' : ''}">${esc(L2.kinds[k] || k)}</button>`).join('')}</div>
@@ -268,6 +286,11 @@
       const SL = C.soundsList || CONTENT.en.soundsList, cur = KoiSound.playing;
       const ICON = { rain: '雨', ocean: '海', stream: '溪', night: '夜', bowls: '鐘', brown: '靜', drone: '音' };
       body = `<div class="sgrid">${SL.map(([k, n]) => `<button class="stile ${cur === k ? 'on' : ''}" data-s="${k}"><span class="si">${ICON[k]}</span><span>${esc(n)}</span></button>`).join('')}</div>${soundControls().replace(/<label>[^<]*<select id="lBg">[\s\S]*?<\/select><\/label>/, '')}`;
+    } else if (medTab === 'freq') {
+      const cur = window.KoiFreq ? KoiFreq.playing : null;
+      const tile = f => `<button class="stile ftile ${cur === f.id ? 'on' : ''}" data-f="${f.id}"><span class="si">${f.type === 'solf' ? f.f : f.beat}</span><b>${esc(f.t)}</b><span class="fd">${esc(f.d)}</span></button>`;
+      body = `<p class="note">${esc(FL.note)}</p><h3>${esc(FL.solf)}</h3><div class="sgrid">${FQ.filter(f => f.type === 'solf').map(tile).join('')}</div>
+        <h3>${esc(FL.bin)} <span class="hp">🎧 ${esc(FL.headphones)}</span></h3><div class="sgrid">${FQ.filter(f => f.type === 'bin').map(tile).join('')}</div>${soundControls().replace(/<label>[^<]*<select id="lBg">[\s\S]*?<\/select><\/label>/, '')}`;
     } else {
       const snd = A.store.get('medSound', true), voice = A.store.get('medVoice', false);
       body = `<div class="medlist">${C.meditations.map((m, i) => `<button class="card medi" data-i="${i}"><span class="mm">${m[1]}<small>${esc(U.min)}</small></span><span><h5>${esc(m[0])}</h5><span class="note">${esc(m[3])}</span></span></button>`).join('')}</div>
@@ -280,6 +303,7 @@
     $$('[data-k]', h).forEach(b => b.onclick = () => { medKind = b.dataset.k; renderMed(); });
     $$('[data-l]', h).forEach(b => b.onclick = () => openListen(+b.dataset.l));
     $$('[data-s]', h).forEach(b => b.onclick = () => { const k = b.dataset.s; if (KoiSound.playing === k) KoiSound.stop(1.5); else KoiSound.play(k, A.store.get('medVol', 0.7)); setTimeout(renderMed, 50); });
+    $$('[data-f]', h).forEach(b => b.onclick = () => { const f = FQ.find(x => x.id === b.dataset.f); if (KoiFreq.playing === f.id) KoiFreq.stop(1); else { stopListen(); KoiFreq.play(f, Math.min(0.6, A.store.get('medVol', 0.5))); } setTimeout(renderMed, 50); });
     const nb = $('#lNow', h); if (nb) nb.onclick = () => { stopListen(); KoiSound.stop(1.5); renderMed(); };
     bindSoundControls(h);
     const mv = $('#mVoice', h); if (mv) mv.onchange = e => A.store.set('medVoice', e.target.checked);
@@ -294,7 +318,11 @@
       <div class="lorb ${active ? 'on' : ''}"><div class="ring"></div><button id="lPlay" class="${active ? 'on' : ''}" aria-label="${esc(L2.play)}"><span>${active ? '❚❚' : '▶'}</span></button></div>
       <div class="lprog"><i id="lBar" style="width:${active ? Math.round(100 * listening.step / m.steps.length) : 0}%"></i></div>
       <div class="mstep" id="lStep">${esc(active ? m.steps[listening.step][0] : L2.listenHint)}</div>
-      ${soundControls()}${Voice.tts ? '' : `<p class="note" style="text-align:center">${esc(L2.voiceNote)}</p>`}</div>`;
+      ${soundControls()}<div id="lVoiceBox"></div></div>`;
+    Voice.init().then(t => { const box = $('#lVoiceBox', h); if (!box) return;
+      if (t) { const cv = A.store.get('ttsVoice', 'airy'); box.innerHTML = `<div class="ctrl"><label>${esc(L2.voice)}<select id="lVoice">${[['airy', 'Airy'], ['buttery', 'Buttery'], ['glassy', 'Glassy'], ['rounded', 'Rounded']].map(([k, n]) => `<option value="${k}" ${cv === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>`;
+        $('#lVoice', h).onchange = e => { A.store.set('ttsVoice', e.target.value); try { t.speak(L2.listenHint.split('.')[0], { voice: e.target.value, rate: 0.8, language: A.lang }); } catch (er) { } }; }
+      else box.innerHTML = `<p class="note" style="text-align:center">${esc(L2.voiceNote)}</p>`; });
     if (!A.store.get('medBg', null) && A.store.get('medBg', null) !== '') { const s = $('#lBg', h); if (s) s.value = m.sound; }
     $('#lBack', h).onclick = () => renderMed();
     bindSoundControls(h, v => { if (listening) { v ? KoiSound.play(v, A.store.get('medVol', 0.7)) : KoiSound.stop(1); } });

@@ -85,3 +85,42 @@
   function fadeOut(sec) { if (!master || !cur) return; master.gain.setTargetAtTime(0, ctx.currentTime, sec / 4); setTimeout(() => { stop(0.2); master.gain.value = 0.8; }, sec * 1000); }
   window.KoiSound = { play, stop, setVolume, fadeOut, get playing() { return cur ? cur.type : null; }, unlock: ensure };
 })();
+/* frequencies: solfeggio tones and binaural beats */
+(function () {
+  const S = window.KoiSound;
+  let ctx = null, cur = null;
+  function ensure() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+  function stopF(fade = 1.5) {
+    if (!cur) return; const c = cur; cur = null;
+    try { c.g.gain.setTargetAtTime(0, ctx.currentTime, fade / 3); } catch (e) { }
+    setTimeout(() => { c.nodes.forEach(n => { try { n.stop(); } catch (e) { } }); try { c.g.disconnect(); } catch (e) { } }, fade * 1000 + 300);
+  }
+  function brownBed(g, level) {
+    const n = Math.floor(ctx.sampleRate * 6), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let l = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; }
+    const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; const sg = ctx.createGain(); sg.gain.value = level;
+    s.connect(lp).connect(sg).connect(g); s.start(); return s;
+  }
+  function playFreq(item, vol = 0.5) {
+    ensure(); stopF(0.6); if (S && S.playing) S.stop(1);
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination); const nodes = [];
+    if (item.type === 'solf') {
+      const o = ctx.createOscillator(); o.frequency.value = item.f; const og = ctx.createGain(); og.gain.value = 0.22; o.connect(og).connect(g); o.start(); nodes.push(o);
+      const o2 = ctx.createOscillator(); o2.frequency.value = item.f / 2; const og2 = ctx.createGain(); og2.gain.value = 0.08; o2.connect(og2).connect(g); o2.start(); nodes.push(o2);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.12; lg.gain.value = 0.06; lfo.connect(lg).connect(og.gain); lfo.start(); nodes.push(lfo);
+      nodes.push(brownBed(g, 0.18));
+    } else {
+      const merger = ctx.createChannelMerger(2), carrier = item.c || 200;
+      const L = ctx.createOscillator(), R = ctx.createOscillator(); L.frequency.value = carrier; R.frequency.value = carrier + item.beat;
+      const lg = ctx.createGain(), rg = ctx.createGain(); lg.gain.value = rg.gain.value = 0.25;
+      L.connect(lg).connect(merger, 0, 0); R.connect(rg).connect(merger, 0, 1); merger.connect(g); L.start(); R.start(); nodes.push(L, R);
+      nodes.push(brownBed(g, 0.25));
+    }
+    g.gain.setTargetAtTime(vol, ctx.currentTime, 1.5);
+    cur = { id: item.id, g, nodes };
+  }
+  function setVol(v) { if (cur) cur.g.gain.setTargetAtTime(v, ctx.currentTime, 0.1); }
+  window.KoiFreq = { play: playFreq, stop: stopF, setVolume: setVol, get playing() { return cur ? cur.id : null; } };
+  // stop frequencies whenever an ambient sound starts
+  if (S) { const p = S.play; S.play = function (t, v) { stopF(0.6); return p(t, v); }; }
+})();
