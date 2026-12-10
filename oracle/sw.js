@@ -1,0 +1,41 @@
+const V = 'koi-oracle-v1';
+const FILES = [
+  './',
+  'css/style.css',
+  'fonts/display.woff',
+  'fonts/sans.woff',
+  'fonts/serif-italic.woff',
+  'fonts/serif.woff',
+  'icons/apple-touch-icon.png',
+  'icons/favicon.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/maskable-512.png',
+  'img/kohaku.webp',
+  'img/kohaku_sh.webp',
+  'img/ogon.webp',
+  'img/ogon_sh.webp',
+  'img/sanke.webp',
+  'img/sanke_sh.webp',
+  'index.html',
+  'js/app.js',
+  'js/astro.js',
+  'js/bazi.js',
+  'js/cards.js',
+  'js/cities.js',
+  'js/i18n_de.js',
+  'js/i18n_en.js',
+  'js/i18n_ru.js',
+  'js/i18n_uk.js',
+  'js/scene.js',
+  'manifest.webmanifest',
+];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
+    if (res.ok && new URL(e.request.url).origin === location.origin) { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); }
+    return res;
+  }).catch(() => caches.match('./index.html'))));
+});

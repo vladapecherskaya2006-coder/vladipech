@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Koi Oracle — Chinese astrology, natal chart, tarot & I Ching</title>
+<meta name="description" content="Koi Oracle: your Chinese zodiac and Four Pillars, an exact natal chart, koi tarot and an I Ching oracle cast by koi fish. English, Русский, Deutsch, Українська.">
+<meta name="theme-color" content="#7a0a10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Koi Oracle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:title" content="Koi Oracle">
+<meta property="og:description" content="Chinese astrology · natal chart · tarot · I Ching — in one koi pond.">
+<meta property="og:image" content="https://vladapecherskaya2006-coder.github.io/vladipech/oracle/icons/og.jpg">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<div id="pond"><canvas class="bg"></canvas><canvas class="fg"></canvas></div>
+
+<header class="top">
+  <div class="seal">锦鲤</div><div class="brand">Koi Oracle</div><div class="sp"></div>
+  <button class="pill red" id="installBtn" hidden></button>
+  <select class="pill" id="lang" aria-label="Language">
+    <option value="en">EN</option><option value="ru">RU</option><option value="de">DE</option><option value="uk">UA</option>
+  </select>
+</header>
+
+<main id="main">
+  <section class="view on" data-v="home"></section>
+  <section class="view" data-v="chinese"></section>
+  <section class="view" data-v="natal"></section>
+  <section class="view" data-v="tarot"></section>
+  <section class="view" data-v="oracle"></section>
+</main>
+<div class="oracle-ui" id="oracleUI" hidden></div>
+
+<nav class="tabs"><div class="wrap">
+  <button data-go="home"><span class="ch">池</span><span data-t="tabHome"></span></button>
+  <button data-go="chinese"><span class="ch">命</span><span data-t="tabChinese"></span></button>
+  <button data-go="natal"><span class="ch">星</span><span data-t="tabNatal"></span></button>
+  <button data-go="tarot"><span class="ch">牌</span><span data-t="tabTarot"></span></button>
+  <button data-go="oracle"><span class="ch">易</span><span data-t="tabOracle"></span></button>
+</div></nav>
+
+<div class="modal" id="modal"><div class="box"><p id="modalText"></p><button class="btn" id="modalOk">OK</button></div></div>
+
+<script src="js/scene.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/bazi.js"></script>
+<script src="js/cities.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/i18n_en.js"></script>
+<script src="js/i18n_ru.js"></script>
+<script src="js/i18n_de.js"></script>
+<script src="js/i18n_uk.js"></script>
+<script src="js/app.js"></script>
+</body></html>
