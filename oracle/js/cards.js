@@ -44,9 +44,9 @@
       <rect width="${W}" height="${H}" rx="10" fill="${CREAM}"/>
       <rect x="6" y="6" width="${W - 12}" height="${H - 12}" rx="7" fill="none" stroke="${RED}" stroke-width="2"/>
       <rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="5" fill="none" stroke="${GOLD}" stroke-width=".8"/>
-      <text x="70" y="34" text-anchor="middle" font-size="14" fill="${RED}" font-family="Crimson,serif" letter-spacing="1">${top}</text>
+      <text x="70" y="34" text-anchor="middle" font-size="14" fill="${RED}" font-family="Cormorant Garamond,serif" letter-spacing="1">${top}</text>
       ${center}
-      <text x="70" y="208" text-anchor="middle" font-size="${name.length > 18 ? 9.5 : 11}" fill="${INK}" font-family="Crimson,serif">${name}</text>
+      <text x="70" y="208" text-anchor="middle" font-size="${name.length > 18 ? 9.5 : 11}" fill="${INK}" font-family="Cormorant Garamond,serif">${name}</text>
     </svg>`;
   }
   function backSVG() {

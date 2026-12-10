@@ -1,18 +1,15 @@
-@font-face{font-family:"Crimson";src:url(../fonts/serif.woff) format('woff');font-weight:600;font-display:swap}
-@font-face{font-family:"CrimsonI";src:url(../fonts/serif-italic.woff) format('woff');font-style:italic;font-display:swap}
-@font-face{font-family:"DM Sans";src:url(../fonts/sans.woff) format('woff');font-weight:100 900;font-display:swap}
 :root{--red:#b3111b;--deep:#160607;--cream:#f7eddf;--paper:#fbf4ea;--ink:#221010;--gold:#c8922e;--muted:#7a5a52;--line:rgba(34,16,16,.12);
   --wood:#4f8a3c;--fire:#d23b1f;--earth:#b9863b;--metal:#8f9aa3;--water:#2f5f8a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 #pond{position:fixed;inset:0;z-index:0}
 #pond canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pond .fg{pointer-events:none}
 .top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;pointer-events:none}
 .top>*{pointer-events:auto}
-.seal{width:40px;height:40px;border-radius:6px;background:var(--cream);color:var(--red);display:grid;place-items:center;font:700 15px/1 "Noto Serif SC","Songti SC",serif;letter-spacing:-1px;box-shadow:0 2px 10px rgba(0,0,0,.25);border:2px solid var(--red);outline:1px solid var(--cream)}
-.brand{color:var(--cream);font-family:Crimson,serif;font-size:20px;letter-spacing:.5px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.seal{width:40px;height:40px;border-radius:6px;background:var(--cream);color:var(--red);display:grid;place-items:center;font:700 15px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;letter-spacing:-1px;box-shadow:0 2px 10px rgba(0,0,0,.25);border:2px solid var(--red);outline:1px solid var(--cream)}
+.brand{color:var(--cream);font-family:"Cormorant Garamond",serif;font-size:20px;letter-spacing:.5px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 .sp{flex:1}
 .pill{background:rgba(247,237,223,.92);border:0;border-radius:999px;padding:8px 12px;font-size:13px;cursor:pointer;color:var(--ink)}
 .pill.red{background:var(--red);color:var(--cream)}
@@ -20,19 +17,19 @@ select.pill{appearance:none;padding-right:12px}
 main{position:relative;z-index:2;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .view{display:none}.view.on{display:block}
 .hero{min-height:62vh;display:flex;flex-direction:column;justify-content:flex-end;padding:90px 22px 18px;color:var(--cream);pointer-events:none}
-.hero h1{font-family:Crimson,serif;font-weight:600;font-size:clamp(46px,12vw,92px);line-height:.95;margin:0 0 10px;text-shadow:0 2px 20px rgba(0,0,0,.35)}
-.hero h1 i{font-family:CrimsonI,serif;font-weight:400}
+.hero h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(46px,12vw,92px);line-height:.95;margin:0 0 10px;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.hero h1 i{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500}
 .hero p{max-width:520px;margin:0;font-size:16px;line-height:1.45;opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.4)}
 .grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 14px;max-width:760px}
 @media(min-width:760px){.grid4{grid-template-columns:repeat(4,1fr);padding:0 22px}}
 .gcard{background:rgba(251,244,234,.95);border-radius:14px;padding:14px;cursor:pointer;border:0;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.18)}
-.gcard b{display:block;font-family:Crimson,serif;font-size:22px;color:var(--red);margin:6px 0 4px;font-weight:600}
+.gcard b{display:block;font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--red);margin:6px 0 4px;font-weight:600}
 .gcard span{font-size:13px;color:var(--muted);line-height:1.35}
-.gcard .ch{font:600 26px/1 "Noto Serif SC","Songti SC",serif;color:var(--ink)}
+.gcard .ch{font:600 26px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;color:var(--ink)}
 .sheet{margin:34vh auto 0;max-width:760px;background:var(--paper);border-radius:22px 22px 0 0;padding:22px 18px 28px;min-height:66vh;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 @media(min-width:760px){.sheet{border-radius:22px;margin-bottom:24px;padding:28px}}
-.sheet h2{font-family:Crimson,serif;font-weight:600;font-size:34px;margin:0 0 4px;color:var(--red);line-height:1.05}
-.sheet h3{font-family:Crimson,serif;font-weight:600;font-size:22px;margin:24px 0 10px}
+.sheet h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:34px;margin:0 0 4px;color:var(--red);line-height:1.05}
+.sheet h3{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:22px;margin:24px 0 10px}
 .lead{color:var(--muted);margin:0 0 16px;line-height:1.45}
 .card{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;border:1px solid var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
@@ -50,14 +47,14 @@ main{position:relative;z-index:2;height:100%;overflow-y:auto;-webkit-overflow-sc
 .summary b{color:var(--ink);font-weight:500}
 .link{background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
 .big{display:flex;gap:16px;align-items:center}
-.bigch{width:86px;height:86px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 48px/1 "Noto Serif SC","Songti SC",serif;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 6px var(--gold)}
-.big h4{margin:0;font-family:Crimson,serif;font-size:26px;font-weight:600}
+.bigch{width:86px;height:86px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 48px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 6px var(--gold)}
+.big h4{margin:0;font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600}
 .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;color:#fff;margin:4px 4px 0 0}
 .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .pillars.p3{grid-template-columns:repeat(3,1fr)}
 .pil{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 4px}
 .pil small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.pil .c{font:600 34px/1.15 "Noto Serif SC","Songti SC",serif}
+.pil .c{font:600 34px/1.15 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif}
 .pil .py{font-size:11px;color:var(--muted)}
 .pil.dm{outline:2px solid var(--gold)}
 .bars .b{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
@@ -69,7 +66,7 @@ main{position:relative;z-index:2;height:100%;overflow-y:auto;-webkit-overflow-sc
 .pl p b{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .three{display:flex;gap:8px;margin:6px 0 16px}.three .card{flex:1;margin:0;text-align:center;padding:10px 6px}
 .three small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.three b{font-family:Crimson,serif;font-size:20px;color:var(--red)}
+.three b{font-family:"Cormorant Garamond",serif;font-size:20px;color:var(--red)}
 .note{font-size:13px;color:var(--muted);line-height:1.4}
 .seg{display:inline-flex;background:var(--cream);border-radius:999px;padding:4px;margin:6px 0 14px}
 .seg button{border:0;background:none;border-radius:999px;padding:9px 14px;cursor:pointer;font-size:14px}
@@ -82,12 +79,12 @@ main{position:relative;z-index:2;height:100%;overflow-y:auto;-webkit-overflow-sc
 .flip .f,.flip .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .flip .f{transform:rotateY(180deg)}.flip .f.rev svg{transform:rotate(180deg)}
 .tcard{width:100%;height:100%;display:block;border-radius:10px}
-.reading .card h5{margin:0 0 4px;font-family:Crimson,serif;font-size:20px;color:var(--red);font-weight:600}
+.reading .card h5{margin:0 0 4px;font-family:"Cormorant Garamond",serif;font-size:20px;color:var(--red);font-weight:600}
 .reading .card p{margin:2px 0;font-size:14px;line-height:1.4}
 .oracle-ui{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;padding:0 14px}
 .oracle-ui>*{pointer-events:auto}
 .otop{position:relative;z-index:3;padding:84px 20px 0;color:var(--cream);max-width:620px;pointer-events:none}
-.otop h2{font-family:Crimson,serif;font-weight:600;font-size:40px;margin:0 0 6px;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.otop h2{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:40px;margin:0 0 6px;text-shadow:0 2px 14px rgba(0,0,0,.4)}
 .otop p{margin:0 0 10px;line-height:1.45;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .otop input{pointer-events:auto;width:100%;max-width:420px;border:0;border-radius:12px;padding:12px 14px;background:rgba(251,244,234,.95);font-size:16px}
 .lines{display:flex;flex-direction:column-reverse;gap:7px;background:rgba(251,244,234,.95);padding:12px 16px;border-radius:14px;min-width:170px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
@@ -102,11 +99,11 @@ main{position:relative;z-index:2;height:100%;overflow-y:auto;-webkit-overflow-sc
 .hexrow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .hexfig{display:flex;flex-direction:column-reverse;gap:6px;width:90px;flex:none;padding-top:6px}
 .hexfig .ln{height:9px;gap:12px}
-.hexnum{font-family:Crimson,serif;color:var(--red);font-size:15px}
+.hexnum{font-family:"Cormorant Garamond",serif;color:var(--red);font-size:15px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(22,6,7,.55) 40%)}
 nav.tabs .wrap{display:flex;gap:4px;background:rgba(251,244,234,.96);border-radius:18px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.3);width:100%;max-width:520px}
 nav.tabs button{flex:1;border:0;background:none;border-radius:13px;padding:7px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted)}
-nav.tabs button .ch{font:600 20px/1 "Noto Serif SC","Songti SC",serif;color:var(--ink)}
+nav.tabs button .ch{font:600 20px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;color:var(--ink)}
 nav.tabs button.on{background:var(--red);color:var(--cream)}nav.tabs button.on .ch{color:var(--cream)}
 .foot{text-align:center;color:rgba(247,237,223,.7);font-size:12px;padding:16px 20px 0}
 .foot a{color:inherit}
@@ -127,8 +124,8 @@ nav.tabs button .lb{white-space:nowrap}
   .rail small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
   .rail button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:12px;padding:7px 10px;cursor:pointer;text-align:left}
   .rail button:hover{background:rgba(179,17,27,.07)}
-  .rail button .ch{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:8px;border:1.5px solid var(--red);color:var(--red);font:600 17px/1 "Noto Serif SC","Songti SC",serif}
-  .rail button b{display:block;font-family:Crimson,serif;font-size:17px;font-weight:600;line-height:1.1}
+  .rail button .ch{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:8px;border:1.5px solid var(--red);color:var(--red);font:600 17px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif}
+  .rail button b{display:block;font-family:"Cormorant Garamond",serif;font-size:17px;font-weight:600;line-height:1.1}
   .rail button i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);line-height:1.2}
   .rail button.on{background:var(--red);color:var(--cream)}.rail button.on .ch{background:var(--cream);border-color:var(--cream)}.rail button.on i{color:rgba(247,237,223,.8)}
   main{padding-left:260px;padding-bottom:30px}
@@ -145,27 +142,27 @@ main{scroll-behavior:smooth}
 @media(min-width:1280px){.today{grid-template-columns:repeat(4,1fr)}}
 .tcard{display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;cursor:pointer;background:rgba(251,244,234,.95);border-radius:16px;padding:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .tcard small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
-.tcard b{display:block;font-family:Crimson,serif;font-size:19px;font-weight:600;line-height:1.15;margin:2px 0 4px;color:var(--ink)}
-.tcard b.q{font-family:CrimsonI,serif;font-weight:400;font-style:italic;font-size:19px}
+.tcard b{display:block;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;line-height:1.15;margin:2px 0 4px;color:var(--ink)}
+.tcard b.q{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-style:italic;font-size:19px}
 .tcard span{display:block;font-size:13px;color:var(--muted);line-height:1.35}
 .tcard svg{flex:none}
-.tcard .ic{width:40px;height:40px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 19px/1 "Noto Serif SC","Songti SC",serif}
+.tcard .ic{width:40px;height:40px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 19px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif}
 .tcard .ic.rune,.rg{font-family:"Noto Sans Runic","Segoe UI Historic","Segoe UI Symbol",sans-serif}
-.ghead{color:var(--cream);font-family:Crimson,serif;font-weight:600;font-size:24px;margin:26px 22px 10px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.ghead{color:var(--cream);font-family:"Cormorant Garamond",serif;font-weight:600;font-size:24px;margin:26px 22px 10px;text-shadow:0 1px 10px rgba(0,0,0,.4)}
 .grid4{max-width:980px}
 @media(min-width:760px){.grid4{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1280px){.grid4{grid-template-columns:repeat(4,1fr)}}
 .chatcta{display:flex;align-items:center;gap:14px;margin:22px 14px 0;width:calc(100% - 28px);max-width:952px;border:0;cursor:pointer;text-align:left;background:var(--red);color:var(--cream);border-radius:18px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 @media(min-width:760px){.chatcta{margin-left:22px;margin-right:22px}}
-.chatcta .ch{width:50px;height:50px;flex:none;border-radius:50%;background:var(--cream);color:var(--red);display:grid;place-items:center;font:600 26px/1 "Noto Serif SC","Songti SC",serif;box-shadow:0 0 0 3px var(--gold)}
-.chatcta b{display:block;font-family:Crimson,serif;font-size:24px;font-weight:600}.chatcta i{font-style:normal;opacity:.85;font-size:14px}
+.chatcta .ch{width:50px;height:50px;flex:none;border-radius:50%;background:var(--cream);color:var(--red);display:grid;place-items:center;font:600 26px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;box-shadow:0 0 0 3px var(--gold)}
+.chatcta b{display:block;font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600}.chatcta i{font-style:normal;opacity:.85;font-size:14px}
 .chatcta .arr{margin-left:auto;font-size:24px}
 .foot{color:rgba(247,237,223,.75);font-size:12.5px;text-align:center;padding:24px 14px;line-height:1.6}.foot a{color:var(--cream)}
 
 /* ===== shared v2 ===== */
 .cnote{background:#fff6e0;border:1px solid #ecd9a8;border-radius:10px;padding:8px 12px;font-size:13px;color:#6a5320}
 .note{color:var(--muted);font-size:13.5px;line-height:1.5}
-.card h5{margin:0 0 6px;font-family:Crimson,serif;font-size:19px;font-weight:600}
+.card h5{margin:0 0 6px;font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600}
 .card p{margin:6px 0;line-height:1.5}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:13.5px;cursor:pointer}
@@ -176,7 +173,7 @@ details.prac summary,details.mcard summary{list-style:none;cursor:pointer;displa
 details.prac summary::-webkit-details-marker,details.mcard summary::-webkit-details-marker{display:none}
 details.prac summary small{color:var(--muted);font-size:12.5px}
 details.prac summary h5{display:flex;justify-content:space-between}
-details.prac summary h5::after{content:"+";color:var(--red);font-family:"DM Sans";font-weight:400}
+details.prac summary h5::after{content:"+";color:var(--red);font-family:Manrope;font-weight:400}
 details.prac[open] summary h5::after{content:"–"}
 details.prac ol{padding-left:20px;margin:6px 0}details.prac li{margin:5px 0;line-height:1.45}
 textarea,.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:#fff;resize:vertical}
@@ -187,7 +184,7 @@ textarea,.search{width:100%;border:1px solid var(--line);border-radius:12px;padd
 /* matrix */
 .mx{display:block;width:min(100%,360px);margin:10px auto}
 .mxrow{display:flex;gap:14px;align-items:flex-start}
-.mxn{width:46px;height:46px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 21px/1 Crimson,serif}
+.mxn{width:46px;height:46px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 21px/1 "Cormorant Garamond",serif}
 .mxn.s{background:#fff;color:var(--red);border:2px solid var(--gold);width:40px;height:40px;font-size:18px}
 @media(min-width:760px){.mxp{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}}
 
@@ -209,20 +206,20 @@ textarea,.search{width:100%;border:1px solid var(--line);border-radius:12px;padd
 
 /* meditation */
 .medi{display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer}
-.mm{width:54px;height:54px;flex:none;border-radius:50%;background:#f1e7d8;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 20px/1 Crimson,serif;color:var(--red)}
-.mm small{font:400 10px "DM Sans";color:var(--muted)}
+.mm{width:54px;height:54px;flex:none;border-radius:50%;background:#f1e7d8;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 20px/1 "Cormorant Garamond",serif;color:var(--red)}
+.mm small{font:400 10px Manrope;color:var(--muted)}
 .medplay{text-align:center}.medplay .link{float:left}
 .breath{position:relative;width:240px;height:240px;margin:20px auto}
 .orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd9c2,#e4573f 45%,#8f1018 80%);box-shadow:0 0 60px rgba(228,87,63,.45),inset 0 0 40px rgba(255,255,255,.25);transform:scale(.55);transition:transform .12s linear}
-.bl{position:absolute;inset:0;display:grid;place-items:center;color:var(--cream);font:600 22px Crimson,serif;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-.mstep{min-height:60px;font-size:18px;line-height:1.45;max-width:460px;margin:0 auto;font-family:Crimson,serif}
+.bl{position:absolute;inset:0;display:grid;place-items:center;color:var(--cream);font:600 22px "Cormorant Garamond",serif;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.mstep{min-height:60px;font-size:18px;line-height:1.45;max-width:460px;margin:0 auto;font-family:"Cormorant Garamond",serif}
 .mstep.in{animation:fadein .8s}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
 .mtime{color:var(--muted);font-variant-numeric:tabular-nums;margin:8px 0}
 
 /* affirmations */
 .affcard{position:relative;margin:16px 0;padding:36px 26px 26px;border-radius:18px;background:linear-gradient(160deg,#b3111b,#7a0a10);color:var(--cream);text-align:center;box-shadow:0 14px 40px rgba(122,10,16,.35)}
-.affcard p{font-family:CrimsonI,serif;font-style:italic;font-size:clamp(24px,5vw,32px);line-height:1.25;margin:10px 0}
+.affcard p{font-family:"Cormorant Garamond",serif;font-style:italic;font-style:italic;font-size:clamp(24px,5vw,32px);line-height:1.25;margin:10px 0}
 .affcard small{opacity:.75}
 .seal2{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:8px;background:var(--cream);color:var(--red);display:grid;place-items:center;font:700 20px/1 "Noto Serif SC",serif;border:2px solid var(--red)}
 .affbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.affbtns .btn{margin-top:0}
@@ -244,7 +241,7 @@ details.mcard td{padding:5px 0;border-bottom:1px solid var(--line);vertical-alig
 /* chat */
 .sheet.chat{display:flex;flex-direction:column;min-height:calc(100vh - 34vh);padding-bottom:12px}
 .chead{display:flex;align-items:center;gap:12px}
-.cav{width:52px;height:52px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 26px/1 "Noto Serif SC","Songti SC",serif;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--gold)}
+.cav{width:52px;height:52px;flex:none;border-radius:50%;background:var(--red);color:var(--cream);display:grid;place-items:center;font:600 26px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif;box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--gold)}
 .chead h2{margin:0}
 .cst{font-size:12px;color:var(--muted)}.cst::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#b9a99a;margin-right:6px;vertical-align:1px}.cst.on::before{background:#3faa5b}
 .msgs{flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:10px;max-height:58vh;min-height:260px}
@@ -274,3 +271,30 @@ body[data-view="chat"] .sheet.chat{margin-top:74px}
 body[data-view="chat"] .sheet.chat{min-height:0;height:calc(100dvh - 74px - 92px - env(safe-area-inset-bottom));margin-bottom:0;border-radius:22px;overflow:hidden}
 body[data-view="chat"] .msgs{max-height:none;min-height:0}
 @media(min-width:980px){body[data-view="chat"] .sheet.chat{height:calc(100vh - 100px)}}
+
+/* ===== typography v3: Cormorant Garamond + Manrope ===== */
+body{font-family:Manrope,system-ui,sans-serif;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.brand{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:23px;letter-spacing:.04em}
+.hero h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(58px,15vw,116px);letter-spacing:-.01em;line-height:.9}
+.hero h1 i{font-style:italic;font-weight:500}
+.hero .ask{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:clamp(24px,5vw,32px);margin:0 0 8px;opacity:1}
+.sheet h2{font-size:40px;letter-spacing:-.005em}
+.sheet h3{font-size:26px}
+.card h5{font-size:22px;line-height:1.15}
+.gcard b{font-size:26px}
+.tcard b{font-size:21px}
+.tcard b.q{font-size:21px;font-weight:500}
+.big h4{font-size:30px}
+.lead{font-size:15px}
+.affcard p{font-weight:500}
+.ghead{font-size:28px}
+.mstep{font-size:21px;font-weight:500}
+.chatcta b{font-size:27px}
+.chead h2{font-size:30px}
+.rail button b{font-size:19px}
+.msg .bb{font-size:15px}
+.nowh{display:flex;align-items:center;gap:8px}
+.nowh .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(179,17,27,.15)}
+.moonb svg{flex:none}.moonb .nx{font-size:12.5px;opacity:.7;margin-top:6px}
+details.other h4{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--ink);margin:16px 0 4px}
+.hero .ask{color:#ffe2b8;text-shadow:0 1px 12px rgba(0,0,0,.35)}

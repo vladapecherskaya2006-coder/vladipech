@@ -404,7 +404,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.95)';
       ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.x + Math.cos(f.ang) * f.speed * 0.9, h.y + Math.sin(f.ang) * f.speed * 0.9); ctx.stroke();
       ctx.beginPath(); ctx.setLineDash([4, 5]); ctx.arc(h.x, h.y, f.L * 0.5, 0, TAU); ctx.strokeStyle = 'rgba(120,220,255,0.5)'; ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = `600 ${Math.round(unit * 0.075)}px "DM Sans", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.font = `600 ${Math.round(unit * 0.075)}px Manrope, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.95)';
       ctx.fillText(`fish_${f.id}  v=${(f.speed / unit * 100).toFixed(0)}  spine:${f.N}`, h.x + 14, h.y - 14);
       ctx.restore();
     }

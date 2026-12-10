@@ -1,11 +1,7 @@
-const V = 'koi-oracle-v2';
+const V = 'koi-oracle-v3';
 const FILES = [
   './',
   'css/style.css',
-  'fonts/display.woff',
-  'fonts/sans.woff',
-  'fonts/serif-italic.woff',
-  'fonts/serif.woff',
   'icons/apple-touch-icon.png',
   'icons/favicon.png',
   'icons/icon-192.png',
@@ -39,7 +35,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
-    if (res.ok && new URL(e.request.url).origin === location.origin) { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); }
+    if ((res.ok || res.type === 'opaque') && (new URL(e.request.url).origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(new URL(e.request.url).hostname))) { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); }
     return res;
   }).catch(() => caches.match('./index.html'))));
 });

@@ -35,10 +35,10 @@
     for (const k of Object.keys(pts)) {
       const [x, y] = pts[k], big = k === 'E', main = 'ABCD'.includes(k);
       s += `<circle cx="${x}" cy="${y}" r="${big ? 26 : main ? 21 : 17}" fill="${big ? '#b3111b' : main ? '#fff' : '#fbf4ea'}" stroke="${main || big ? '#b3111b' : '#c8922e'}" stroke-width="2"/>`;
-      s += `<text x="${x}" y="${y + (big ? 8 : 6)}" text-anchor="middle" font-family="Crimson,serif" font-size="${big ? 22 : main ? 18 : 15}" font-weight="600" fill="${big ? '#f7eddf' : '#221010'}">${M[k]}</text>`;
+      s += `<text x="${x}" y="${y + (big ? 8 : 6)}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="${big ? 22 : main ? 18 : 15}" font-weight="600" fill="${big ? '#f7eddf' : '#221010'}">${M[k]}</text>`;
     }
     const lab = { A: [c - R, c + 38], B: [c, c - R - 28], C: [c + R, c + 38], D: [c, c + R + 38] };
-    for (const k in lab) s += `<text x="${lab[k][0]}" y="${lab[k][1]}" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#7a5a52">${k}</text>`;
+    for (const k in lab) s += `<text x="${lab[k][0]}" y="${lab[k][1]}" text-anchor="middle" font-family="Manrope,sans-serif" font-size="10" fill="#7a5a52">${k}</text>`;
     return s + '</svg>';
   }
   function renderMatrix() {
@@ -251,14 +251,35 @@
 
   /* ================= WITCH ================= */
   let witchCat = 'all';
+  const phaseGroup = ph => ph === 0 ? 'new' : ph < 4 ? 'wax' : ph === 4 ? 'full' : 'wane';
+  const GROUP_ORDER = ['new', 'wax', 'full', 'wane'];
+  function ritualsFor(group, cat) { return A.C.witch.filter(w => (w[6].includes(group) || w[6].includes('any')) && (!cat || cat === 'all' || w[0] === cat)); }
+  function nextPhaseChange() {
+    // step forward in 2-hour increments until the phase group changes
+    const m0 = A.moonNow(), g0 = phaseGroup(m0.phase);
+    for (let h = 2; h < 24 * 16; h += 2) {
+      const d = new Date(Date.now() + h * 3600e3), ch = Astro.chart({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: 0, lat: null, lon: 0 });
+      const el = Astro.norm(ch.pos.moon.lon - ch.pos.sun.lon), g = phaseGroup(Math.floor((el + 22.5) / 45) % 8);
+      if (g !== g0) return { date: d, group: g };
+    }
+    return null;
+  }
+  function ritualCard(w, open) {
+    const C = A.C, U = A.U;
+    return `<details class="card prac" ${open ? 'open' : ''}><summary><h5>${esc(w[1])}</h5><small>${esc(C.witchCats[w[0]])} · ${esc(w[2])}</small></summary>
+      <p><b>${esc(U.need)}:</b> ${w[3].map(esc).join(', ')}</p><p><b>${esc(U.steps)}:</b></p><ol>${w[4].map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note"><b>${esc(U.note)}:</b> ${esc(w[5])}</p></details>`;
+  }
   function renderWitch() {
-    const h = host('witch'), C = A.C, U = A.U, m = A.moonNow();
-    const items = C.witch.filter(w => witchCat === 'all' || w[0] === witchCat);
-    h.innerHTML = sheet('witch', '巫', `<div class="card moonb"><div class="mph">${['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][m.phase]}</div><div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(U.moonIn)} ${esc(A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p></div></div>
+    const h = host('witch'), C = A.C, U = A.U, m = A.moonNow(), g = phaseGroup(m.phase);
+    const now = ritualsFor(g, witchCat);
+    const nx = nextPhaseChange();
+    const fmt = d => d.toLocaleDateString({ ru: 'ru-RU', en: 'en-GB', de: 'de-DE', uk: 'uk-UA' }[A.lang], { day: 'numeric', month: 'long' });
+    h.innerHTML = sheet('witch', '巫', `<div class="card moonb">${A.moonSVG ? A.moonSVG(m.elong, 54) : ''}<div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(U.moonIn)} ${esc(A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p>${nx ? `<p class="nx">${esc(U.nextPhase)}: ${esc(U.phaseG[nx.group])} · ${esc(fmt(nx.date))}</p>` : ''}</div></div>
       <p class="note">${esc(C.witchIntro)}</p>
       <div class="chips"><button data-c="all" class="${witchCat === 'all' ? 'on' : ''}">${esc(U.all)}</button>${Object.keys(C.witchCats).map(k => `<button data-c="${k}" class="${witchCat === k ? 'on' : ''}">${esc(C.witchCats[k])}</button>`).join('')}</div>
-      ${items.map(w => `<details class="card prac"><summary><h5>${esc(w[1])}</h5><small>${esc(C.witchCats[w[0]])} · ${esc(w[2])}</small></summary>
-        <p><b>${esc(U.need)}:</b> ${w[3].map(esc).join(', ')}</p><p><b>${esc(U.steps)}:</b></p><ol>${w[4].map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note"><b>${esc(U.note)}:</b> ${esc(w[5])}</p></details>`).join('')}`);
+      <h3 class="nowh"><span class="dot"></span>${esc(U.nowFits)}: ${esc(U.phaseG[g])}</h3>
+      ${now.map((w, i) => ritualCard(w, i === 0)).join('')}
+      <details class="src other"><summary>${esc(U.otherPhases)}</summary>${GROUP_ORDER.filter(x => x !== g).map(x => `<h4>${esc(U.phaseG[x])}</h4>${C.witch.filter(w => w[6].includes(x) && (witchCat === 'all' || w[0] === witchCat)).map(w => ritualCard(w)).join('')}`).join('')}</details>`);
     $$('.chips button', h).forEach(b => b.onclick = () => { witchCat = b.dataset.c; renderWitch(); });
   }
 
@@ -354,8 +375,8 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
       case 'runes': { const rs = castRunes(3), lab = C.runeSpreads.three.split(': ')[1].split(' · ');
         return out + rs.map((r, i) => { const x = runeText(r); return `**${lab[i]} — ${x.glyph} ${x.name}${x.rev ? ' (' + U.reversed + ')' : ''}.** ${x.text}\n${U.advice}: ${x.advice}`; }).join('\n\n'); }
       case 'iching': { const r = ichingCast(); return out + `**${r.n1} · ${A.L.hex[r.n1 - 1][0]}.** ${A.L.hex[r.n1 - 1][1]}` + (r.n2 ? `\n\n${A.L.ui.moving}: ${r.mv.join(', ')}\n**${A.L.ui.becoming}: ${r.n2} · ${A.L.hex[r.n2 - 1][0]}.** ${A.L.hex[r.n2 - 1][1]}` : '\n\n' + A.L.ui.noMoving); }
-      case 'money': { const w = pick(C.witch.filter(x => x[0] === 'money')); return out + CH.money.replace('{aff}', pick(C.affirmations.money)).replace('{ritual}', w[1]).replace('{moon}', C.moonPhases[m.phase] + ': ' + C.moonAdvice[m.phase]); }
-      case 'love': { const w = pick(C.witch.filter(x => x[0] === 'love')); return out + CH.love.replace('{aff}', pick(C.affirmations.love)).replace('{ritual}', w[1]); }
+      case 'money': { const w = pick(ritualsFor(phaseGroup(m.phase), 'money')); return out + CH.money.replace('{aff}', pick(C.affirmations.money)).replace('{ritual}', w[1]).replace('{moon}', C.moonPhases[m.phase] + ': ' + C.moonAdvice[m.phase]); }
+      case 'love': { const w = pick(ritualsFor(phaseGroup(m.phase), 'love')); return out + CH.love.replace('{aff}', pick(C.affirmations.love)).replace('{ritual}', w[1]); }
       case 'feel': { const fw = CH.feelWords || CONTENT.en.chat.feelWords; const hk = Object.keys(fw).find(k => Object.values(CONTENT).some(L => L.chat.feelWords[k][0].some(w => low.includes(w)))) || 'anxiety'; const hit = fw[hk];
         return out + hit[1] + '\n\n«' + pick(C.affirmations.calm) + '»'; }
       case 'chart': {

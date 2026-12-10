@@ -220,9 +220,9 @@
         const [x1, y1] = P(cu, R2), [x2, y2] = P(cu, R4), main = i % 3 === 0;
         s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? '#221010' : 'rgba(34,16,16,.3)'}" stroke-width="${main ? 1.6 : 1}"/>`;
         const nx = ch.houses.cusps[(i + 1) % 12], mid = cu + (((nx - cu) + 360) % 360) / 2;
-        const [hx, hy] = P(mid, R4 + 10); s += `<text x="${hx}" y="${hy + 4}" text-anchor="middle" font-size="10" fill="#7a5a52" font-family="DM Sans,sans-serif">${i + 1}</text>`;
+        const [hx, hy] = P(mid, R4 + 10); s += `<text x="${hx}" y="${hy + 4}" text-anchor="middle" font-size="10" fill="#7a5a52" font-family="Manrope,sans-serif">${i + 1}</text>`;
       });
-      const [ax, ay] = P(asc, R1 + 2); s += `<text x="${ax - 4}" y="${ay - 6}" text-anchor="end" font-size="12" fill="#f7eddf" font-family="DM Sans,sans-serif" font-weight="700">AC</text>`;
+      const [ax, ay] = P(asc, R1 + 2); s += `<text x="${ax - 4}" y="${ay - 6}" text-anchor="end" font-size="12" fill="#f7eddf" font-family="Manrope,sans-serif" font-weight="700">AC</text>`;
     }
     // aspects
     for (const a of ch.aspects) {
@@ -368,10 +368,10 @@
     const el = Astro.norm(ch.pos.moon.lon - ch.pos.sun.lon);
     return { phase: Math.floor((el + 22.5) / 45) % 8, sign: ch.pos.moon.sign, illum: Math.round((1 - Math.cos(el * Math.PI / 180)) * 50), elong: el };
   }
-  function moonSVG(el) {
+  function moonSVG(el, size = 40) {
     const k = Math.cos(el * Math.PI / 180), waxing = el < 180, r = 18, rx = Math.abs(k) * r;
     const lit = waxing ? 1 : 0;
-    return `<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#3a1a1a"/>` +
+    return `<svg viewBox="0 0 40 40" width="${size}" height="${size}"><circle cx="20" cy="20" r="18" fill="#3a1a1a"/>` +
       `<path d="M20 2 A18 18 0 0 ${lit} 20 38 A${rx} 18 0 0 ${k > 0 ? (waxing ? 0 : 1) : (waxing ? 1 : 0)} 20 2Z" fill="#f7eddf"/></svg>`;
   }
   function renderHome() {
@@ -383,7 +383,7 @@
     const ri = Math.floor(r() * 24);
     const cats = Object.keys(C.affirmations), cat = cats[Math.floor(r() * cats.length)];
     const aff = C.affirmations[cat][Math.floor(r() * C.affirmations[cat].length)];
-    host.innerHTML = `<div class="hero"><h1>${t('homeTitle').replace(/(\S+)\.?$/, '<i>$1</i>')}</h1><p>${t('homeLead')}</p></div>
+    host.innerHTML = `<div class="hero"><h1>Koi <i>Oracle</i></h1><p class="ask">${esc(t('homeTitle'))}</p><p>${t('homeLead')}</p></div>
       <div class="today">
         <button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonIn} ${L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>
         <button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>
@@ -401,7 +401,7 @@
   const API = {
     $, $$, esc, store, go, get lang() { return lang; }, get L() { return L; }, get C() { return C; }, get U() { return U; }, t,
     get birth() { return birth; }, birthCalc, birthForm, birthSummary, bindEdit, renderAll: () => renderAll(),
-    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, moonNow, RUNE_GLYPHS, get view() { return view; }
+    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, moonNow, moonSVG, RUNE_GLYPHS, get view() { return view; }
   };
   function renderAll() { renderHome(); renderChinese(); renderNatal(); renderTarot(); renderOracle(); EXT.forEach(x => x.render(API)); }
 
