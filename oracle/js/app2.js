@@ -264,13 +264,17 @@
   function ritualsFor(group, cat) { return A.C.witch.filter(w => (w[6].includes(group) || w[6].includes('any')) && (!cat || cat === 'all' || w[0] === cat)); }
   function nextPhaseChange() {
     // step forward in 2-hour increments until the phase group changes
-    const m0 = A.moonNow(), g0 = phaseGroup(m0.phase);
+    const key = Math.floor(Date.now() / 3600e3);
+    if (nextPhaseChange.c && nextPhaseChange.c.key === key) return nextPhaseChange.c.r;
+    const elong = d => { const jd = d.getTime() / 864e5 + 2440587.5, T = (jd - 2451545) / 36525; return Astro.norm(Astro.moonLon(T) - Astro.sunLon(T)); };
+    const g0 = phaseGroup(Math.floor((elong(new Date()) + 22.5) / 45) % 8);
+    let r = null;
     for (let h = 2; h < 24 * 16; h += 2) {
-      const d = new Date(Date.now() + h * 3600e3), ch = Astro.chart({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: 0, lat: null, lon: 0 });
-      const el = Astro.norm(ch.pos.moon.lon - ch.pos.sun.lon), g = phaseGroup(Math.floor((el + 22.5) / 45) % 8);
-      if (g !== g0) return { date: d, group: g };
+      const d = new Date(Date.now() + h * 3600e3), g = phaseGroup(Math.floor((elong(d) + 22.5) / 45) % 8);
+      if (g !== g0) { r = { date: d, group: g }; break; }
     }
-    return null;
+    nextPhaseChange.c = { key, r };
+    return r;
   }
   function ritualCard(w, open) {
     const C = A.C, U = A.U;
@@ -481,8 +485,10 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
   }
 
   EXT.push({
-    render(api) { A = api; renderChat(); renderMatrix(); renderRunes(); renderDreams(); renderTs(); renderMed(); renderAff(); renderWitch(); renderMinerals(); },
+    init(api) { A = api; },
+    views: { chat: () => renderChat(), matrix: () => renderMatrix(), runes: () => renderRunes(), dreams: () => renderDreams(), ts: () => renderTs(), med: () => renderMed(), aff: () => renderAff(), witch: () => renderWitch(), minerals: () => renderMinerals() },
     onShow(v, prev) {
+      if (!A) return;
       if (prev === 'med' && v !== 'med') { stopMed(); renderMed(); }
       if (v === 'chat') {
         const pf = A.store.get('chatPrefill', null);

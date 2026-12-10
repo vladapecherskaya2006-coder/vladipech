@@ -34,12 +34,16 @@
     const sprites = arr.filter(([a, b]) => a && b).map(([img, shadow]) => ({ img, shadow }));
     const mob = innerWidth < 760;
     scene = createScene($('.bg', pond), $('.fg', pond), { sprites, fishCount: mob ? 5 : 8, unitFactor: mob ? 0.42 : 0.25, fishScale: mob ? 1 : 1.15, seed: 11 });
-    const fit = () => scene.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, 2));
-    fit(); addEventListener('resize', fit);
-    let last = performance.now();
+    const fit = () => scene.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, mob ? 1.5 : 1.75));
+    fit();
+    let last = performance.now(), acc = 0;
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
     (function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (!document.hidden) { scene.step(dt); scene.render(); }
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      // full speed on the open pond; ~24 fps behind a sheet so scrolling stays smooth
+      const calm = view === 'home' || view === 'oracle';
+      acc += dt;
+      if (!document.hidden && (calm || acc >= 1 / 24)) { scene.step(Math.min(acc, 0.05)); scene.render(); acc = 0; }
       requestAnimationFrame(loop);
     })(last);
   });
@@ -72,6 +76,7 @@
     $('#oracleUI').hidden = v !== 'oracle';
     if (prev !== v) { $('#main').scrollTop = 0; $('header.top').classList.remove('solid'); }
     document.body.dataset.view = v;
+    if (dirty.has(v)) renderView(v);
     EXT.forEach(x => x.onShow && x.onShow(v, prev));
     if (location.hash !== '#' + v) history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v);
   }
@@ -106,25 +111,39 @@
   }
   function birthForm(host, done) {
     const b = birth || {};
-    const zones = (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC']);
     const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const [by, bm, bd] = b.date ? b.date.split('-').map(Number) : [null, null, null];
+    const [bh, bmi] = b.time ? b.time.split(':').map(Number) : [null, null];
+    const mNames = Array.from({ length: 12 }, (_, i) => { try { return new Intl.DateTimeFormat(lang === 'uk' ? 'uk' : lang, { month: 'long' }).format(new Date(2000, i, 1)); } catch (e) { return String(i + 1); } });
+    const opt = (v, label, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${label}</option>`;
+    const pad = n => String(n).padStart(2, '0');
     host.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('birthTitle')}</h3>
-      <div class="row"><div class="field"><label>${t('date')}</label><input type="date" id="fDate" min="1800-01-01" max="2100-12-31" value="${b.date || ''}"></div>
-      <div class="field"><label>${t('time')}</label><input type="time" id="fTime" value="${b.time || ''}"></div></div>
+      <div class="field"><label>${t('date')}</label><div class="dgrid">
+        <select id="fD" aria-label="day">${opt('', '—', !bd)}${Array.from({ length: 31 }, (_, i) => opt(i + 1, i + 1, bd === i + 1)).join('')}</select>
+        <select id="fM" aria-label="month">${opt('', '—', !bm)}${mNames.map((n, i) => opt(i + 1, n, bm === i + 1)).join('')}</select>
+        <input id="fY" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="bday-year" placeholder="${new Date().getFullYear() - 25}" value="${by || ''}" aria-label="year"></div></div>
+      <div class="field"><label>${t('time')}</label><div class="tgrid">
+        <select id="fH" aria-label="hour">${opt('', '—', bh == null)}${Array.from({ length: 24 }, (_, i) => opt(i, pad(i), bh === i)).join('')}</select><span>:</span>
+        <select id="fMi" aria-label="minute">${opt('', '—', bmi == null)}${Array.from({ length: 60 }, (_, i) => opt(i, pad(i), bmi === i)).join('')}</select></div></div>
       <label class="check"><input type="checkbox" id="fNoTime" ${b.date && !b.time ? 'checked' : ''}> ${t('unknownTime')}</label>
       <div class="field"><label>${t('place')}</label><input id="fCity" autocomplete="off" placeholder="${t('placeHint')}" value="${b.place && !b.place.manual ? esc(b.place.name) : ''}"><div class="sugg" hidden></div></div>
       <label class="check"><input type="checkbox" id="fManual" ${b.place && b.place.manual ? 'checked' : ''}> ${t('manual')}</label>
       <div id="fMan" ${b.place && b.place.manual ? '' : 'hidden'}><div class="row">
         <div class="field"><label>${t('coords')}</label><input id="fLat" inputmode="decimal" placeholder="47.80" value="${b.place && b.place.manual ? b.place.lat : ''}"></div>
         <div class="field"><label>&nbsp;</label><input id="fLon" inputmode="decimal" placeholder="13.04" value="${b.place && b.place.manual ? b.place.lon : ''}"></div></div>
-        <div class="field"><label>${t('tz')}</label><select id="fTz">${zones.map(z => `<option ${z === ((b.place && b.place.tz) || myTz) ? 'selected' : ''}>${z}</option>`).join('')}</select></div></div>
+        <div class="field"><label>${t('tz')}</label><select id="fTz"><option>${esc((b.place && b.place.tz) || myTz)}</option></select></div></div>
       <div class="err" id="fErr"></div>
       <button class="btn" id="fGo">${t('calc')}</button></div>`;
     let picked = b.place && !b.place.manual ? b.place : null;
-    const city = $('#fCity', host), sug = $('.sugg', host), timeEl = $('#fTime', host), noT = $('#fNoTime', host);
-    noT.onchange = () => { timeEl.disabled = noT.checked; if (noT.checked) timeEl.value = ''; };
-    timeEl.disabled = noT.checked;
-    $('#fManual', host).onchange = e => { $('#fMan', host).hidden = !e.target.checked; city.disabled = e.target.checked; };
+    const city = $('#fCity', host), sug = $('.sugg', host), noT = $('#fNoTime', host), hEl = $('#fH', host), miEl = $('#fMi', host), yEl = $('#fY', host);
+    const setNoTime = () => { hEl.disabled = miEl.disabled = noT.checked; if (noT.checked) { hEl.value = ''; miEl.value = ''; } };
+    noT.onchange = setNoTime; setNoTime();
+    yEl.oninput = () => { const v = yEl.value.replace(/\D/g, '').slice(0, 4); if (v !== yEl.value) yEl.value = v; };
+    hEl.onchange = () => { if (hEl.value !== '' && miEl.value === '') miEl.value = '0'; };
+    let tzFilled = false;
+    const fillTz = () => { if (tzFilled) return; tzFilled = true; const cur = $('#fTz', host).value; const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC']; $('#fTz', host).innerHTML = zones.map(z => `<option ${z === cur ? 'selected' : ''}>${z}</option>`).join(''); };
+    $('#fTz', host).onfocus = fillTz; $('#fTz', host).onpointerdown = fillTz;
+    $('#fManual', host).onchange = e => { $('#fMan', host).hidden = !e.target.checked; city.disabled = e.target.checked; if (e.target.checked) fillTz(); };
     city.disabled = $('#fManual', host).checked;
     city.oninput = () => {
       picked = null;
@@ -142,8 +161,11 @@
     };
     $('#fGo', host).onclick = () => {
       const err = $('#fErr', host);
-      const date = $('#fDate', host).value;
-      if (!date) { err.textContent = t('needDate'); return; }
+      const dd = +$('#fD', host).value, mm = +$('#fM', host).value, yy = +yEl.value;
+      const valid = dd && mm && yy >= 1800 && yy <= 2100 && new Date(Date.UTC(yy, mm - 1, dd)).getUTCDate() === dd;
+      if (!valid) { err.textContent = t('needDate'); (yy ? $('#fD', host) : yEl).focus(); return; }
+      const date = `${yy}-${pad(mm)}-${pad(dd)}`;
+      const time = !noT.checked && hEl.value !== '' ? `${pad(+hEl.value)}:${pad(+(miEl.value || 0))}` : null;
       let place = picked;
       if ($('#fManual', host).checked) {
         const lat = parseFloat($('#fLat', host).value.replace(',', '.')), lon = parseFloat($('#fLon', host).value.replace(',', '.'));
@@ -151,7 +173,7 @@
         place = { name: `${lat.toFixed(2)}, ${lon.toFixed(2)}`, lat, lon, tz: $('#fTz', host).value, manual: true };
       }
       if (!place) { err.textContent = t('needPlace'); return; }
-      birth = { date, time: noT.checked ? null : (timeEl.value || null), place };
+      birth = { date, time, place };
       store.set('birth', birth);
       done();
     };
@@ -488,7 +510,14 @@
     get birth() { return birth; }, birthCalc, birthForm, birthSummary, bindEdit, renderAll: () => renderAll(),
     DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, moonNow, moonSVG, RUNE_GLYPHS, get view() { return view; }
   };
-  function renderAll() { renderHome(); renderChinese(); renderNatal(); renderTarot(); renderOracle(); EXT.forEach(x => x.render(API)); }
+  const RENDER = { home: renderHome, chinese: renderChinese, natal: renderNatal, tarot: renderTarot, oracle: renderOracle };
+  const dirty = new Set();
+  function renderView(v) {
+    dirty.delete(v);
+    if (RENDER[v]) return RENDER[v]();
+    for (const x of EXT) { x.init && x.init(API); if (x.views && x.views[v]) return x.views[v](); }
+  }
+  function renderAll() { EXT.forEach(x => x.init && x.init(API)); IDS.forEach(id => dirty.add(id)); renderView(view); }
 
   /* ---------- install ---------- */
   let deferred = null;

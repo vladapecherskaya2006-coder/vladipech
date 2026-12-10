@@ -134,7 +134,7 @@ nav.tabs button .lb{white-space:nowrap}
   .oracle-ui{left:260px;bottom:24px}
   body[data-view="chat"] .sheet.chat{margin-top:80px}
 }
-main{scroll-behavior:smooth}
+
 
 /* ===== home v2 ===== */
 .today{display:grid;grid-template-columns:1fr;gap:10px;padding:0 14px;max-width:980px}
@@ -336,4 +336,12 @@ details.howto summary{list-style:none;cursor:pointer}details.howto summary::-web
 details.prac summary h5{justify-content:flex-start!important;gap:6px;align-items:center}
 details.prac summary h5::after{margin-left:auto;padding-left:8px}
 .top{transition:background .25s,box-shadow .25s}
-.top.solid{background:rgba(122,10,16,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.top.solid{background:rgba(122,10,16,.97);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+
+.dgrid{display:grid;grid-template-columns:72px minmax(0,1fr) 84px;gap:8px}
+.tgrid{display:flex;align-items:center;gap:6px;max-width:200px}.tgrid span{color:var(--muted)}
+.dgrid select,.dgrid input,.tgrid select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 10px;font-size:16px;width:100%;appearance:none;-webkit-appearance:none}
+.dgrid select:focus,.dgrid input:focus,.tgrid select:focus{outline:2px solid var(--red);outline-offset:1px}
+main{contain:layout paint}
+
+.dgrid select,.tgrid select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b3111b' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:26px}
