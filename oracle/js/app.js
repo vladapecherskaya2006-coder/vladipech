@@ -234,8 +234,12 @@
       <div class="card bars">${ord.map(e => `<div class="b"><span>${EL_CH[e]} ${L.elements[e][0]}</span><i style="width:${8 + r.count[e] * 34}px;background:var(--${e})"></i> ${r.count[e]}</div>`).join('')}</div>
       <div class="card"><p style="margin:0 0 6px"><b>${t('strongest')}:</b> ${strongest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}</p>
       <p style="margin:0"><b>${t('weakest')}:</b> ${weakest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}</p></div>
-      <p class="note">${t('disclaimer')}</p>`;
+      ${askBoxHTML('cAsk', C.cnAskTitle || '', C.askPh || '', C.cnHint)}<p class="note">${t('disclaimer')}</p>`;
     bindEdit(body);
+    bindAsk(body, 'cAsk', q => {
+      const tp = detectTopic(q);
+      return `${tp ? '**' + C.qMap[tp].title + '**\n\n' : ''}**${t('dayMaster')}: ${BaZi.STEMS[r.dayMaster]} — ${L.elements[dmEl][0]}.** ${L.stems[r.dayMaster]}\n\n**${t('strongest')}:** ${strongest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}\n**${t('weakest')}:** ${weakest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}\n\n${an[1]}\n\n${C.qClose || ''}`;
+    }, () => `Section: Chinese astrology / BaZi. Year animal ${r.animal} (${r.yearElement}), Day Master ${BaZi.STEMS[r.dayMaster]} (${r.dayMasterEl}, ${r.dayMasterYang ? 'yang' : 'yin'}), pillars ${r.pillars.map(p => p.key + ':' + p.stem + p.branch).join(' ')}, element counts ${JSON.stringify(r.count)}.`);
   }
   function bindEdit(body) { const b = $('[data-act=edit]', body); if (b) b.onclick = () => { birthForm(body, renderAll); }; }
 
@@ -315,6 +319,7 @@
     body.innerHTML = birthSummary() + `<h3 style="margin-top:12px">${t('bigThree')}</h3>${three}${wheelSVG(ch)}${houseInfo}
       ${c.noTime ? `<p class="note">${t('noTimeNote')}</p>` : ''}${c.local.y < 1800 || c.local.y > 2050 ? `<p class="cnote">${esc(U.precNote)}</p>` : ''}
       <h3>${t('planetsTitle')}</h3>${plan}<h3>${t('aspectsTitle')}</h3>${asp}${natalDeep(ch, c.noTime)}<p class="note">${t('disclaimer')}</p>`;
+    bindAsk(body, 'nAsk', q => natalAnswer(q, ch), q => 'Section: natal chart. ' + natalContext(ch));
     bindEdit(body);
   }
 
@@ -352,23 +357,94 @@
       const p = ch.pos[k], dg = dignity(k, p.sign), weak = dg === 'det' || dg === 'fal', D = X.planetsDeep[k];
       return `<details class="card prac pstr ${weak ? 'weak' : dg === 'dom' || dg === 'exa' ? 'strong' : ''}" ${weak ? 'open' : ''}><summary><h5><span class="pg">${g(PG[k])}</span> ${esc(pn(k))} — ${esc(sg(p.sign))}${p.house ? ' · ' + p.house + ' ' + t('houseWord') : ''}</h5>
         <small><span class="dg dg-${dg}">${esc(X.dignity[dg])}</span>${p.retro ? ' · ℞ ' + t('retro') : ''}</small></summary>
+        ${X.pih ? `<div class="you2"><b>${esc(X.youTitle)}:</b> ${esc(X.planetSignTpl.replace('{planet}', pn(k)).replace('{how}', X.signHow[p.sign]))}${p.house && X.pih[k] ? ' ' + esc(X.pih[k][p.house - 1]) : ''}</div>` : ''}
         <p><b>${esc(X.rulesLabel)}:</b> ${esc(D[0])}</p>${weak ? `<p><b>${esc(X.weakLabel)}:</b> ${esc(D[2])}</p>` : `<p><b>${esc(X.strongLabel)}:</b> ${esc(D[1])}</p><p class="note"><b>${esc(X.weakLabel)}:</b> ${esc(D[2])}</p>`}
         <p><b>${esc(X.boostLabel)}:</b></p><ul>${D[3].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${p.retro && k !== 'node' ? `<p class="note">${esc(X.retroNote)}</p>` : ''}</details>`;
     }).join('');
     // houses
     s += `<h3>${esc(X.housesTitle)}</h3>`;
-    if (!ch.houses) { s += `<p class="note">${t('noTimeNote')}</p>`; return s; }
+    if (!ch.houses) { s += `<p class="note">${t('noTimeNote')}</p>` + askBoxHTML('nAsk', X.askTitle, X.askPh); return s; }
     s += ch.houses.cusps.map((cu, i) => {
       const n = i + 1, sign = Math.floor(cu / 30), H = X.housesDeep[i], ruler = RULER[sign], rp = ch.pos[ruler];
       const inside = main.concat('node').filter(k => ch.pos[k].house === n);
       return `<details class="card prac hcard" ${i === 0 ? 'open' : ''}><summary><h5><span class="hn">${n}</span> ${esc(H[0])}</h5><small>${esc(X.cuspSign)}: ${SG[sign]} ${esc(sg(sign))}${inside.length ? ' · ' + inside.map(k => g(PG[k])).join(' ') : ''}</small></summary>
         <p>${esc(H[1])}</p>
-        <p><b>${SG[sign]} ${esc(sg(sign))}:</b> ${esc(L.signs[sign][1])}</p>
-        ${inside.length ? `<p><b>${esc(X.planetsIn)}:</b></p><ul>${inside.map(k => `<li><b>${g(PG[k])} ${esc(pn(k))}</b> — ${esc(L.planets[k][1])}</li>`).join('')}</ul>` : `<p class="note">${esc(X.emptyHouse.replace('{ruler}', pn(ruler)))}</p>`}
+        ${X.cuspTpl ? `<div class="you2"><b>${SG[sign]} ${esc(sg(sign))} — ${esc(X.youTitle.toLowerCase())}:</b> ${esc(X.cuspTpl.replace('{area}', X.houseArea[i]).replace('{how}', X.signHow[sign]).replace('{gift}', X.signGift[sign]).replace('{risk}', X.signRisk[sign]))}</div>` : `<p><b>${SG[sign]} ${esc(sg(sign))}:</b> ${esc(L.signs[sign][1])}</p>`}
+        ${inside.length ? `<p><b>${esc(X.planetsIn)}:</b></p><ul>${inside.map(k => `<li><b>${g(PG[k])} ${esc(pn(k))}</b> — ${esc(X.pih && X.pih[k] ? X.pih[k][i] : L.planets[k][1])}</li>`).join('')}</ul>` : `<p class="note">${esc(X.emptyHouse.replace('{ruler}', pn(ruler)))}</p>`}
         <p class="note"><b>${esc(X.houseRuler)}:</b> ${g(PG[ruler])} ${esc(pn(ruler))} — ${esc(sg(rp.sign))}${rp.house ? ', ' + rp.house + ' ' + t('houseWord') : ''}</p>
         <p class="ask">${esc(H[2])}</p></details>`;
     }).join('');
-    return s;
+    return s + askBoxHTML('nAsk', X.askTitle, X.askPh);
+  }
+
+  /* ---------- ask-a-question (offline engine + AI when available) ---------- */
+  const mdx = s2 => esc(s2).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  function askBoxHTML(id, title, ph, hint) {
+    if (!C.askBtn) return '';
+    return `<div class="card askbox" id="${id}"><h5>明 ${esc(title)}</h5><p class="note">${esc(hint || C.askHint)}</p>
+      <div class="askrow"><textarea rows="2" placeholder="${esc(ph)}"></textarea><button class="btn">${esc(C.askBtn)}</button></div><div class="askout"></div></div>`;
+  }
+  function bindAsk(root, id, offline, ctx) {
+    const box = $('#' + id, root); if (!box) return;
+    const ta = $('textarea', box), out = $('.askout', box), btn = $('button', box);
+    const run = async () => {
+      const q = ta.value.trim(); if (!q) { ta.focus(); return; }
+      btn.disabled = true;
+      const card = document.createElement('div'); card.className = 'askans';
+      card.innerHTML = `<p class="aq">«${esc(q)}»</p><div class="aa"><span class="dots"><i></i><i></i><i></i></span></div>`;
+      out.prepend(card); const aa = $('.aa', card);
+      let text = null;
+      if (window.KoiAI && KoiAI.available()) {
+        text = await KoiAI.ask(`${ctx(q)}\nThe user asks about their own data shown above: "${q}". Answer as a professional consultant would in a paid session: specific to THEIR placements/points (name them), explain what each means for them and why, give practical steps and, if asked "when", give concrete periods with the astrological reason. 250–450 words.`, t2 => { aa.innerHTML = mdx(t2); });
+      }
+      if (!text) text = offline(q);
+      aa.innerHTML = mdx(text); btn.disabled = false; ta.value = '';
+    };
+    btn.onclick = run;
+    ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); run(); } };
+  }
+  function detectTopic(q) {
+    const low = q.toLowerCase(), T = C.qTopics || {};
+    for (const k of ['love', 'money', 'career', 'health', 'home', 'travel', 'purpose']) if ((T[k] || []).some(w => low.includes(w))) return k;
+    return null;
+  }
+  function houseOf(lon, cusps) { for (let i = 0; i < 12; i++) { const a = cusps[i], b = cusps[(i + 1) % 12], d = Astro.norm(lon - a), w = Astro.norm(b - a); if (d < w) return i + 1; } return 1; }
+  function transitPeriods(planet, houses, ch) {
+    const out = [], now = new Date(), sunSign = ch.pos.sun.sign;
+    let cur = null;
+    for (let m = 0; m <= 36; m++) {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + m, 15));
+      const tl = Astro.chart({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: 15, h: 12, mi: 0, lat: null, lon: 0 }).pos[planet].lon;
+      const h = ch.houses ? houseOf(tl, ch.houses.cusps) : ((Math.floor(tl / 30) - sunSign + 12) % 12) + 1;
+      const hit = houses.includes(h);
+      if (hit && !cur) cur = { from: d, to: d, h }; else if (hit) cur.to = d; else if (cur) { out.push(cur); cur = null; }
+    }
+    if (cur) out.push(cur);
+    const MS = C.monthsShort || CONTENT.en.monthsShort, f = d => MS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+    return out.map(r => (r.from.getTime() === r.to.getTime() ? f(r.from) : f(r.from) + ' – ' + f(r.to)) + ` (${r.h})`);
+  }
+  function natalContext(ch) {
+    const sgE = i => I18N.en.signs[i][0];
+    return `Natal planets: ${Astro.PLANETS.map(k => `${k} ${sgE(ch.pos[k].sign)} ${Math.floor(ch.pos[k].deg)}°${ch.pos[k].house ? ' house ' + ch.pos[k].house : ''}${ch.pos[k].retro ? ' R' : ''}`).join('; ')}. ${ch.houses ? 'House cusps: ' + ch.houses.cusps.map((c2, i) => (i + 1) + ':' + sgE(Math.floor(c2 / 30))).join(', ') + '. Asc ' + sgE(Math.floor(ch.houses.asc / 30)) + ', MC ' + sgE(Math.floor(ch.houses.mc / 30)) + '.' : 'Birth time unknown (no houses).'} Aspects: ${ch.aspects.slice(0, 10).map(a => a.a + ' ' + a.type + ' ' + a.b).join(', ')}.`;
+  }
+  function natalAnswer(q, ch) {
+    const X = C, tp = detectTopic(q); if (!tp) return X.qGeneric;
+    const M = X.qMap[tp], pn = k => L.planets[k][0], sg = i => L.signs[i][0];
+    let s2 = X.qIntro.replace('{t}', M.title).replace('{h}', M.houses.join(', ')).replace('{p}', M.planets.map(pn).join(', ')) + '\n\n';
+    if (ch.houses) M.houses.forEach(n => {
+      const sign = Math.floor(ch.houses.cusps[n - 1] / 30);
+      s2 += X.qHouse.replace('{n}', n).replace('{title}', X.housesDeep[n - 1][0]).replace('{sign}', sg(sign)).replace('{cusp}', X.cuspTpl.replace('{area}', X.houseArea[n - 1]).replace('{how}', X.signHow[sign]).replace('{gift}', X.signGift[sign]).replace('{risk}', X.signRisk[sign])) + '\n';
+      const inside = Astro.PLANETS.filter(k => k !== 'node' && ch.pos[k].house === n);
+      if (inside.length) inside.forEach(k => { s2 += '• ' + X.qPlanetIn.replace('{planet}', pn(k)).replace('{n}', n).replace('{text}', X.pih[k][n - 1]) + '\n'; });
+      else { const r = RULER[sign], rh = ch.pos[r].house; s2 += X.qEmpty.replace('{ruler}', pn(r)).replace('{rh}', rh).replace('{rarea}', X.housesDeep[rh - 1][0]) + '\n'; }
+      s2 += '\n';
+    });
+    M.planets.forEach(k => { const p = ch.pos[k], dg = dignity(k, p.sign);
+      s2 += X.qPlanet.replace('{planet}', pn(k)).replace('{sign}', sg(p.sign)).replace('{dg}', X.dignity[dg]).replace('{how}', X.signHow[p.sign] + (p.house && X.pih[k] ? '. ' + X.pih[k][p.house - 1] : '') + (dg === 'det' || dg === 'fal' ? ' ' + X.boostLabel + ': ' + X.planetsDeep[k][3].slice(0, 2).join(' ') : '')) + '\n'; });
+    const jp = transitPeriods('jupiter', M.houses, ch), sat = transitPeriods('saturn', M.houses, ch);
+    s2 += '\n' + (jp.length ? X.qWhen.replace('{h}', M.houses.join(', ')) + '\n' + jp.map(x => '• ' + x).join('\n') : X.qWhenNone);
+    if (sat.length) s2 += '\n' + X.qSaturn.replace('{list}', sat.join('; '));
+    return s2 + '\n\n' + X.qClose;
   }
 
   /* ---------- Tarot ---------- */
@@ -535,7 +611,8 @@
     const ri = Math.floor(r() * 24);
     const cats = Object.keys(C.affirmations), cat = cats[Math.floor(r() * cats.length)];
     const aff = C.affirmations[cat][Math.floor(r() * C.affirmations[cat].length)];
-    host.innerHTML = `<div class="hero"><h1>Koi <i>Oracle</i></h1><p class="ask">${esc(t('homeTitle'))}</p><p>${t('homeLead')}</p></div>
+    const user = window.KoiOnb ? KoiOnb.user() : null;
+    host.innerHTML = `<div class="hero">${user ? `<p class="hello">${esc(U.onb.hello.replace('{name}', user.name))}</p>` : ''}<h1>Koi <i>Oracle</i></h1><p class="ask">${esc(t('homeTitle'))}</p><p>${t('homeLead')}</p></div>
       <div class="today">
         <button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonIn} ${L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>
         <button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>
@@ -553,7 +630,7 @@
   const API = {
     $, $$, esc, store, go, get lang() { return lang; }, get L() { return L; }, get C() { return C; }, get U() { return U; }, t,
     get birth() { return birth; }, birthCalc, birthForm, birthSummary, bindEdit, renderAll: () => renderAll(),
-    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, moonNow, moonSVG, RUNE_GLYPHS, get view() { return view; }
+    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, askBoxHTML, bindAsk, detectTopic, moonNow, moonSVG, RUNE_GLYPHS, get view() { return view; }
   };
   const RENDER = { home: renderHome, chinese: renderChinese, natal: renderNatal, tarot: renderTarot, oracle: renderOracle };
   const dirty = new Set();
@@ -580,5 +657,11 @@
   $('#lang').onchange = e => setLang(e.target.value);
   view = location.hash.slice(1) || 'home';
   setLang(lang);
+  const pb = $('#profBtn');
+  const paintProf = () => { const u = window.KoiOnb && KoiOnb.user(); if (pb) pb.textContent = u ? (u.name || '?')[0].toUpperCase() : '☺'; };
+  if (pb) pb.onclick = () => KoiOnb.profile();
+  addEventListener('koi:user', () => { paintProf(); dirty.add('home'); if (view === 'home') renderView('home'); });
+  paintProf();
+  if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
   window.__koi = { go, castLine, get lines() { return lines; } };
 })();

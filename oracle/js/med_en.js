@@ -1,7 +1,7 @@
 /* Listenable meditations (original Koi Oracle texts). Step: [text, pause after it in seconds] */
 Object.assign(window.CONTENT.en, {
 listenL: { title: 'Listen', practice: 'Breathing practices', sounds: 'Sleep sounds', timer: 'Sleep timer', off: 'off', min: 'min', play: 'Listen', pause: 'Pause', stop: 'Stop', voice: 'Voice', soundBg: 'Background', none: 'No background', vol: 'Volume', now: 'Now playing', listenHint: 'Put on headphones, get comfortable and just listen. You can fall asleep — the sound fades out gently.', voiceNote: 'Narration uses your device\'s built-in voice.', kinds: { sleep: 'Sleep', calm: 'Calm', money: 'Abundance', love: 'Love', morning: 'Morning', sos: 'SOS', story: 'Bedtime story' } },
-soundsList: [['rain', 'Rain'], ['ocean', 'Ocean'], ['stream', 'Stream by the pond'], ['night', 'Night forest'], ['bowls', 'Singing bowls'], ['brown', 'Soft noise'], ['drone', 'Deep 432 Hz tone']],
+soundsList: [['music', 'Meditation music'], ['rain', 'Rain'], ['ocean', 'Ocean'], ['stream', 'Stream by the pond'], ['night', 'Night forest'], ['bowls', 'Singing bowls'], ['brown', 'Soft noise'], ['drone', 'Deep 432 Hz tone']],
 listen: [
  { kind: 'sleep', t: 'Into sleep: the pond under the moon', sound: 'stream', desc: 'Gentle body relaxation and a calm image of a night pond. You can fall asleep while listening.', steps: [
   ['Get comfortable. Let your body rest fully on the bed. There is nowhere else you need to go.', 10],
@@ -35,7 +35,7 @@ listen: [
   ['Imagine the anxiety is a cloud. It drifts across the sky and changes shape.', 15],
   ['You are the sky. Vast and calm. Clouds come and go, the sky remains.', 18],
   ['Take one more deep breath in… and out. You are coping.', 12]] },
- { kind: 'money', t: 'The golden stream of abundance', sound: 'bowls', desc: 'A visualisation in John Kehoe\'s spirit: picture what you want as already happening and fill the image with feeling.', steps: [
+ { kind: 'money', t: 'The golden stream of abundance', sound: 'music', desc: 'A visualisation in John Kehoe\'s spirit: picture what you want as already happening and fill the image with feeling.', steps: [
   ['Sit comfortably, straighten your back. Take three calm breaths in and out.', 15],
   ['Imagine a warm golden light above your head — like sunlight through leaves.', 12],
   ['With each breath the light fills you: head, shoulders, chest, arms.', 14],
@@ -49,7 +49,7 @@ listen: [
   ['"My talents bring me a worthy income."', 10],
   ['Let go of the picture, but keep the feeling of warmth and confidence.', 12],
   ['Today take one small step toward your income. The picture and the action work together.', 10]] },
- { kind: 'love', t: 'Self-love: rose light', sound: 'drone', desc: 'A gentle practice for the heart. Useful when you long for love — for yourself first.', steps: [
+ { kind: 'love', t: 'Self-love: rose light', sound: 'music', desc: 'A gentle practice for the heart. Useful when you long for love — for yourself first.', steps: [
   ['Place your palm on the centre of your chest. Feel its warmth.', 10],
   ['Under your palm your heart is beating. It works for you every second.', 12],
   ['Imagine a small pink light in your chest — like a sunrise.', 12],

@@ -12,7 +12,9 @@
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   const red = n => { while (n > 22) n = String(n).split('').reduce((a, b) => a + +b, 0); return n; };
   const dsum = n => String(n).split('').reduce((a, b) => a + +b, 0);
-  const arcName = n => A.L.tarot.major[n % 22][0];
+  // Destiny Matrix follows the Marseille order: 8 = Justice, 11 = Strength (RWS swaps them)
+  const MARS = n => n === 8 ? 11 : n === 11 ? 8 : n % 22;
+  const arcName = n => A.L.tarot.major[MARS(n)][0];
   function speak(text) {
     try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[A.lang]; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { }
   }
@@ -63,8 +65,22 @@
       `<h3>${esc(U.matrixMain)}</h3>${['E', 'A', 'B', 'C', 'D'].map(row).join('')}` +
       (C.moneyTitle ? `<h3>💰 ${esc(C.moneyTitle)}</h3><p class="note">${esc(C.moneyInfo)}</p>${chan('C', C.matrixPos.C[0], 2)}${chan('H', 'H · ' + C.matrixPos.C[0], 2)}
         <h3>♡ ${esc(C.loveTitle)}</h3><p class="note">${esc(C.loveInfo)}</p>${chan('sky', C.matrixPos.sky[0], 3)}${chan('C', C.matrixPos.C[0], 3)}` : '') +
-      `<h3>${esc(U.purposes)}</h3>${['personal', 'social', 'spirit'].map(prow).join('')}<div class="mxp">${['sky', 'earth', 'male', 'female'].map(prow).join('')}</div>`;
+      `<h3>${esc(U.purposes)}</h3>${['personal', 'social', 'spirit'].map(prow).join('')}<div class="mxp">${['sky', 'earth', 'male', 'female'].map(prow).join('')}</div>` +
+      A.askBoxHTML('mxAsk', C.mxAskTitle || '', C.mxAskPh || '', C.mxHint);
+    A.bindAsk(body, 'mxAsk', q => matrixAnswer(q, M), () => `Section: Destiny Matrix (Ladini). Points: ${Object.entries(M).map(([k, v]) => k + '=' + v + ' (' + I18N.en.tarot.major[MARS(v)][0] + ')').join(', ')}. A=personality(day), B=gifts(month), C=material/money(year), D=karmic tail, E=comfort zone, sky/earth lines, personal/social/spiritual purpose, H=corner of the finance zone.`);
     A.bindEdit(body);
+  }
+
+  function matrixAnswer(q, M) {
+    const C = A.C, U = A.U, tp = A.detectTopic(q); if (!tp) return C.qGeneric;
+    const pts = C.mxQMap[tp], title = C.qMap[tp].title;
+    let s2 = C.mxQIntro.replace('{t}', title) + '\n\n';
+    pts.forEach(k => {
+      const n = M[k], ar = C.arcana[n], pos = C.matrixPos[k] || [k === 'H' ? 'H' : k, ''];
+      const field = tp === 'money' || tp === 'career' ? ar[2] : tp === 'love' ? ar[3] : ar[0];
+      s2 += `**${pos[0]} — ${n} · ${arcName(n)}** (${C.arcanaKw[n]})\n${pos[1] ? pos[1] + '\n' : ''}${field}\n${U.minus}: ${ar[1]}\n${C.whatToDo}: ${C.arcanaWork[n]}\n\n`;
+    });
+    return s2 + C.qClose;
   }
 
   /* ================= RUNES ================= */
@@ -284,7 +300,7 @@
         <div class="lgrid">${list.map((m, i) => ({ m, i })).filter(x => medKind === 'all' || x.m.kind === medKind).map(({ m, i }) => `<button class="lcard k-${m.kind} ${listening && listening.idx === i ? 'playing' : ''}" data-l="${i}"><span class="lk">${esc(L2.kinds[m.kind] || m.kind)} · ${approxMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp">${listening && listening.idx === i ? '❚❚' : '▶'}</span></button>`).join('')}</div>`;
     } else if (medTab === 'sounds') {
       const SL = C.soundsList || CONTENT.en.soundsList, cur = KoiSound.playing;
-      const ICON = { rain: '雨', ocean: '海', stream: '溪', night: '夜', bowls: '鐘', brown: '靜', drone: '音' };
+      const ICON = { music: '樂', rain: '雨', ocean: '海', stream: '溪', night: '夜', bowls: '鐘', brown: '靜', drone: '音' };
       body = `<div class="sgrid">${SL.map(([k, n]) => `<button class="stile ${cur === k ? 'on' : ''}" data-s="${k}"><span class="si">${ICON[k]}</span><span>${esc(n)}</span></button>`).join('')}</div>${soundControls().replace(/<label>[^<]*<select id="lBg">[\s\S]*?<\/select><\/label>/, '')}`;
     } else if (medTab === 'freq') {
       const cur = window.KoiFreq ? KoiFreq.playing : null;
@@ -462,6 +478,14 @@
       }
     } catch (e) { ai = null; }
   }
+  window.KoiAI = {
+    available: () => { checkAI(); return !!ai; },
+    async ask(task, onText) {
+      checkAI(); if (!ai) return null;
+      try { const r = await ai([{ role: 'user', content: sysPrompt() + '\n\n---\n' + task }], { cache: false, onText: ({ text }) => onText && onText(text) }); return r.text; }
+      catch (e) { if (e && e.code === 'not_granted') ai = null; return (e && e.text) || null; }
+    }
+  };
   function updateStatus() { const s = $('#chatStatus'); if (s) { s.textContent = ai ? A.U.aiOn : A.U.aiOff; s.className = 'cst ' + (ai ? 'on' : ''); } const n = $('#offNote'); if (n) n.hidden = !!ai; }
   function profileText() {
     if (!A.birth) return 'Birth data: not given.';

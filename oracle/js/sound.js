@@ -58,6 +58,22 @@
       const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.05; lg.gain.value = 0.04; lfo.connect(lg).connect(g.gain); lfo.start(); nodes.push(lfo);
       g.connect(out); return nodes;
     },
+    music(out) {
+      // slow generative ambient pad: Cmaj9 – Am9 – Fmaj9 – G6/9, soft pentatonic chimes
+      const g = ctx.createGain(); g.gain.value = 0.55; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600; lp.connect(g); g.connect(out);
+      const dl = ctx.createDelay(1.5), fb = ctx.createGain(), wet = ctx.createGain(); dl.delayTime.value = 0.42; fb.gain.value = 0.42; wet.gain.value = 0.35; dl.connect(fb).connect(dl); dl.connect(wet).connect(g);
+      const CH = [[130.81, 196, 246.94, 293.66, 329.63], [110, 164.81, 196, 246.94, 261.63], [87.31, 130.81, 164.81, 220, 261.63], [98, 146.83, 196, 220, 293.66]];
+      const PENT = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      let k = 0, alive = true; const live = [];
+      const chord = () => {
+        if (!alive) return; const t = ctx.currentTime, notes = CH[k++ % CH.length];
+        notes.forEach((f, i) => { [0, 3].forEach(det => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = det ? 6 : -6; og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime((i === 0 ? 0.09 : 0.035), t + 3.5); og.gain.setValueAtTime(i === 0 ? 0.09 : 0.035, t + 8); og.gain.linearRampToValueAtTime(0, t + 12.5); o.connect(og).connect(lp); og.connect(dl); o.start(t); o.stop(t + 13); live.push(o); }); });
+        while (live.length > 40) live.shift();
+      };
+      const chime = () => { if (!alive) return; const t = ctx.currentTime, f = PENT[Math.floor(Math.random() * PENT.length)], o = ctx.createOscillator(), og = ctx.createGain(); o.frequency.value = f; og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(0.035, t + 0.02); og.gain.exponentialRampToValueAtTime(0.0001, t + 4); o.connect(og).connect(lp); og.connect(dl); o.start(t); o.stop(t + 4.2); };
+      chord(); const iv = setInterval(chord, 9000); const iv2 = setInterval(() => { if (Math.random() < 0.6) chime(); }, 2600);
+      return [{ stop: () => { alive = false; clearInterval(iv); clearInterval(iv2); live.forEach(o => { try { o.stop(); } catch (e) { } }); } }];
+    },
     bowls(out) {
       const g = ctx.createGain(); g.gain.value = 0.5; g.connect(out);
       const strike = () => { const base = [196, 220, 246.9, 293.7][Math.floor(Math.random() * 4)], t = ctx.currentTime;
