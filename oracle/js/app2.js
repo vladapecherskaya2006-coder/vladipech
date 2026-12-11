@@ -60,7 +60,7 @@
       return `<div class="card mxrow">${head(n, label)}<p>${esc(ar[field])}</p><p class="ask"><b>${esc(C.fromArcana || '')}:</b> ${esc(work(n))}</p></div></div>`; };
     const prow = k => { const n = M[k], p = C.matrixPos[k];
       return `<details class="card mxrow prac"><summary>${head(n, p[0])}</div></summary><p class="note">${esc(p[1])}</p><p>${esc(C.arcana[n][0])}</p><p class="ask"><b>${esc(C.whatToDo || '')}:</b> ${esc(work(n))}</p></details>`; };
-    body.innerHTML = A.birthSummary() + matrixSVG(M) +
+    body.innerHTML = A.birthSummary() + matrixSVG(M) + matrixReport(M, y, m, d) +
       (C.matrixHow ? `<details class="card howto" open><summary><h5>${esc(C.mxHowTitle)}</h5></summary><div class="how4">${C.matrixHow.map(h => `<div><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('')}</div></details>` : '') +
       `<h3>${esc(U.matrixMain)}</h3>${['E', 'A', 'B', 'C', 'D'].map(row).join('')}` +
       (C.moneyTitle ? `<h3>💰 ${esc(C.moneyTitle)}</h3><p class="note">${esc(C.moneyInfo)}</p>${chan('C', C.matrixPos.C[0], 2)}${chan('H', 'H · ' + C.matrixPos.C[0], 2)}
@@ -71,6 +71,29 @@
     A.bindEdit(body);
   }
 
+  function matrixReport(M, y, mo, d) {
+    const C = A.C, R = C.mrep, U = A.U; if (!R) return '';
+    const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? o[k] : m);
+    const o = {}; for (const k in M) { o[k] = M[k]; o[k + '_n'] = arcName(M[k]); const ar = C.arcana[M[k]], lc = t2 => t2 ? t2.charAt(0).toLowerCase() + t2.slice(1) : t2, strip = t2 => t2.replace(/^[^:]{2,30}:\s*/, ''); o[k + '_plus'] = lc(strip(ar[0])).replace(/\.$/, ''); o[k + '_Plus'] = strip(ar[0]).replace(/^./, c => c.toUpperCase()).replace(/\.$/, ''); o[k + '_minus'] = lc(ar[1]); o[k + '_money'] = lc(ar[2]); o[k + '_love'] = ar[3]; o[k + '_work'] = C.arcanaWork[M[k]]; }
+    const md2 = t2 => esc(t2).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    const para = (title, body, open) => `<details class="card prac repch" ${open ? 'open' : ''}><summary><h5>${esc(title)}</h5></summary><div class="reptext">${md2(body)}</div></details>`;
+    let out = `<div class="report"><h3>✦ ${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>`;
+    out += para(R.ch.core, fill(R.core, o), true);
+    out += para(R.ch.money, fill(R.money, o) + '\n\n**' + R.moneySteps + '**\n' + [C.arcanaWork[M.C], C.arcanaWork[M.H], C.arcanaWork[M.E]].map(x => '• ' + x).join('\n'));
+    out += para(R.ch.love, fill(R.love, o));
+    out += para(R.ch.purpose, fill(R.purpose, o));
+    out += para(R.ch.karma, fill(R.karma, o));
+    // age map (Ladini): A 0, F 10, B 20, G 30, C 40, H 50, D 60, I 70
+    const AGES = [['A', 0], ['F', 10], ['B', 20], ['G', 30], ['C', 40], ['H', 50], ['D', 60], ['I', 70]];
+    const now = new Date(); let age = now.getFullYear() - y; if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+    let idx = Math.min(7, Math.max(0, Math.floor(age / 10)));
+    const [ck, cf] = AGES[idx], nx = AGES[idx + 1], stripA = t2 => t2.replace(/^[^:]{2,30}:\s*/, '').replace(/^./, c => c.toLowerCase()).replace(/\.$/, '');
+    let nowTxt = fill(R.nowLead, { age: C.yearsWord ? C.yearsWord(Math.max(0, age)) : age }) + '\n\n' + fill(R.nowCur, { n: M[ck], nm: arcName(M[ck]), from: cf, to: cf + 10, plus: stripA(C.arcana[M[ck]][0]), work: C.arcanaWork[M[ck]] });
+    if (nx) nowTxt += '\n\n' + fill(R.nowNext, { from: nx[1], n: M[nx[0]], nm: arcName(M[nx[0]]), plus: stripA(C.arcana[M[nx[0]]][0]) });
+    nowTxt += '\n\n' + fill(R.ages, { list: AGES.map(([k, a]) => a + ' — ' + M[k] + ' (' + arcName(M[k]) + ')').join('; ') }) + '\n\n' + R.close;
+    out += para(R.ch.now, nowTxt);
+    return out + '</div>';
+  }
   function matrixAnswer(q, M) {
     const C = A.C, U = A.U, tp = A.detectTopic(q); if (!tp) return C.qGeneric;
     const pts = C.mxQMap[tp], title = C.qMap[tp].title;
@@ -605,7 +628,7 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
       const um = { role: 'user', text: text || '🖼', img: imgs.length > 0 };
       log.push(um); saveLog(log);
       msgs.insertAdjacentHTML('beforeend', bubble({ ...um, imgs: imgs.map(x => x.url) }));
-      msgs.insertAdjacentHTML('beforeend', `<div class="msg assistant typing"><span class="av">明</span><div class="bb"><span class="dots"><i></i><i></i><i></i></span> ${esc(A.C.chat.thinking || '')}</div></div>`);
+      msgs.insertAdjacentHTML('beforeend', `<div class="msg assistant typing"><span class="av">明</span><div class="bb">${window.koiSpin ? koiSpin(26) : ''} ${esc(A.C.chat.thinking || '')}</div></div>`);
       scroll();
       const tb = msgs.lastElementChild.querySelector('.bb');
       let reply = '';

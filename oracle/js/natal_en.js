@@ -29,7 +29,7 @@ qIntro: 'Looking at your chart on the theme "{t}". This theme is ruled by house(
 qHouse: '**House {n} — {title}.** Cusp sign: {sign}. {cusp}',
 qPlanetIn: '{planet} in house {n}: {text}',
 qEmpty: 'There are no planets in this house — it works through its ruler: {ruler} is in house {rh}, so the theme unfolds through the area of "{rarea}".',
-qPlanet: '**{planet} in {sign}** ({dg}): {how}',
+qPlanet: '**{planet} {sign}** ({dg}): {how}',
 qWhen: 'When: favourable periods by the transit of Jupiter (the planet of luck and growth) through your houses {h}:',
 qWhenNone: 'Over the next 3 years Jupiter doesn\'t pass through these houses — the theme unfolds through your personal steps rather than "outside luck".',
 qSaturn: 'Periods of testing and serious decisions (Saturn in these houses): {list}.',

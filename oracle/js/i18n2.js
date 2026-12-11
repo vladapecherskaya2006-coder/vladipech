@@ -114,3 +114,7 @@ window.UI2.uk.onb = { skip: 'Пропустити', next: 'Далі', start: 'П
  formTitle: 'Створи свій профіль', formLead: 'Так застосунок звертатиметься до тебе особисто.', name: 'Ім’я', namePh: 'Як тебе звати?', email: 'E-mail', emailPh: 'you@example.com',
  consent: 'Я погоджуюся, що мої дані зберігаються на цьому пристрої для роботи застосунку.', enter: 'Увійти у ставок', errName: 'Напиши своє ім’я.', errEmail: 'Перевір e-mail.', errConsent: 'Потрібна згода на зберігання даних.',
  privacy: 'Наразі дані зберігаються лише на твоєму пристрої й нікуди не надсилаються.', hello: 'Привіт, {name}', profile: 'Профіль', edit: 'Зберегти', logout: 'Вийти', close: 'Закрити', resetAll: 'Видалити всі мої дані', confirmReset: 'Видалити ім’я, e-mail, дані народження, сни й обране з цього пристрою?' };
+Object.assign(window.UI2.ru, { loadingCities: 'Загружаю все города…', noCity: 'Город не найден — попробуй написать по-английски или введи координаты.', loading: 'Загрузка…' });
+Object.assign(window.UI2.en, { loadingCities: 'Loading all cities…', noCity: 'City not found — try another spelling or enter coordinates.', loading: 'Loading…' });
+Object.assign(window.UI2.de, { loadingCities: 'Alle Städte werden geladen…', noCity: 'Stadt nicht gefunden — versuche eine andere Schreibweise oder gib Koordinaten ein.', loading: 'Lädt…' });
+Object.assign(window.UI2.uk, { loadingCities: 'Завантажую всі міста…', noCity: 'Місто не знайдено — спробуй написати англійською або введи координати.', loading: 'Завантаження…' });

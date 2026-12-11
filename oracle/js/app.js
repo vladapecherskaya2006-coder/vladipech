@@ -109,6 +109,40 @@
     const p = birth.place;
     return `<div class="summary">📅 <b>${esc(birth.date)}</b> · <b>${birth.time ? esc(birth.time) : '—'}</b> · <b>${esc(p.name)}</b> <button class="link" data-act="edit">${t('edit')}</button></div>`;
   }
+  /* ---------- full city database (lazy) ---------- */
+  const GEO = { ready: false, data: null, p: null };
+  function normCity(x) { return String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ё/g, 'е').replace(/[’'`ʼ]/g, '').replace(/[-‐]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function loadGeo() {
+    if (GEO.p) return GEO.p;
+    GEO.p = fetch('data/cities.json').then(r => r.json()).then(d => {
+      d.n = d.c.map(c => c[0].split('|').map(normCity));
+      GEO.data = d; GEO.ready = true;
+    }).catch(() => { GEO.p = null; });
+    return GEO.p;
+  }
+  function searchCities(q) {
+    const out = [], seen = new Set(), ru = lang === 'ru' || lang === 'uk';
+    const push = (label, cc, sub, lat, lon, tz) => { const key = label + cc + Math.round(lat * 10) + Math.round(lon * 10); if (seen.has(key)) return; seen.add(key); out.push({ label, cc, sub, lat, lon, tz }); };
+    if (GEO.ready) {
+      const d = GEO.data, pick = names => { const all = names.split('|'); if (ru) { const cyr = all.find(n => /[а-яіїєґ]/i.test(n)); if (lang === 'uk' && all[2]) return all[2]; if (cyr) return cyr; } return all[0]; };
+      for (let i = 0; i < d.c.length && out.length < 10; i++) {
+        const ns = d.n[i]; let hit = false;
+        for (const n of ns) if (n.startsWith(q) || n.includes(' ' + q)) { hit = true; break; }
+        if (!hit) continue;
+        const c = d.c[i], reg = (d.r[c[6]] || '').split('|'), rg = ru && reg[1] ? reg[1] : reg[0];
+        push(pick(c[0]), c[1], [rg, c[1]].filter(Boolean).join(', '), c[2], c[3], d.tz[c[4]]);
+      }
+    } else {
+      CITIES.filter(c => c[0].split('|').map(normCity).some(n => n.startsWith(q) || n.includes(' ' + q))).slice(0, 8).forEach(c => push(c[0].split('|')[ru && c[0].split('|')[2] ? 2 : 0], c[1], c[1], c[2], c[3], c[4]));
+    }
+    return out;
+  }
+  function koiSpin(sz) {
+    const fish = (col, rot) => `<g transform="rotate(${rot} 50 50)"><path d="M50 14c9 0 15 6 15 13s-6 12-15 14c-3 1-5 4-5 7l-6 6 2-9c-5-3-7-8-6-13 1-10 7-18 15-18z" fill="${col}"/><circle cx="58" cy="22" r="1.6" fill="#160607"/></g>`;
+    return `<span class="koispin" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(179,17,27,.18)" stroke-width="2"/>${fish('#b3111b', 0)}${fish('#e8a33a', 180)}</svg></span>`;
+  }
+  window.koiSpin = koiSpin;
+
   function birthForm(host, done) {
     const b = birth || {};
     const myTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -167,18 +201,22 @@
     $('#fTz', host).onfocus = fillTz; $('#fTz', host).onpointerdown = fillTz;
     $('#fManual', host).onchange = e => { $('#fMan', host).hidden = !e.target.checked; city.disabled = e.target.checked; if (e.target.checked) fillTz(); };
     city.disabled = $('#fManual', host).checked;
-    city.oninput = () => {
+    let last = [];
+    const showCities = () => {
       picked = null;
-      const q = city.value.trim().toLowerCase();
+      const q = normCity(city.value.trim());
       if (q.length < 2) { sug.hidden = true; return; }
-      const res = CITIES.filter(c => c[0].toLowerCase().split('|').some(n => n.startsWith(q) || n.includes(' ' + q))).slice(0, 8);
-      sug.innerHTML = res.map((c, i) => `<div data-i="${CITIES.indexOf(c)}">${esc(c[0].split('|')[0])} <small>${c[1]}</small></div>`).join('');
-      sug.hidden = !res.length;
+      const res = searchCities(q);
+      last = res;
+      if (!res.length && !GEO.ready) { sug.innerHTML = `<div class="sload">${koiSpin(28)} <span>${esc(U.loadingCities || '…')}</span></div>`; sug.hidden = false; }
+      else { sug.innerHTML = res.map((c, i) => `<div data-k="${i}">${esc(c.label)} <small>${esc(c.sub)}</small></div>`).join('') || `<div class="sload"><small>${esc(U.noCity || '')}</small></div>`; sug.hidden = false; }
     };
+    city.oninput = () => { showCities(); if (!GEO.ready) loadGeo().then(() => { if (document.activeElement === city || city.value) showCities(); }); };
+    city.onfocus = () => loadGeo();
     sug.onclick = e => {
-      const d = e.target.closest('[data-i]'); if (!d) return;
-      const c = CITIES[+d.dataset.i];
-      picked = { name: cityLabel(c), lat: c[2], lon: c[3], tz: c[4] };
+      const d = e.target.closest('[data-k]'); if (!d) return;
+      const c = last[+d.dataset.k];
+      picked = { name: c.label + (c.cc ? ', ' + c.cc : ''), lat: c.lat, lon: c.lon, tz: c.tz };
       city.value = picked.name; sug.hidden = true;
     };
     $('#fGo', host).onclick = () => {
@@ -318,9 +356,98 @@
     }
     body.innerHTML = birthSummary() + `<h3 style="margin-top:12px">${t('bigThree')}</h3>${three}${wheelSVG(ch)}${houseInfo}
       ${c.noTime ? `<p class="note">${t('noTimeNote')}</p>` : ''}${c.local.y < 1800 || c.local.y > 2050 ? `<p class="cnote">${esc(U.precNote)}</p>` : ''}
+      ${natalReport(ch)}
       <h3>${t('planetsTitle')}</h3>${plan}<h3>${t('aspectsTitle')}</h3>${asp}${natalDeep(ch, c.noTime)}<p class="note">${t('disclaimer')}</p>`;
     bindAsk(body, 'nAsk', q => natalAnswer(q, ch), q => 'Section: natal chart. ' + natalContext(ch));
     bindEdit(body);
+  }
+
+  /* ---------- natal: personal consultation-style reading ---------- */
+  const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? o[k] : m);
+  function saturnReturns(ch) {
+    if (!birth) return [];
+    const [y, m, d] = birth.date.split('-').map(Number), natal = ch.pos.saturn.lon, out = [], MS = C.monthsShort || CONTENT.en.monthsShort;
+    for (const base of [27, 56]) {
+      let best = null, bestD = 999;
+      for (let mo = 0; mo <= 60; mo++) {
+        const dt = new Date(Date.UTC(y + base, m - 1 + mo, 15)); const tl = Astro.chart({ y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: 15, h: 12, mi: 0, lat: null, lon: 0 }).pos.saturn.lon;
+        const dd = Math.abs(((tl - natal + 540) % 360) - 180); if (dd < bestD) { bestD = dd; best = dt; }
+      }
+      if (best && bestD < 4) out.push(MS[best.getUTCMonth()] + ' ' + best.getUTCFullYear());
+    }
+    return out;
+  }
+  function natalReport(ch) {
+    const X = C, R = X.rep; if (!R) return '';
+    const lc = t2 => t2 ? t2.charAt(0).toLowerCase() + t2.slice(1) : t2;
+    const pn = k => L.planets[k][0], sg = i => L.signs[i][0], sgi = i => (X.signsIn ? X.signsIn[i] : sg(i)), H = !!ch.houses;
+    const inH = n => Astro.PLANETS.filter(k => k !== 'node' && ch.pos[k].house === n);
+    const hs = k => ch.pos[k].house ? ` (${ch.pos[k].house} ${t('houseWord')})` : '';
+    const cuspSign = n => Math.floor(ch.houses.cusps[n - 1] / 30);
+    const para = (title, body, open) => `<details class="card prac repch" ${open ? 'open' : ''}><summary><h5>${esc(title)}</h5></summary><div class="reptext">${mdx(body)}</div></details>`;
+    let out = `<div class="report"><h3>✦ ${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>${!H ? `<p class="cnote">${esc(R.noTime)}</p>` : ''}`;
+    // 1. who
+    const S = ch.pos.sun, Mo = ch.pos.moon;
+    let who = fill(R.who, { sun: sgi(S.sign), sunHow: X.signHow[S.sign], sunGift: X.signGift[S.sign], sunHouse: S.house ? X.pih.sun[S.house - 1] : '',
+      moon: sgi(Mo.sign), moonHow: X.signHow[Mo.sign], moonGift: X.signGift[Mo.sign], moonHouse: Mo.house ? X.pih.moon[Mo.house - 1] : '',
+      asc: H ? fill(R.asc, { asc: sgi(Math.floor(ch.houses.asc / 30)), ascHow: X.signHow[Math.floor(ch.houses.asc / 30)] }) : '' });
+    out += para(R.ch.who, who, true);
+    // 2. money
+    const V = ch.pos.venus, J = ch.pos.jupiter;
+    let money = '';
+    if (H) {
+      const s2 = cuspSign(2), r2 = RULER[s2], rh = ch.pos[r2].house;
+      money += fill(R.moneyA, { s2: sg(s2), how2: X.signHow[s2], gift2: X.signGift[s2], risk2: X.signRisk[s2] }) + '\n\n';
+      money += fill(R.moneyRuler, { ruler: pn(r2), rh, channel: X.moneyChannel[rh - 1] }) + '\n\n';
+      const in2 = inH(2); if (in2.length) money += fill(R.moneyIn, { list: in2.map(pn).join(', '), texts: lc(in2.map(k => X.pih[k][1]).join(' ')) }) + '\n\n';
+      money += fill(R.moneyVenus, { vs: sgi(V.sign), vh: hs('venus'), vhow: X.signHow[V.sign] }) + ' ';
+      money += fill(R.moneyJup, { jh: J.house, jtext: lc(X.pih.jupiter[J.house - 1]) }) + '\n\n';
+      money += '**' + R.moneySteps + '**\n' + [...X.moneySteps[rh - 1], ...X.moneySteps[J.house - 1].slice(0, 1)].map(x => '• ' + x).join('\n');
+      const jp = transitPeriods('jupiter', [2, 10], ch); if (jp.length) money += '\n\n' + fill(X.qWhen, { h: '2, 10' }) + '\n' + jp.map(x => '• ' + x).join('\n');
+    } else money += fill(R.moneyNoTime, { vs: sgi(V.sign), js: sgi(J.sign), vhow: X.signHow[V.sign], jhow: X.signHow[J.sign] });
+    out += para(R.ch.money, money);
+    // 3. career
+    let car = '';
+    const Sa = ch.pos.saturn, N = ch.pos.node;
+    if (H) {
+      const mc = Math.floor(ch.houses.mc / 30), r10 = RULER[cuspSign(10)], rh = ch.pos[r10].house;
+      car += fill(R.careerA, { mc: sgi(mc), howMc: X.signHow[mc] }) + '\n\n';
+      const in10 = inH(10); if (in10.length) car += fill(R.careerIn, { list: in10.map(pn).join(', '), texts: lc(in10.map(k => X.pih[k][9]).join(' ')) }) + '\n\n';
+      car += fill(R.careerRuler, { ruler: pn(r10), rh, area: X.housesDeep[rh - 1][0] }) + '\n\n';
+    }
+    car += fill(R.careerSat, { ss: sgi(Sa.sign), sh: hs('saturn'), show: X.signHow[Sa.sign] }) + (Sa.house ? ' ' + X.pih.saturn[Sa.house - 1] : '') + '\n\n';
+    car += fill(R.careerNode, { ns: sgi(N.sign), nh: hs('node'), nhow: X.signHow[N.sign] }) + '\n\n';
+    const sr = saturnReturns(ch); if (sr.length) car += fill(R.satReturn, { date: sr[0], date2: sr[1] || '—' });
+    if (H) { const jp = transitPeriods('jupiter', [10], ch); if (jp.length) car += '\n\n' + fill(X.qWhen, { h: '10' }) + '\n' + jp.map(x => '• ' + x).join('\n'); }
+    out += para(R.ch.career, car);
+    // 4. love
+    let love = '';
+    const Ma = ch.pos.mars;
+    if (H) {
+      const s5 = cuspSign(5), s7 = cuspSign(7), r7 = RULER[s7], rh = ch.pos[r7].house;
+      love += fill(R.loveA, { s5: sg(s5), how5: X.signHow[s5], s7: sg(s7), how7: X.signHow[s7] }) + '\n\n';
+      love += fill(R.loveMeet, { ruler: pn(r7), rh, meet: X.meetPlace[rh - 1] }) + '\n\n';
+      const in7 = inH(7); if (in7.length) love += fill(R.loveIn, { list: in7.map(pn).join(', '), texts: lc(in7.map(k => X.pih[k][6]).join(' ')) }) + '\n\n';
+    }
+    love += fill(R.loveVenus, { vs: sgi(V.sign), vhow: X.signHow[V.sign], vtext: V.house ? X.pih.venus[V.house - 1] : '', ms: sgi(Ma.sign), mhow: X.signHow[Ma.sign] }) + '\n\n';
+    const lp = transitPeriods('jupiter', [5, 7], ch);
+    love += lp.length ? R.loveWhen + '\n' + lp.map(x => '• ' + x).join('\n') : R.loveWhenNone;
+    out += para(R.ch.love, love);
+    // 5. growth
+    const main = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'];
+    const strong = main.filter(k => ['dom', 'exa'].includes(dignity(k, ch.pos[k].sign))), weak = main.filter(k => ['det', 'fal'].includes(dignity(k, ch.pos[k].sign)));
+    let gr = strong.length ? fill(R.strong, { list: strong.map(k => pn(k) + ' ' + sgi(ch.pos[k].sign) + ' — ' + lc(X.planetsDeep[k][1])).join('; ') }) + '\n\n' : '';
+    gr += weak.length ? fill(R.weak, { list: weak.map(k => pn(k) + ' ' + sgi(ch.pos[k].sign)).join(', ') }) + '\n' + weak.map(k => '• ' + pn(k) + ': ' + X.planetsDeep[k][3][0]).join('\n') : R.none;
+    out += para(R.ch.growth, gr);
+    // 6. timeline
+    if (H) {
+      const tl = (pl, from, months) => { const res = []; const now = new Date(); let cur = null; const MS = X.monthsShort;
+        for (let m = 0; m <= months; m += 1) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + m, 15)); const h = houseOf(Astro.chart({ y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: 15, h: 12, mi: 0, lat: null, lon: 0 }).pos[pl].lon, ch.houses.cusps);
+          if (!cur || cur.h !== h) { if (cur) res.push(cur); cur = { h, from: d, to: d }; } else cur.to = d; }
+        res.push(cur); return res.map(r => fill(R.tlHouse, { period: (r.from.getTime() === r.to.getTime() ? '' : MS[r.from.getUTCMonth()] + ' ' + r.from.getUTCFullYear() + ' – ') + MS[r.to.getUTCMonth()] + ' ' + r.to.getUTCFullYear(), n: r.h, title: X.houseTitleShort[r.h - 1] })); };
+      out += para(R.ch.timeline, R.tlJup + '\n' + tl('jupiter', 0, 36).map(x => '• ' + x).join('\n') + '\n\n' + R.tlSat + '\n' + tl('saturn', 0, 36).map(x => '• ' + x).join('\n') + '\n\n' + R.close);
+    }
+    return out + '</div>';
   }
 
   /* ---------- natal: deep reading ---------- */
@@ -357,7 +484,7 @@
       const p = ch.pos[k], dg = dignity(k, p.sign), weak = dg === 'det' || dg === 'fal', D = X.planetsDeep[k];
       return `<details class="card prac pstr ${weak ? 'weak' : dg === 'dom' || dg === 'exa' ? 'strong' : ''}" ${weak ? 'open' : ''}><summary><h5><span class="pg">${g(PG[k])}</span> ${esc(pn(k))} — ${esc(sg(p.sign))}${p.house ? ' · ' + p.house + ' ' + t('houseWord') : ''}</h5>
         <small><span class="dg dg-${dg}">${esc(X.dignity[dg])}</span>${p.retro ? ' · ℞ ' + t('retro') : ''}</small></summary>
-        ${X.pih ? `<div class="you2"><b>${esc(X.youTitle)}:</b> ${esc(X.planetSignTpl.replace('{planet}', pn(k)).replace('{how}', X.signHow[p.sign]))}${p.house && X.pih[k] ? ' ' + esc(X.pih[k][p.house - 1]) : ''}</div>` : ''}
+        ${X.pih ? `<div class="you2"><b>${esc(X.youTitle)}:</b> ${esc(X.planetSignTpl.replace('{poss}', (X.poss || {})[k] || '').replace('{planet}', pn(k)).replace('{how}', X.signHow[p.sign]))}${p.house && X.pih[k] ? ' ' + esc(X.pih[k][p.house - 1]) : ''}</div>` : ''}
         <p><b>${esc(X.rulesLabel)}:</b> ${esc(D[0])}</p>${weak ? `<p><b>${esc(X.weakLabel)}:</b> ${esc(D[2])}</p>` : `<p><b>${esc(X.strongLabel)}:</b> ${esc(D[1])}</p><p class="note"><b>${esc(X.weakLabel)}:</b> ${esc(D[2])}</p>`}
         <p><b>${esc(X.boostLabel)}:</b></p><ul>${D[3].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${p.retro && k !== 'node' ? `<p class="note">${esc(X.retroNote)}</p>` : ''}</details>`;
     }).join('');
@@ -391,7 +518,7 @@
       const q = ta.value.trim(); if (!q) { ta.focus(); return; }
       btn.disabled = true;
       const card = document.createElement('div'); card.className = 'askans';
-      card.innerHTML = `<p class="aq">«${esc(q)}»</p><div class="aa"><span class="dots"><i></i><i></i><i></i></span></div>`;
+      card.innerHTML = `<p class="aq">«${esc(q)}»</p><div class="aa">${koiSpin(36)}</div>`;
       out.prepend(card); const aa = $('.aa', card);
       let text = null;
       if (window.KoiAI && KoiAI.available()) {
@@ -421,7 +548,7 @@
     }
     if (cur) out.push(cur);
     const MS = C.monthsShort || CONTENT.en.monthsShort, f = d => MS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
-    return out.map(r => (r.from.getTime() === r.to.getTime() ? f(r.from) : f(r.from) + ' – ' + f(r.to)) + ` (${r.h})`);
+    return out.map(r => (r.from.getTime() === r.to.getTime() ? f(r.from) : f(r.from) + ' – ' + f(r.to)) + ` (${r.h} ${t('houseWord')})`);
   }
   function natalContext(ch) {
     const sgE = i => I18N.en.signs[i][0];
@@ -440,7 +567,7 @@
       s2 += '\n';
     });
     M.planets.forEach(k => { const p = ch.pos[k], dg = dignity(k, p.sign);
-      s2 += X.qPlanet.replace('{planet}', pn(k)).replace('{sign}', sg(p.sign)).replace('{dg}', X.dignity[dg]).replace('{how}', X.signHow[p.sign] + (p.house && X.pih[k] ? '. ' + X.pih[k][p.house - 1] : '') + (dg === 'det' || dg === 'fal' ? ' ' + X.boostLabel + ': ' + X.planetsDeep[k][3].slice(0, 2).join(' ') : '')) + '\n'; });
+      s2 += X.qPlanet.replace('{planet}', pn(k)).replace('{sign}', X.signsIn ? X.signsIn[p.sign] : sg(p.sign)).replace('{dg}', X.dignity[dg]).replace('{how}', X.signHow[p.sign] + (p.house && X.pih[k] ? '. ' + X.pih[k][p.house - 1] : '') + (dg === 'det' || dg === 'fal' ? ' ' + X.boostLabel + ': ' + X.planetsDeep[k][3].slice(0, 2).join(' ') : '')) + '\n'; });
     const jp = transitPeriods('jupiter', M.houses, ch), sat = transitPeriods('saturn', M.houses, ch);
     s2 += '\n' + (jp.length ? X.qWhen.replace('{h}', M.houses.join(', ')) + '\n' + jp.map(x => '• ' + x).join('\n') : X.qWhenNone);
     if (sat.length) s2 += '\n' + X.qSaturn.replace('{list}', sat.join('; '));
@@ -663,5 +790,6 @@
   addEventListener('koi:user', () => { paintProf(); dirty.add('home'); if (view === 'home') renderView('home'); });
   paintProf();
   if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
+  const boot = $('#boot'); if (boot) { boot.classList.add('out'); setTimeout(() => boot.remove(), 600); }
   window.__koi = { go, castLine, get lines() { return lines; } };
 })();

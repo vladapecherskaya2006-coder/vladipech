@@ -458,3 +458,12 @@ body.onb-open{overflow:hidden}
 .askans .aa{line-height:1.6;font-size:15px}
 .you2{background:#fff6e0;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:8px 12px;margin:8px 0;font-size:14.5px;line-height:1.5}
 #onb{background:radial-gradient(120% 80% at 50% 0%,#a40f19,#2a0a0c 62%,#160607)}
+.koispin{display:inline-block;vertical-align:middle;animation:kspin 1.6s linear infinite}.koispin svg{width:100%;height:100%;display:block}
+@keyframes kspin{to{transform:rotate(360deg)}}
+.sload{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--muted);font-size:14px}
+.report{margin:8px 0 6px}.report h3{color:var(--red)}
+.repch{border-left:4px solid var(--red)}.repch summary h5{font-size:21px}
+.reptext{line-height:1.65;font-size:15.5px}.reptext b{color:#5a1a14}
+.odots i{cursor:pointer}
+#onb{touch-action:pan-y}
+.oslide{user-select:none;-webkit-user-select:none}

@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v9';
+const V = 'koi-oracle-v10';
 const FILES = [
   './',
   'css/style.css',
@@ -36,6 +36,8 @@ const FILES = [
   'js/onb.js',
   'js/read_en.js',
   'js/read_ru.js',
+  'js/report_en.js',
+  'js/report_ru.js',
   'js/scene.js',
   'js/sound.js',
   'js/ts_en.js',

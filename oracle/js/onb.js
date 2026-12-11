@@ -14,10 +14,11 @@
       const [ch, t, d] = S[slide];
       el.innerHTML = `<div class="otopbar">${langSel()}<button class="oskip">${esc(o.skip)}</button></div>
         <div class="oslide"><div class="obig">${ch}</div><h1>${esc(t)}</h1><p>${esc(d)}</p></div>
-        <div class="odots">${S.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}<i class="${slide >= S.length ? 'on' : ''}"></i></div>
+        <div class="odots">${S.map((_, i) => `<i data-s="${i}" class="${i === slide ? 'on' : ''}"></i>`).join('')}<i class="${slide >= S.length ? 'on' : ''}"></i></div>
         <button class="btn obtn">${esc(slide === S.length - 1 ? o.start : o.next)} →</button>`;
       $('.obtn', el).onclick = () => { slide++; render(); };
       $('.oskip', el).onclick = () => { slide = S.length; render(); };
+      $$('.odots [data-s]', el).forEach(d => d.onclick = () => { slide = +d.dataset.s; render(); });
     } else {
       const u = get('user', {}) || {};
       el.innerHTML = `<div class="otopbar">${langSel()}</div>
@@ -38,7 +39,24 @@
     }
     $('.olang', el).onchange = e => { const s = $('#lang'); if (s) { s.value = e.target.value; s.dispatchEvent(new Event('change')); } render(); };
   }
-  function open(startAt) { slide = startAt || 0; if (!el) { el = document.createElement('div'); el.id = 'onb'; document.body.appendChild(el); } el.hidden = false; document.body.classList.add('onb-open'); render(); }
+  let sx = null, sy = null;
+  function bindSwipe() {
+    el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; }, { passive: true });
+    el.addEventListener('pointerup', e => {
+      if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) < 45 || Math.abs(dy) > Math.abs(dx)) return;
+      const n = O().slides.length;
+      if (dx < 0 && slide < n) { slide++; render(); } else if (dx > 0 && slide > 0) { slide--; render(); }
+    });
+    el.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dx) < 45 || Math.abs(dy) > Math.abs(dx)) return;
+      const n = O().slides.length;
+      if (dx < 0 && slide < n) { slide++; render(); } else if (dx > 0 && slide > 0) { slide--; render(); }
+    }, { passive: true });
+  }
+  function open(startAt) { slide = startAt || 0; if (!el) { el = document.createElement('div'); el.id = 'onb'; document.body.appendChild(el); bindSwipe(); } el.hidden = false; document.body.classList.add('onb-open'); render(); }
   function close() { if (el) el.hidden = true; document.body.classList.remove('onb-open'); }
   function profile() {
     const o = O(), u = get('user', null); if (!u) return open(0);
