@@ -349,7 +349,7 @@
     return base.map((m, i) => ({ id: 'old' + i, cat: catOf[i], t: m.t, desc: dl[i] || m.desc, steps: m.steps, sound: m.sound, scene: catOf[i] }))
       .concat(nw.map(m => Object.assign({}, m, { scene: m.scene || m.cat })));
   }
-  const medFile = id => { const F = window.MED_FILES || {}; return (F[A.lang === 'ru' ? 'ru' : 'en'] || {})[id] || null; };
+  const medFile = id => { if (window.__medBlocked) return null; const F = window.MED_FILES || {}; return (F[A.lang === 'ru' ? 'ru' : 'en'] || {})[id] || null; };
   const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const medMin = m => { const f = medFile(m.id); return f ? Math.max(1, Math.round(f.dur / 60)) : approxMin(m); };
   let medCat = 'all', medAudio = null, medNowId = null;
@@ -382,6 +382,7 @@
       medAudio.ontimeupdate = () => { const d = medAudio.duration || f.dur; if (!seek.matches(':active')) seek.value = Math.round(1000 * medAudio.currentTime / d); cur.textContent = fmt(medAudio.currentTime); };
       medAudio.onloadedmetadata = () => { dur.textContent = fmt(medAudio.duration); };
       medAudio.onplay = medAudio.onpause = paint; medAudio.onended = () => { paint(); };
+      medAudio.onerror = () => { if (medAudio.src && medNowId === id) { window.__medBlocked = true; medNowId = null; openMedItem(id); } };
       seek.oninput = () => { const d = medAudio.duration || f.dur; medAudio.currentTime = d * seek.value / 1000; };
       btn.onclick = () => { KoiSound.stop && KoiSound.stop(1); if (window.KoiFreq) KoiFreq.stop(1); if (medAudio.paused) medAudio.play().catch(() => { }); else medAudio.pause(); };
       medAudio.ontimeupdate();
