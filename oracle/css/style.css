@@ -467,3 +467,36 @@ body.onb-open{overflow:hidden}
 .odots i{cursor:pointer}
 #onb{touch-action:pan-y}
 .oslide{user-select:none;-webkit-user-select:none}
+/* v11 */
+.mxn.sm{width:30px;height:30px;font-size:16px;display:inline-grid;vertical-align:middle;margin-right:6px}
+.mxpos summary h5{display:flex;align-items:center;gap:4px}
+.owel{max-width:420px;margin:auto;padding:12vh 24px 40px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}
+.owel h1{font:600 30px/1.15 "Cormorant Garamond",serif;color:var(--cream);margin:0}
+.owel p{color:#f3dccd;line-height:1.6;margin:0}
+/* meditation player v11 */
+.mcats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.mcats::-webkit-scrollbar{display:none}
+.mcats button{white-space:nowrap}
+.mplay .lead{white-space:pre-line}
+.mpctl{display:flex;align-items:center;gap:16px;margin:18px 0 10px}
+.mpbtn{flex:none;width:68px;height:68px;border-radius:50%;border:0;background:var(--red);color:var(--cream);font-size:24px;box-shadow:0 8px 24px rgba(120,10,20,.35);cursor:pointer}
+.mpbtn.on{background:#7e0d16}
+.mpbar{flex:1;min-width:0}
+.mpbar input{width:100%;accent-color:var(--red)}
+.mptime{display:flex;justify-content:space-between;font-size:12px;opacity:.75}
+.mpdl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0}
+.mpdl a{text-decoration:none}
+.mpvoice{margin-top:4px}
+.mscene{display:block;width:100%;height:230px;border-radius:18px;margin-top:16px;background:#120716}
+.lcard.k-anxiety{background:linear-gradient(150deg,#1e4a4a,#0d2424)}
+.lcard.k-abundance{background:linear-gradient(150deg,#8a5a12,#3d2405)}
+.lcard.k-energy{background:linear-gradient(150deg,#d97a2b,#7a2f0c)}
+.lcard.k-relax{background:linear-gradient(150deg,#1f5f6e,#0a2a33)}
+.lcard.k-roots{background:linear-gradient(150deg,#5a3d1e,#22150a)}
+.lcard.k-mantra{background:linear-gradient(150deg,#7a1f3a,#2e0814)}
+.lcard.k-gratitude{background:linear-gradient(150deg,#2b2a5a,#100f2a)}
+.lcard.k-emotions{background:linear-gradient(150deg,#4f6278,#1c2633)}
+.lcard.k-sound{background:linear-gradient(150deg,#55306b,#1e0f28)}
+.lcard.k-inner{background:linear-gradient(150deg,#6b3a16,#200f05)}
+.lcard.k-decision{background:linear-gradient(150deg,#463a5e,#17111f)}
+.lcard.k-women{background:linear-gradient(150deg,#5e1f4f,#1d0618)}

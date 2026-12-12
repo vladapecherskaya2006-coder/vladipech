@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v10';
+const V = 'koi-oracle-v11';
 const FILES = [
   './',
   'css/style.css',
@@ -7,12 +7,7 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',
-  'img/kohaku.webp',
-  'img/kohaku_sh.webp',
-  'img/ogon.webp',
-  'img/ogon_sh.webp',
-  'img/sanke.webp',
-  'img/sanke_sh.webp',
+  'icons/og.jpg',
   'index.html',
   'js/app.js',
   'js/app2.js',
@@ -29,8 +24,14 @@ const FILES = [
   'js/i18n_en.js',
   'js/i18n_ru.js',
   'js/i18n_uk.js',
+  'js/matrix_en.js',
+  'js/matrix_ru.js',
+  'js/med2_en.js',
+  'js/med2_ru.js',
   'js/med_en.js',
   'js/med_ru.js',
+  'js/medaudio.js',
+  'js/medscene.js',
   'js/natal_en.js',
   'js/natal_ru.js',
   'js/onb.js',
@@ -42,7 +43,8 @@ const FILES = [
   'js/sound.js',
   'js/ts_en.js',
   'js/ts_ru.js',
-  'manifest.webmanifest',
+  'js/welcome.js',
+  'manifest.webmanifest'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

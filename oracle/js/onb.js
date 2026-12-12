@@ -34,7 +34,7 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { err.textContent = o.errEmail; return $('#oMail', el).focus(); }
         if (!ok) { err.textContent = o.errConsent; return; }
         set('user', { name, email: mail, created: new Date().toISOString() });
-        close(); window.dispatchEvent(new Event('koi:user'));
+        welcome(name, mail);
       };
     }
     $('.olang', el).onchange = e => { const s = $('#lang'); if (s) { s.value = e.target.value; s.dispatchEvent(new Event('change')); } render(); };
@@ -55,6 +55,30 @@
       const n = O().slides.length;
       if (dx < 0 && slide < n) { slide++; render(); } else if (dx > 0 && slide > 0) { slide--; render(); }
     }, { passive: true });
+  }
+  /* welcome: screen + phone notification + optional e-mail (EmailJS config in window.KOI_EMAIL) */
+  const W = () => (window.KOI_WELCOME || {})[lang()] || (window.KOI_WELCOME || {}).en || { title: 'Welcome', text: 'Thank you for joining Koi Oracle.', btn: 'Enter', notif: 'Allow notifications' };
+  function notify(title, body) {
+    try {
+      if (!('Notification' in window)) return;
+      const show = () => { if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'koi-welcome' })).catch(() => new Notification(title, { body })); else new Notification(title, { body }); };
+      if (Notification.permission === 'granted') show(); else if (Notification.permission !== 'denied') Notification.requestPermission().then(p => { if (p === 'granted') show(); });
+    } catch (e) { }
+  }
+  function sendMail(name, mail) {
+    const C = window.KOI_EMAIL; if (!C || !C.service || !C.template || !C.publicKey) return;
+    const w = W();
+    try { fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ service_id: C.service, template_id: C.template, user_id: C.publicKey, template_params: { to_name: name, to_email: mail, subject: w.title.replace('{name}', name), message: w.text.replace(/\{name\}/g, name) } }) }).catch(() => { }); } catch (e) { }
+  }
+  function welcome(name, mail) {
+    const w = W(), title = w.title.replace('{name}', name), text = w.text.replace(/\{name\}/g, name);
+    el.innerHTML = `<div class="owel"><div class="obig">锦鲤</div><h1>${esc(title)}</h1><p>${esc(text)}</p>
+      ${'Notification' in window && Notification.permission === 'default' ? `<button class="btn ghost" id="oNot">🔔 ${esc(w.notif)}</button>` : ''}
+      <button class="btn obtn" id="oGo">${esc(w.btn)} →</button></div>`;
+    const nb = $('#oNot', el); if (nb) nb.onclick = () => { notify(title, text); nb.remove(); };
+    if ('Notification' in window && Notification.permission === 'granted') notify(title, text);
+    sendMail(name, mail);
+    $('#oGo', el).onclick = () => { close(); window.dispatchEvent(new Event('koi:user')); };
   }
   function open(startAt) { slide = startAt || 0; if (!el) { el = document.createElement('div'); el.id = 'onb'; document.body.appendChild(el); bindSwipe(); } el.hidden = false; document.body.classList.add('onb-open'); render(); }
   function close() { if (el) el.hidden = true; document.body.classList.remove('onb-open'); }

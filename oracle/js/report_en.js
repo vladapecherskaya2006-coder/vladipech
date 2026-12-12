@@ -96,5 +96,19 @@ mrep: {
  ages: 'Your key ages: {list}.',
  close: 'The matrix is a tool for self-knowledge, not a verdict. The better you live your energies in balance, the easier life flows.'
 },
-yearsWord: n => n + (n === 1 ? ' year' : ' years')
+yearsWord: n => n + (n === 1 ? ' year' : ' years'),
+tr: {
+ title: 'Your key years: exact periods',
+ lead: 'The slow planets, Saturn and Jupiter, take turns touching the personal points of your chart. Those are the months when events on that theme happen. Check the past periods against your life to see how precisely the chart describes you.',
+ past: '(past)', now: '(now)',
+ line: '**{period}** {mark}\n{tp} → {target}{house}, {asp}. {eff}\n{theme}. {todo}',
+ target: { sun: 'your Sun', moon: 'your Moon', mercury: 'your Mercury', venus: 'your Venus', mars: 'your Mars', asc: 'your Ascendant', mc: 'your career point (MC)' },
+ theme: { sun: 'Theme: yourself, health, self-realisation, father and bosses', moon: 'Theme: emotions, home, family, mother, moves', mercury: 'Theme: study, documents, contracts, negotiations, trips', venus: 'Theme: love, money, pleasure, beauty', mars: 'Theme: energy, conflicts, sport, bold steps', asc: 'Theme: body, appearance, new starts, how people see you', mc: 'Theme: career, status, professional goals' },
+ asp: { 0: 'conjunction', 90: 'square', 180: 'opposition', 120: 'trine' },
+ eff: { sat0: 'A time of testing and maturing: responsibility is expected, what is superfluous falls away, what was built honestly gets stronger.', sat90: 'Obstacles and delays: it takes twice the effort, but results last.', sat180: 'Pressure from outside — through partners, family or bosses; you may part with what has run its course.', jup0: 'A window of luck and growth: doors open, helpers appear.', jup120: 'Gentle support: things go more easily than usual — a good time to start.' },
+ todo: { saturn: 'What to do: don\'t force, plan, settle debts and promises.', jupiter: 'What to do: ask, put yourself forward, launch and say yes to opportunities.' },
+ tp: { saturn: '♄ Saturn', jupiter: '♃ Jupiter' },
+ none: 'In the coming years Saturn and Jupiter do not directly touch your personal points — a steady period.',
+ cardTitle: 'When this shows up in your life', hard: 'Where it can be hard'
+}
 });

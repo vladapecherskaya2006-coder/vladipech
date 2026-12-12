@@ -60,17 +60,48 @@
       return `<div class="card mxrow">${head(n, label)}<p>${esc(ar[field])}</p><p class="ask"><b>${esc(C.fromArcana || '')}:</b> ${esc(work(n))}</p></div></div>`; };
     const prow = k => { const n = M[k], p = C.matrixPos[k];
       return `<details class="card mxrow prac"><summary>${head(n, p[0])}</div></summary><p class="note">${esc(p[1])}</p><p>${esc(C.arcana[n][0])}</p><p class="ask"><b>${esc(C.whatToDo || '')}:</b> ${esc(work(n))}</p></details>`; };
-    body.innerHTML = A.birthSummary() + matrixSVG(M) + matrixReport(M, y, m, d) +
+    body.innerHTML = A.birthSummary() + matrixSVG(M) + matrixPersonal(M, y, m, d) + matrixReport(M, y, m, d) +
       (C.matrixHow ? `<details class="card howto" open><summary><h5>${esc(C.mxHowTitle)}</h5></summary><div class="how4">${C.matrixHow.map(h => `<div><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('')}</div></details>` : '') +
-      `<h3>${esc(U.matrixMain)}</h3>${['E', 'A', 'B', 'C', 'D'].map(row).join('')}` +
-      (C.moneyTitle ? `<h3>💰 ${esc(C.moneyTitle)}</h3><p class="note">${esc(C.moneyInfo)}</p>${chan('C', C.matrixPos.C[0], 2)}${chan('H', 'H · ' + C.matrixPos.C[0], 2)}
-        <h3>♡ ${esc(C.loveTitle)}</h3><p class="note">${esc(C.loveInfo)}</p>${chan('sky', C.matrixPos.sky[0], 3)}${chan('C', C.matrixPos.C[0], 3)}` : '') +
-      `<h3>${esc(U.purposes)}</h3>${['personal', 'social', 'spirit'].map(prow).join('')}<div class="mxp">${['sky', 'earth', 'male', 'female'].map(prow).join('')}</div>` +
       A.askBoxHTML('mxAsk', C.mxAskTitle || '', C.mxAskPh || '', C.mxHint);
     A.bindAsk(body, 'mxAsk', q => matrixAnswer(q, M), () => `Section: Destiny Matrix (Ladini). Points: ${Object.entries(M).map(([k, v]) => k + '=' + v + ' (' + I18N.en.tarot.major[MARS(v)][0] + ')').join(', ')}. A=personality(day), B=gifts(month), C=material/money(year), D=karmic tail, E=comfort zone, sky/earth lines, personal/social/spiritual purpose, H=corner of the finance zone.`);
     A.bindEdit(body);
   }
 
+
+  function matrixPersonal(M, y, mo, d) {
+    const T = (window.MXT && (MXT[A.lang] || MXT.en)), C = A.C; if (!T) return '';
+    const L = T.L, md2 = t2 => esc(t2).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+    const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? o[k] : m);
+    const KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'sky', 'earth', 'personal', 'social', 'spirit', 'male', 'female'];
+    const facet = k => { const n = M[k], a = T.arc[n]; return a[T.pos[k][1]] || a.p; };
+    const kw = n => C.arcanaKw ? C.arcanaKw[n] : '';
+    const hard = k => { const n = M[k]; return k === 'C' || k === 'earth' ? T.arc[n].mb : C.arcana[n][1]; };
+    let out = `<div class="report"><h3>✦ ${esc(L.title)}</h3><p class="note">${esc(L.lead)}</p>`;
+    // repeated arcana
+    const cnt = {}; KEYS.forEach(k => { (cnt[M[k]] = cnt[M[k]] || []).push(k); });
+    const reps = Object.entries(cnt).filter(([n, ks]) => ks.length > 1).sort((a, b) => b[1].length - a[1].length);
+    let rt = '';
+    if (!reps.length) rt = L.noRep;
+    reps.forEach(([n, ks]) => {
+      n = +n;
+      const xx = T.arc[n].x.replace(/^(Двойн\S*|A double|Double)\s[^—:]*[—:]\s*/, '').replace(/^./, c => c.toUpperCase());
+      rt += fill(L.repLine, { n, nm: arcName(n), cnt: L.times ? L.times(ks.length) : ks.length, list: ks.map(k => T.pos[k][0]).join(', ') }) + '\n' + xx + '\n\n' + L.repEnd + '\n' +
+        ks.map(k => '• **' + T.pos[k][0] + '** — ' + facet(k)).join('\n') + '\n\n';
+    });
+    out += `<details class="card prac repch" open><summary><h5>${esc(L.rep)}</h5></summary><div class="reptext"><p class="note">${esc(L.repLead)}</p>${md2(rt.trim())}</div></details>`;
+    // every position
+    out += KEYS.map(k => { const n = M[k];
+      return `<details class="card prac repch mxpos"><summary><h5><span class="mxn sm">${n}</span> ${esc(T.pos[k][0])} — ${esc(arcName(n))}</h5></summary><div class="reptext">
+        <p class="note">${esc(T.posLead[k])}${kw(n) ? ' · <i>' + esc(kw(n)) + '</i>' : ''}</p><p>${esc(facet(k))}</p>
+        <p><b>${esc(L.minus)}:</b> ${esc(hard(k))}</p><p class="ask"><b>${esc(L.todo)}:</b> ${esc(C.arcanaWork[n])}</p></div></details>`; }).join('');
+    // life periods in years
+    const AGES = [['A', 0], ['F', 10], ['B', 20], ['G', 30], ['C', 40], ['H', 50], ['D', 60], ['I', 70]];
+    const now = new Date(); let age = now.getFullYear() - y; if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
+    const lt = AGES.map(([k, a]) => { const n = M[k];
+      return fill(L.lifeLine, { y0: y + a, y1: y + a + 10, a0: a, a1: a + 10, n, nm: arcName(n), kw: kw(n), txt: T.arc[n].g }) + (age >= a && age < a + 10 ? '  **' + L.lifeNow + '**' : ''); }).join('\n\n');
+    out += `<details class="card prac repch"><summary><h5>${esc(L.life)}</h5></summary><div class="reptext"><p class="note">${esc(L.lifeLead)}</p>${md2(lt)}</div></details>`;
+    return out + '</div>';
+  }
   function matrixReport(M, y, mo, d) {
     const C = A.C, R = C.mrep, U = A.U; if (!R) return '';
     const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? o[k] : m);
@@ -269,18 +300,18 @@
   const approxMin = m => Math.max(1, Math.round((m.steps.reduce((a, s) => a + s[1] + s[0].length * 0.075, 0)) / 60));
   function setSleepTimer(min) {
     clearTimeout(sleepTimer); sleepTimer = null; A.store.set('sleepMin', min);
-    if (min > 0) sleepTimer = setTimeout(() => { stopListen(); KoiSound.fadeOut(20); if (window.KoiFreq) KoiFreq.stop(20); renderMedIfOpen(); }, min * 60000);
+    if (min > 0) sleepTimer = setTimeout(() => { stopListen(); medStop(); KoiSound.fadeOut(20); if (window.KoiFreq) KoiFreq.stop(20); renderMedIfOpen(); }, min * 60000);
   }
   function stopListen() { if (listening) { listening.cancel = true; listening = null; } Voice.stop(); }
   function renderMedIfOpen() { if (A.view === 'med') renderMed(); }
   const wait = (ms, tok) => new Promise(r => { const t0 = Date.now(); const iv = setInterval(() => { if (tok.cancel || Date.now() - t0 >= ms) { clearInterval(iv); r(); } }, 200); });
-  async function runListen(idx, from) {
-    const m = (A.C.listen || CONTENT.en.listen)[idx]; stopListen();
+  async function runListen(idx, from, item) {
+    const m = item || (A.C.listen || CONTENT.en.listen)[idx]; stopListen();
     const tok = { idx, step: from || 0, cancel: false }; listening = tok;
     const bg = A.store.get('medBg', null) ?? m.sound;
     if (bg && KoiSound.playing !== bg) KoiSound.play(bg, A.store.get('medVol', 0.5));
     await Voice.init();
-    const audio = (window.MED_AUDIO && MED_AUDIO[A.lang] && MED_AUDIO[A.lang][idx]) || null;
+    const audio = null;
     for (let k = tok.step; k < m.steps.length; k++) {
       if (tok.cancel) return; tok.step = k; paintStep(m, k);
       await Voice.speak(m.steps[k][0], audio ? audio[k] : null);
@@ -310,6 +341,57 @@
     if (vol) vol.oninput = () => { A.store.set('medVol', +vol.value); KoiSound.setVolume(+vol.value); if (window.KoiFreq) KoiFreq.setVolume(Math.min(0.6, +vol.value)); };
     if (tm) tm.onchange = () => setSleepTimer(+tm.value);
   }
+
+  /* ---------- meditation library (themes, full narrated tracks) ---------- */
+  const ML = () => A.C.medL || CONTENT.en.medL;
+  function medLib() {
+    const C = A.C, E = CONTENT.en, base = C.listen || E.listen, catOf = C.medCatOf || E.medCatOf, dl = C.medDescLong || E.medDescLong || {}, nw = C.medNew || E.medNew || [];
+    return base.map((m, i) => ({ id: 'old' + i, cat: catOf[i], t: m.t, desc: dl[i] || m.desc, steps: m.steps, sound: m.sound, scene: catOf[i] }))
+      .concat(nw.map(m => Object.assign({}, m, { scene: m.scene || m.cat })));
+  }
+  const medFile = id => { const F = window.MED_FILES || {}; return (F[A.lang === 'ru' ? 'ru' : 'en'] || {})[id] || null; };
+  const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const medMin = m => { const f = medFile(m.id); return f ? Math.max(1, Math.round(f.dur / 60)) : approxMin(m); };
+  let medCat = 'all', medAudio = null, medNowId = null;
+  function medStop() { if (medAudio) { try { medAudio.pause(); } catch (e) { } } medNowId = null; }
+  function medCards() {
+    const L2 = LL(), cats = A.C.medCats || CONTENT.en.medCats, list = medLib();
+    const used = new Set(list.map(m => m.cat));
+    return `<p class="note">${esc(L2.listenHint)}</p><div class="chips mcats">${cats.filter(([k]) => k === 'all' || used.has(k)).map(([k, n]) => `<button data-mc="${k}" class="${medCat === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
+      <div class="lgrid">${list.filter(m => medCat === 'all' || m.cat === medCat).map(m => { const cn = (cats.find(c => c[0] === m.cat) || [0, m.cat])[1], on = medNowId === m.id && medAudio && !medAudio.paused;
+        return `<button class="lcard k-${m.cat} ${on ? 'playing' : ''}" data-mid="${m.id}"><span class="lk">${esc(cn)} · ${medMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp">${on ? '❚❚' : '▶'}</span></button>`; }).join('')}</div>`;
+  }
+  function openMedItem(id) {
+    const m = medLib().find(x => x.id === id); if (!m) return;
+    const L2 = LL(), M2 = ML(), h = host('med'), f = medFile(id), cats = A.C.medCats || CONTENT.en.medCats, cn = (cats.find(c => c[0] === m.cat) || [0, m.cat])[1];
+    stopListen();
+    const dlName = 'Koi Oracle - ' + m.t.replace(/[^\p{L}\p{N} .,-]/gu, '') + '.mp3';
+    h.innerHTML = `<div class="sheet lplay mplay"><button class="link" id="lBack">← ${esc(M2.back)}</button>
+      <p class="lk">${esc(cn)} · ${medMin(m)} ${esc(M2.min)}</p><h2>${esc(m.t)}</h2><p class="lead">${esc(m.desc)}</p>
+      <div class="mpctl"><button id="mpPlay" class="mpbtn" aria-label="${esc(M2.listen)}"><span>▶</span></button>
+        <div class="mpbar"><input type="range" id="mpSeek" min="0" max="1000" value="0"><div class="mptime"><span id="mpCur">0:00</span><span id="mpDur">${f ? fmt(f.dur) : '~' + medMin(m) + ' ' + esc(M2.min)}</span></div></div></div>
+      ${f ? `<div class="mpdl"><a class="btn ghost" href="${f.url}" download="${esc(dlName)}" target="_blank" rel="noopener">⬇ ${esc(M2.download)}</a><span class="note">${esc(M2.offline)}</span></div><p class="note mpvoice">${esc(M2.voiceBy)}</p>` : `<p class="note">${esc(M2.noAudio)}</p><div class="mstep" id="lStep"></div>${soundControls()}`}
+      <canvas class="mscene" id="mScene"></canvas></div>`;
+    if (window.KoiScene) KoiScene.start($('#mScene', h), m.scene);
+    $('#lBack', h).onclick = () => { if (window.KoiScene) KoiScene.stop(); renderMed(); };
+    const btn = $('#mpPlay', h), seek = $('#mpSeek', h), cur = $('#mpCur', h), dur = $('#mpDur', h);
+    const paint = () => { const on = f ? (medNowId === id && medAudio && !medAudio.paused) : !!(listening && listening.item === m); btn.classList.toggle('on', on); btn.querySelector('span').textContent = on ? '❚❚' : '▶'; };
+    if (f) {
+      if (!medAudio) { medAudio = new Audio(); medAudio.preload = 'metadata'; }
+      if (medNowId !== id) { medAudio.pause(); medAudio.src = f.url; medNowId = id; }
+      medAudio.ontimeupdate = () => { const d = medAudio.duration || f.dur; if (!seek.matches(':active')) seek.value = Math.round(1000 * medAudio.currentTime / d); cur.textContent = fmt(medAudio.currentTime); };
+      medAudio.onloadedmetadata = () => { dur.textContent = fmt(medAudio.duration); };
+      medAudio.onplay = medAudio.onpause = paint; medAudio.onended = () => { paint(); };
+      seek.oninput = () => { const d = medAudio.duration || f.dur; medAudio.currentTime = d * seek.value / 1000; };
+      btn.onclick = () => { KoiSound.stop && KoiSound.stop(1); if (window.KoiFreq) KoiFreq.stop(1); if (medAudio.paused) medAudio.play().catch(() => { }); else medAudio.pause(); };
+      medAudio.ontimeupdate();
+    } else {
+      seek.disabled = true;
+      bindSoundControls(h, v => { if (listening) { v ? KoiSound.play(v, A.store.get('medVol', 0.7)) : KoiSound.stop(1); } });
+      btn.onclick = () => { KoiSound.unlock(); if (listening && listening.item === m) { stopListen(); KoiSound.stop(1.5); paint(); return; } medStop(); runListen(-1, 0, m); listening.item = m; paint(); };
+    }
+    paint();
+  }
   function renderMed() {
     const h = host('med'), C = A.C, U = A.U, L2 = LL();
     stopMed(); Voice.init();
@@ -319,8 +401,7 @@
     const tabs = `<div class="seg seg4">${[['listen', L2.title], ['sounds', L2.sounds], ['freq', FL.tab], ['practice', L2.practice]].map(([k, n]) => `<button data-t="${k}" class="${medTab === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
     let body = '';
     if (medTab === 'listen') {
-      body = `<p class="note">${esc(L2.listenHint)}</p><div class="chips"><button data-k="all" class="${medKind === 'all' ? 'on' : ''}">${esc(U.all)}</button>${kinds.map(k => `<button data-k="${k}" class="${medKind === k ? 'on' : ''}">${esc(L2.kinds[k] || k)}</button>`).join('')}</div>
-        <div class="lgrid">${list.map((m, i) => ({ m, i })).filter(x => medKind === 'all' || x.m.kind === medKind).map(({ m, i }) => `<button class="lcard k-${m.kind} ${listening && listening.idx === i ? 'playing' : ''}" data-l="${i}"><span class="lk">${esc(L2.kinds[m.kind] || m.kind)} · ${approxMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp">${listening && listening.idx === i ? '❚❚' : '▶'}</span></button>`).join('')}</div>`;
+      body = medCards();
     } else if (medTab === 'sounds') {
       const SL = C.soundsList || CONTENT.en.soundsList, cur = KoiSound.playing;
       const ICON = { music: '樂', rain: '雨', ocean: '海', stream: '溪', night: '夜', bowls: '鐘', brown: '靜', drone: '音' };
@@ -336,14 +417,15 @@
         <label class="check"><input type="checkbox" id="mVoice" ${voice ? 'checked' : ''}> ${esc(U.voice)}</label>
         <label class="check"><input type="checkbox" id="mSound" ${snd ? 'checked' : ''}> ${esc(U.sound)}</label>`;
     }
-    const now = listening ? (C.listen || CONTENT.en.listen)[listening.idx] : null;
+    const now = medNowId && medAudio && !medAudio.paused ? medLib().find(x => x.id === medNowId) : listening ? (listening.item || (C.listen || CONTENT.en.listen)[listening.idx]) : null;
     h.innerHTML = sheet('med', '靜', `${tabs}${now ? `<button class="nowbar" id="lNow"><span>♪ ${esc(L2.now)}:</span> <b>${esc(now.t)}</b> <i>■</i></button>` : ''}${body}${srcBlock([0, 1])}`);
     $$('.seg button', h).forEach(b => b.onclick = () => { medTab = b.dataset.t; renderMed(); });
     $$('[data-k]', h).forEach(b => b.onclick = () => { medKind = b.dataset.k; renderMed(); });
-    $$('[data-l]', h).forEach(b => b.onclick = () => openListen(+b.dataset.l));
+    $$('[data-mc]', h).forEach(b => b.onclick = () => { medCat = b.dataset.mc; renderMed(); });
+    $$('[data-mid]', h).forEach(b => b.onclick = () => openMedItem(b.dataset.mid));
     $$('[data-s]', h).forEach(b => b.onclick = () => { const k = b.dataset.s; if (KoiSound.playing === k) KoiSound.stop(1.5); else KoiSound.play(k, A.store.get('medVol', 0.7)); setTimeout(renderMed, 50); });
     $$('[data-f]', h).forEach(b => b.onclick = () => { const f = FQ.find(x => x.id === b.dataset.f); if (KoiFreq.playing === f.id) KoiFreq.stop(1); else { stopListen(); KoiFreq.play(f, Math.min(0.6, A.store.get('medVol', 0.5))); } setTimeout(renderMed, 50); });
-    const nb = $('#lNow', h); if (nb) nb.onclick = () => { stopListen(); KoiSound.stop(1.5); renderMed(); };
+    const nb = $('#lNow', h); if (nb) nb.onclick = () => { stopListen(); medStop(); KoiSound.stop(1.5); renderMed(); };
     bindSoundControls(h);
     const mv = $('#mVoice', h); if (mv) mv.onchange = e => A.store.set('medVoice', e.target.checked);
     const ms = $('#mSound', h); if (ms) ms.onchange = e => A.store.set('medSound', e.target.checked);

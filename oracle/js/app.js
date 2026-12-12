@@ -439,6 +439,8 @@
     let gr = strong.length ? fill(R.strong, { list: strong.map(k => pn(k) + ' ' + sgi(ch.pos[k].sign) + ' — ' + lc(X.planetsDeep[k][1])).join('; ') }) + '\n\n' : '';
     gr += weak.length ? fill(R.weak, { list: weak.map(k => pn(k) + ' ' + sgi(ch.pos[k].sign)).join(', ') }) + '\n' + weak.map(k => '• ' + pn(k) + ': ' + X.planetsDeep[k][3][0]).join('\n') : R.none;
     out += para(R.ch.growth, gr);
+    // 5b. exact key years
+    if (X.tr) { const hs2 = transitHits(ch); out += para(X.tr.title, X.tr.lead + '\n\n' + (hs2.length ? hs2.map(h => hitLine(h, ch)).join('\n\n') : X.tr.none), true); }
     // 6. timeline
     if (H) {
       const tl = (pl, from, months) => { const res = []; const now = new Date(); let cur = null; const MS = X.monthsShort;
@@ -448,6 +450,34 @@
       out += para(R.ch.timeline, R.tlJup + '\n' + tl('jupiter', 0, 36).map(x => '• ' + x).join('\n') + '\n\n' + R.tlSat + '\n' + tl('saturn', 0, 36).map(x => '• ' + x).join('\n') + '\n\n' + R.close);
     }
     return out + '</div>';
+  }
+
+
+  /* ---------- exact transit periods (Saturn/Jupiter over personal points) ---------- */
+  function transitHits(ch) {
+    if (ch._tr) return ch._tr;
+    const T = { sun: ch.pos.sun.lon, moon: ch.pos.moon.lon, mercury: ch.pos.mercury.lon, venus: ch.pos.venus.lon, mars: ch.pos.mars.lon };
+    if (ch.houses) { T.asc = ch.houses.asc; T.mc = ch.houses.mc; }
+    const SPEC = { saturn: [[0, 2.5], [90, 2.5], [180, 2.5], [270, 2.5]], jupiter: [[0, 3], [120, 3], [240, 3]] };
+    const now = new Date(), y0 = now.getUTCFullYear() - 4, y1 = now.getUTCFullYear() + 8, act = {}, done = [];
+    for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m++) for (const dd of [1, 16]) {
+      const d = new Date(Date.UTC(y, m, dd)), P = Astro.chart({ y, m: m + 1, d: dd, h: 12, mi: 0, lat: null, lon: 0 }).pos;
+      for (const tp in SPEC) for (const tg in T) for (const [asp, orb] of SPEC[tp]) {
+        const sep = Math.abs(((P[tp].lon - T[tg] - asp) % 360 + 540) % 360 - 180), key = tp + '|' + tg + '|' + asp;
+        if (sep <= orb) { const a = act[key]; if (a && d - a.to < 200 * 864e5) a.to = d; else { if (a) done.push(a); act[key] = { tp, tg, asp: asp === 270 ? 90 : asp === 240 ? 120 : asp, from: d, to: d }; } }
+      }
+    }
+    Object.values(act).forEach(a => done.push(a));
+    return ch._tr = done.sort((a, b) => a.from - b.from);
+  }
+  function hitLine(h, ch) {
+    const R = C.tr, MS = C.monthsShort || CONTENT.en.monthsShort, now = new Date();
+    const f = d => MS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+    const period = (h.from.getUTCFullYear() === h.to.getUTCFullYear() && h.from.getUTCMonth() === h.to.getUTCMonth()) ? f(h.from) : f(h.from) + ' – ' + f(h.to);
+    const mark = h.to < now ? R.past : h.from <= now ? R.now : '';
+    const hn = h.tg === 'asc' || h.tg === 'mc' ? 0 : ch.pos[h.tg].house;
+    const eff = R.eff[(h.tp === 'saturn' ? 'sat' : 'jup') + h.asp];
+    return fill(R.line, { period, mark, tp: R.tp[h.tp], target: R.target[h.tg], house: hn ? ` (${hn} ${t('houseWord')})` : '', asp: R.asp[h.asp], eff, theme: R.theme[h.tg], todo: R.todo[h.tp] });
   }
 
   /* ---------- natal: deep reading ---------- */
@@ -485,6 +515,7 @@
       return `<details class="card prac pstr ${weak ? 'weak' : dg === 'dom' || dg === 'exa' ? 'strong' : ''}" ${weak ? 'open' : ''}><summary><h5><span class="pg">${g(PG[k])}</span> ${esc(pn(k))} — ${esc(sg(p.sign))}${p.house ? ' · ' + p.house + ' ' + t('houseWord') : ''}</h5>
         <small><span class="dg dg-${dg}">${esc(X.dignity[dg])}</span>${p.retro ? ' · ℞ ' + t('retro') : ''}</small></summary>
         ${X.pih ? `<div class="you2"><b>${esc(X.youTitle)}:</b> ${esc(X.planetSignTpl.replace('{poss}', (X.poss || {})[k] || '').replace('{planet}', pn(k)).replace('{how}', X.signHow[p.sign]))}${p.house && X.pih[k] ? ' ' + esc(X.pih[k][p.house - 1]) : ''}</div>` : ''}
+        ${X.tr && X.signRisk ? `<p><b>${esc(X.tr.hard)}:</b> ${esc(X.signRisk[p.sign])}</p>` : ''}${X.tr && X.tr.target[k] ? (() => { const hh = transitHits(ch).filter(h => h.tg === k && h.to >= new Date()).slice(0, 3); return hh.length ? `<div class="you2"><b>${esc(X.tr.cardTitle)}:</b><br>${hh.map(h => mdx(hitLine(h, ch))).join('<br><br>')}</div>` : ''; })() : ''}
         <p><b>${esc(X.rulesLabel)}:</b> ${esc(D[0])}</p>${weak ? `<p><b>${esc(X.weakLabel)}:</b> ${esc(D[2])}</p>` : `<p><b>${esc(X.strongLabel)}:</b> ${esc(D[1])}</p><p class="note"><b>${esc(X.weakLabel)}:</b> ${esc(D[2])}</p>`}
         <p><b>${esc(X.boostLabel)}:</b></p><ul>${D[3].map(x => `<li>${esc(x)}</li>`).join('')}</ul>${p.retro && k !== 'node' ? `<p class="note">${esc(X.retroNote)}</p>` : ''}</details>`;
     }).join('');
