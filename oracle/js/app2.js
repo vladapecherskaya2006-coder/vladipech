@@ -414,9 +414,8 @@
         <h3>${esc(FL.bin)} <span class="hp">🎧 ${esc(FL.headphones)}</span></h3><div class="sgrid">${FQ.filter(f => f.type === 'bin').map(tile).join('')}</div>${soundControls().replace(/<label>[^<]*<select id="lBg">[\s\S]*?<\/select><\/label>/, '')}`;
     } else {
       const snd = A.store.get('medSound', true), voice = A.store.get('medVoice', false);
-      body = `<div class="medlist">${C.meditations.map((m, i) => `<button class="card medi" data-i="${i}"><span class="mm">${m[1]}<small>${esc(U.min)}</small></span><span><h5>${esc(m[0])}</h5><span class="note">${esc(m[3])}</span></span></button>`).join('')}</div>
-        <label class="check"><input type="checkbox" id="mVoice" ${voice ? 'checked' : ''}> ${esc(U.voice)}</label>
-        <label class="check"><input type="checkbox" id="mSound" ${snd ? 'checked' : ''}> ${esc(U.sound)}</label>`;
+      body = `<div class="medlist">${C.meditations.map((m, i) => `<button class="card medi" data-i="${i}"><span class="mm">${medFile('br' + i) ? Math.round(medFile('br' + i).dur / 60) : m[1]}<small>${esc(U.min)}</small></span><span><h5>${esc(m[0])}</h5><span class="note">${esc(m[3])}</span></span></button>`).join('')}</div>
+`;
     }
     const now = medNowId && medAudio && !medAudio.paused ? medLib().find(x => x.id === medNowId) : listening ? (listening.item || (C.listen || CONTENT.en.listen)[listening.idx]) : null;
     h.innerHTML = sheet('med', '靜', `${tabs}${now ? `<button class="nowbar" id="lNow"><span>♪ ${esc(L2.now)}:</span> <b>${esc(now.t)}</b> <i>■</i></button>` : ''}${body}${srcBlock([0, 1])}`);
@@ -458,37 +457,49 @@
     };
   }
   function openMed(i) {
-    const m = A.C.meditations[i], U = A.U, h = host('med');
-    stopMed();
+    const m = A.C.meditations[i], U = A.U, M2 = ML(), h = host('med'), f = medFile('br' + i);
+    stopMed(); stopListen(); medStop();
+    const dlName = 'Koi Oracle - ' + m[0].replace(/[^\p{L}\p{N} .,-]/gu, '') + '.mp3';
     h.innerHTML = `<div class="sheet medplay"><button class="link" id="mBack">← ${esc(A.U.sec.med[0])}</button><h2>${esc(m[0])}</h2><p class="lead">${esc(m[3])}</p>
       <div class="breath"><div class="orb" id="mOrb"></div><div class="bl" id="mPhase">${esc(U.start)}</div></div>
-      <div class="mstep" id="mStep">${esc(m[4][0])}</div><div class="mtime" id="mTime">${m[1]}:00</div>
-      <div style="text-align:center"><button class="btn" id="mGo">${esc(U.start)}</button></div></div>`;
-    $('#mBack', h).onclick = () => { stopMed(); renderMed(); };
-    $('#mGo', h).onclick = () => {
-      if (med) { stopMed(); $('#mGo', h).textContent = U.start; return; }
-      $('#mGo', h).textContent = U.stop;
-      const total = m[1] * 60, steps = m[4], per = total / steps.length, [bi, bh, bo, bh2] = m[2], cyc = bi + bh + bo + bh2;
-      const t0 = performance.now(); let lastStep = -1;
-      const useSound = A.store.get('medSound', true);
-      if (useSound) KoiSound.play('stream', A.store.get('medVol', 0.7));
-      med = { sound: useSound };
-      const orb = $('#mOrb', h), ph = $('#mPhase', h), st = $('#mStep', h), tm = $('#mTime', h);
-      const tick = () => {
-        if (!med) return;
-        const el = (performance.now() - t0) / 1000;
-        if (el >= total) { ph.textContent = '✓'; st.textContent = U.done; tm.textContent = '0:00'; orb.style.transform = 'scale(.7)'; if (A.store.get('medVoice', false)) Voice.speak(U.done); stopMed(); $('#mGo', h).textContent = U.start; return; }
-        const k = Math.min(steps.length - 1, Math.floor(el / per));
-        if (k !== lastStep) { lastStep = k; st.textContent = steps[k]; st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); if (A.store.get('medVoice', false)) Voice.speak(steps[k]); }
-        const c = el % cyc; let sc, lab;
+      <div class="mstep" id="mStep">${esc(m[4][0])}</div><div class="mtime" id="mTime">${f ? fmt(f.dur) : m[1] + ':00'}</div>
+      <div style="text-align:center"><button class="btn" id="mGo">${esc(U.start)}</button></div>
+      ${f ? `<div class="mpdl" style="justify-content:center;margin-top:14px"><a class="btn ghost" href="${f.url}" download="${esc(dlName)}" target="_blank" rel="noopener">⬇ ${esc(M2.download)}</a></div><p class="note mpvoice" style="text-align:center">${esc(M2.voiceBy)}</p>` : ''}</div>`;
+    const orb = $('#mOrb', h), ph = $('#mPhase', h), st = $('#mStep', h), tm = $('#mTime', h), go = $('#mGo', h);
+    const steps = m[4], [bi, bh, bo, bh2] = f && f.pat ? f.pat : m[2], cyc = bi + bh + bo + bh2;
+    let lastStep = -1;
+    const draw = (el, total, bs, end) => {
+      const k = el < bs ? 0 : el >= end ? steps.length - 1 : Math.min(steps.length - 2, 1 + Math.floor((el - bs) / Math.max(1, end - bs) * (steps.length - 2)));
+      if (k !== lastStep) { lastStep = k; st.textContent = steps[k]; st.classList.remove('in'); void st.offsetWidth; st.classList.add('in'); }
+      let sc = 0.7, lab = '…';
+      if (el >= bs && el < end) { const c = (el - bs) % cyc;
         if (c < bi) { sc = 0.55 + 0.45 * (c / bi); lab = U.inhale; }
         else if (c < bi + bh) { sc = 1; lab = U.hold; }
         else if (c < bi + bh + bo) { sc = 1 - 0.45 * ((c - bi - bh) / bo); lab = U.exhale; }
-        else { sc = 0.55; lab = U.hold; }
-        orb.style.transform = `scale(${sc.toFixed(3)})`; ph.textContent = lab;
-        const left = Math.ceil(total - el); tm.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-        med.raf = requestAnimationFrame(tick);
-      };
+        else { sc = 0.55; lab = U.hold; } }
+      orb.style.transform = `scale(${sc.toFixed(3)})`; ph.textContent = lab;
+      tm.textContent = fmt(total - el);
+    };
+    $('#mBack', h).onclick = () => { stopMed(); if (medAudio && medNowId === 'br' + i) medStop(); renderMed(); };
+    if (f) {
+      if (!medAudio) { medAudio = new Audio(); medAudio.preload = 'metadata'; }
+      if (medNowId !== 'br' + i) { medAudio.pause(); medAudio.src = f.url; medNowId = 'br' + i; }
+      const loop = () => { if (!medAudio || medNowId !== 'br' + i || !orb.isConnected) return; draw(medAudio.currentTime, medAudio.duration || f.dur, f.bs, f.end); if (!medAudio.paused) med = { raf: requestAnimationFrame(loop) }; };
+      medAudio.onplay = () => { go.textContent = U.stop; loop(); };
+      medAudio.onpause = () => { go.textContent = U.start; };
+      medAudio.onended = () => { go.textContent = U.start; ph.textContent = '✓'; st.textContent = U.done; };
+      medAudio.onerror = () => { if (medNowId === 'br' + i) { window.__medBlocked = true; medNowId = null; openMed(i); } };
+      go.onclick = () => { KoiSound.stop && KoiSound.stop(1); if (window.KoiFreq) KoiFreq.stop(1); if (medAudio.paused) medAudio.play().catch(() => { }); else medAudio.pause(); };
+      if (!medAudio.paused) { go.textContent = U.stop; loop(); }
+      return;
+    }
+    go.onclick = () => {
+      if (med) { stopMed(); go.textContent = U.start; return; }
+      go.textContent = U.stop;
+      const total = m[1] * 60, t0 = performance.now(); med = {};
+      const tick = () => { if (!med) return; const el = (performance.now() - t0) / 1000;
+        if (el >= total) { ph.textContent = '✓'; st.textContent = U.done; stopMed(); go.textContent = U.start; return; }
+        draw(el, total, 0, total); med.raf = requestAnimationFrame(tick); };
       tick();
     };
   }

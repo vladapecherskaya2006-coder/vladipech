@@ -2,7 +2,7 @@
 (function () {
   let ctx = null, master = null, cur = null;
   function ensure() {
-    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination); }
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.45; const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 2600; soft.Q.value = 0.5; master.connect(soft).connect(ctx.destination); }
     if (ctx.state === 'suspended') ctx.resume();
     return ctx;
   }
@@ -97,8 +97,8 @@
     try { c.out.gain.setTargetAtTime(0, ctx.currentTime, fade / 3); } catch (e) { }
     setTimeout(() => { c.nodes.forEach(n => { try { n.stop(); } catch (e) { } }); try { c.out.disconnect(); } catch (e) { } }, fade * 1000 + 300);
   }
-  function setVolume(v) { if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.1); }
-  function fadeOut(sec) { if (!master || !cur) return; master.gain.setTargetAtTime(0, ctx.currentTime, sec / 4); setTimeout(() => { stop(0.2); master.gain.value = 0.8; }, sec * 1000); }
+  function setVolume(v) { if (master) master.gain.setTargetAtTime(v * 0.55, ctx.currentTime, 0.1); }
+  function fadeOut(sec) { if (!master || !cur) return; master.gain.setTargetAtTime(0, ctx.currentTime, sec / 4); setTimeout(() => { stop(0.2); master.gain.value = 0.45; }, sec * 1000); }
   window.KoiSound = { play, stop, setVolume, fadeOut, get playing() { return cur ? cur.type : null; }, unlock: ensure };
 })();
 /* frequencies: solfeggio tones and binaural beats */

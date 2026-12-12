@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v11';
+const V = 'koi-oracle-v12';
 const FILES = [
   './',
   'css/style.css',
