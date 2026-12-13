@@ -57,7 +57,7 @@
 
   /* ---------- navigation ---------- */
   let view = 'home';
-  const IDS = SECTIONS.map(s => s[0]);
+  const IDS = SECTIONS.map(s => s[0]).concat(['profile', 'settings']);
   // one <section> per id
   IDS.forEach(id => { if (!document.querySelector(`.view[data-v="${id}"]`)) { const s = document.createElement('section'); s.className = 'view'; s.dataset.v = id; $('#main').appendChild(s); } });
   function buildNav() {
@@ -272,8 +272,9 @@
       <div class="card bars">${ord.map(e => `<div class="b"><span>${EL_CH[e]} ${L.elements[e][0]}</span><i style="width:${8 + r.count[e] * 34}px;background:var(--${e})"></i> ${r.count[e]}</div>`).join('')}</div>
       <div class="card"><p style="margin:0 0 6px"><b>${t('strongest')}:</b> ${strongest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}</p>
       <p style="margin:0"><b>${t('weakest')}:</b> ${weakest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}</p></div>
-      ${askBoxHTML('cAsk', C.cnAskTitle || '', C.askPh || '', C.cnHint)}<p class="note">${t('disclaimer')}</p>`;
+      <div id="y2027"></div>${askBoxHTML('cAsk', C.cnAskTitle || '', C.askPh || '', C.cnHint)}<p class="note">${t('disclaimer')}</p>`;
     bindEdit(body);
+    if (window.KoiV13) KoiV13.goatBlock($('#y2027', body), r.animal);
     bindAsk(body, 'cAsk', q => {
       const tp = detectTopic(q);
       return `${tp ? '**' + C.qMap[tp].title + '**\n\n' : ''}**${t('dayMaster')}: ${BaZi.STEMS[r.dayMaster]} — ${L.elements[dmEl][0]}.** ${L.stems[r.dayMaster]}\n\n**${t('strongest')}:** ${strongest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}\n**${t('weakest')}:** ${weakest.map(e => L.elements[e][0] + ' — ' + L.elements[e][1]).join('; ')}\n\n${an[1]}\n\n${C.qClose || ''}`;
@@ -771,17 +772,22 @@
     const aff = C.affirmations[cat][Math.floor(r() * C.affirmations[cat].length)];
     const user = window.KoiOnb ? KoiOnb.user() : null;
     host.innerHTML = `<div class="hero">${user ? `<p class="hello">${esc(U.onb.hello.replace('{name}', user.name))}</p>` : ''}<h1>Koi <i>Oracle</i></h1><p class="ask">${esc(t('homeTitle'))}</p><p>${t('homeLead')}</p></div>
-      <div class="today">
-        <button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonIn} ${L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>
-        <button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>
-        <button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>
-        <button class="tcard" data-go2="aff"><div class="ic">願</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>
-      </div>
+      <div class="today">${(() => {
+        const W = {
+          moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonIn} ${L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
+          card: `<button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>`,
+          rune: `<button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>`,
+          aff: `<button class="tcard" data-go2="aff"><div class="ic">願</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>`
+        };
+        const order = window.KoiV13 ? KoiV13.order() : ['moon', 'card', 'rune', 'aff'];
+        return order.map(id => W[id] || (window.KoiV13 ? KoiV13.widget(id) : '')).join('');
+      })()}</div>
       ${U.groups.map((g, gi) => gi === 0 ? '' : `<h3 class="ghead">${esc(g)}</h3><div class="grid4">${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
         `<button class="gcard" data-go2="${id}"><span class="ch">${ch}</span><b>${esc(U.sec[id][0])}</b><span>${esc(U.sec[id][1])}</span></button>`).join('')}</div>`).join('')}
       <button class="chatcta" data-go2="chat"><span class="ch">明</span><span><b>${esc(C.chat.name)}</b><i>${esc(U.sec.chat[1])}</i></span><span class="arr">→</span></button>
       <p class="foot">${t('tagline')}<br>${t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>')}</p>`;
     $$('[data-go2]', host).forEach(b => b.onclick = () => go(b.dataset.go2));
+    if (window.KoiV13) KoiV13.bindHome(host);
   }
   const RUNE_GLYPHS = ['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ','ᚾ','ᛁ','ᛃ','ᛇ','ᛈ','ᛉ','ᛊ','ᛏ','ᛒ','ᛖ','ᛗ','ᛚ','ᛜ','ᛞ','ᛟ'];
 
@@ -816,11 +822,11 @@
   view = location.hash.slice(1) || 'home';
   setLang(lang);
   const pb = $('#profBtn');
-  const paintProf = () => { const u = window.KoiOnb && KoiOnb.user(); if (pb) pb.textContent = u ? (u.name || '?')[0].toUpperCase() : '☺'; };
-  if (pb) pb.onclick = () => KoiOnb.profile();
+  const paintProf = () => { const u = window.KoiOnb && KoiOnb.user(); if (!pb) return; if (window.KoiV13) return KoiV13.paintAvatar(pb, u); pb.textContent = u ? (u.name || '?')[0].toUpperCase() : '☺'; };
+  if (pb) pb.onclick = () => (KoiOnb.user() ? go('profile') : KoiOnb.open(0));
   addEventListener('koi:user', () => { paintProf(); dirty.add('home'); if (view === 'home') renderView('home'); });
   paintProf();
   if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
-  const boot = $('#boot'); if (boot) { boot.classList.add('out'); setTimeout(() => boot.remove(), 600); }
+  const boot = $('#boot'); if (boot) { const wait = Math.max(0, 3000 - (Date.now() - (window.__splashT0 || 0))); const hide = () => { boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { const tm = setTimeout(hide, wait); boot.onclick = () => { clearTimeout(tm); hide(); }; } }
   window.__koi = { go, castLine, get lines() { return lines; } };
 })();

@@ -1,7 +1,8 @@
-const V = 'koi-oracle-v12';
+const V = 'koi-oracle-v13';
 const FILES = [
   './',
   'css/style.css',
+  'css/v13.css',
   'icons/apple-touch-icon.png',
   'icons/favicon.png',
   'icons/icon-192.png',
@@ -43,6 +44,8 @@ const FILES = [
   'js/sound.js',
   'js/ts_en.js',
   'js/ts_ru.js',
+  'js/ui13.js',
+  'js/v13.js',
   'js/welcome.js',
   'manifest.webmanifest'
 ];
