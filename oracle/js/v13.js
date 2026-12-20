@@ -144,7 +144,7 @@
     host.innerHTML = `<div class="sheet v13p">
       <div class="v13head">
         <button class="v13avbtn" data-av>${avatarHTML('big')}<span class="v13pen">✎</span></button>
-        <div class="v13who"><h2>${esc(u.name)}</h2><p>${esc(u.email || '')}</p>
+        <div class="v13who"><h2>${esc(u.first ? (u.first + (u.last ? ' ' + u.last : '')) : u.name)}</h2><p>${esc(u.email || '')}${u.verified ? ' <span class="v13ver" title="verified">✓</span>' : ''}</p>
           <div class="v13row"><button class="btn ghost sm" data-edit>${esc(s.edit)}</button><button class="btn ghost sm" data-go3="settings">⚙ ${esc(s.settings)}</button></div></div>
       </div>
       <form class="v13edit" hidden><label>${esc(A.U.onb.name)}<input name="n" value="${esc(u.name)}"></label><label>${esc(A.U.onb.email)}<input name="e" type="email" value="${esc(u.email || '')}"></label>
@@ -166,7 +166,7 @@
     const form = $('.v13edit', host);
     $('[data-edit]', host).onclick = () => { form.hidden = !form.hidden; };
     $('[data-cx]', host).onclick = () => { form.hidden = true; };
-    form.onsubmit = e => { e.preventDefault(); const n = form.n.value.trim(), em = form.e.value.trim(); if (n) set('user', { ...u, name: n, email: em }); window.dispatchEvent(new Event('koi:user')); renderProfile(); };
+    form.onsubmit = e => { e.preventDefault(); const n = form.n.value.trim(), em = form.e.value.trim().toLowerCase(); if (n) set('user', { ...u, name: n, first: n }); window.dispatchEvent(new Event('koi:user')); if (em && em !== (u.email || '').toLowerCase() && window.KoiOnb && KoiOnb.changeEmail) KoiOnb.changeEmail(em, renderProfile); else renderProfile(); };
     $$('[data-go3]', host).forEach(b => b.onclick = () => A.go(b.dataset.go3));
     $('[data-wrapped]', host).onclick = openWrapped;
     $('[data-y27]', host).onclick = goY2027;

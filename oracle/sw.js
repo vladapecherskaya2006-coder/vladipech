@@ -1,8 +1,9 @@
-const V = 'koi-oracle-v13';
+const V = 'koi-oracle-v14';
 const FILES = [
   './',
   'css/style.css',
   'css/v13.css',
+  'css/reg.css',
   'icons/apple-touch-icon.png',
   'icons/favicon.png',
   'icons/icon-192.png',
@@ -35,7 +36,7 @@ const FILES = [
   'js/medscene.js',
   'js/natal_en.js',
   'js/natal_ru.js',
-  'js/onb.js',
+  'js/reg.js',
   'js/read_en.js',
   'js/read_ru.js',
   'js/report_en.js',

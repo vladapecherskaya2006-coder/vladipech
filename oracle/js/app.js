@@ -9,7 +9,7 @@
 
   /* ---------- language ---------- */
   const navLang = (navigator.language || 'en').slice(0, 2);
-  let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de' })[navLang] || 'en');
+  let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de' })[navLang] || 'en'); if (!I18N[lang]) lang = 'en';
   let L = I18N[lang], C, U;
   const t = k => L.ui[k];
   function setLang(l) {
@@ -828,5 +828,6 @@
   paintProf();
   if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
   const boot = $('#boot'); if (boot) { const wait = Math.max(0, 3000 - (Date.now() - (window.__splashT0 || 0))); const hide = () => { boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { const tm = setTimeout(hide, wait); boot.onclick = () => { clearTimeout(tm); hide(); }; } }
-  window.__koi = { go, castLine, get lines() { return lines; } };
+  window.__koi = { go, castLine, get lines() { return lines; }, normCity, loadGeo, searchCities, get geoReady() { return GEO.ready; }, setLang, get lang() { return lang; },
+    setBirth(b) { birth = b; store.set('birth', b); renderAll(); } };
 })();
