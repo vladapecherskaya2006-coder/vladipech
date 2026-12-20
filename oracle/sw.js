@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v15';
+const V = 'koi-oracle-v16';
 const FILES = [
   './',
   'css/style.css',
@@ -48,6 +48,7 @@ const FILES = [
   'js/med_en.js',
   'js/med_ru.js',
   'js/medaudio.js',
+  'js/affaudio.js',
   'js/medfx.js',
   'js/v15.js',
   'js/natal_en.js',

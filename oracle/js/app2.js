@@ -347,7 +347,8 @@
   function medLib() {
     const C = A.C, E = CONTENT.en, base = C.listen || E.listen, catOf = C.medCatOf || E.medCatOf, dl = C.medDescLong || E.medDescLong || {}, nw = C.medNew || E.medNew || [];
     return base.map((m, i) => ({ id: 'old' + i, cat: catOf[i], t: m.t, desc: dl[i] || m.desc, steps: m.steps, sound: m.sound, scene: catOf[i] }))
-      .concat(nw.map(m => Object.assign({}, m, { scene: m.scene || m.cat })));
+      .concat(nw.map(m => Object.assign({}, m, { scene: m.scene || m.cat })))
+      .filter(m => !m.long || medFile(m.id)).sort((a, b) => (b.long ? 1 : 0) - (a.long ? 1 : 0));
   }
   const medFile = id => { if (window.__medBlocked) return null; const F = window.MED_FILES || {}; return (F[A.lang === 'ru' ? 'ru' : 'en'] || {})[id] || null; };
   const fmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -378,11 +379,11 @@
     const paint = () => { const on = f ? (medNowId === id && medAudio && !medAudio.paused) : !!(listening && listening.item === m); btn.classList.toggle('on', on); btn.querySelector('span').textContent = on ? '❚❚' : '▶'; };
     if (f) {
       if (!medAudio) { medAudio = new Audio(); medAudio.preload = 'metadata'; }
-      if (medNowId !== id) { medAudio.pause(); medAudio.src = f.url; medNowId = id; }
+      if (medNowId !== id) { medAudio.pause(); medAudio.src = f.url; medAudio.__retried = false; medNowId = id; }
       medAudio.ontimeupdate = () => { const d = medAudio.duration || f.dur; if (!seek.matches(':active')) seek.value = Math.round(1000 * medAudio.currentTime / d); cur.textContent = fmt(medAudio.currentTime); };
       medAudio.onloadedmetadata = () => { dur.textContent = fmt(medAudio.duration); };
       medAudio.onplay = medAudio.onpause = paint; medAudio.onended = () => { paint(); };
-      medAudio.onerror = () => { if (medAudio.src && medNowId === id) { window.__medBlocked = true; medNowId = null; openMedItem(id); } };
+      medAudio.onerror = () => { if (medAudio.src && medNowId === id && !medAudio.__retried) { medAudio.__retried = true; const t = medAudio.currentTime; medAudio.src = f.url + (f.url.includes('?') ? '&' : '?') + 'r=1'; medAudio.currentTime = t; medAudio.play().catch(() => { }); } };
       seek.oninput = () => { const d = medAudio.duration || f.dur; medAudio.currentTime = d * seek.value / 1000; };
       btn.onclick = () => { KoiSound.stop && KoiSound.stop(1); if (window.KoiFreq) KoiFreq.stop(1); if (medAudio.paused) medAudio.play().catch(() => { }); else medAudio.pause(); };
       medAudio.ontimeupdate();
@@ -483,12 +484,12 @@
     $('#mBack', h).onclick = () => { stopMed(); if (medAudio && medNowId === 'br' + i) medStop(); renderMed(); };
     if (f) {
       if (!medAudio) { medAudio = new Audio(); medAudio.preload = 'metadata'; }
-      if (medNowId !== 'br' + i) { medAudio.pause(); medAudio.src = f.url; medNowId = 'br' + i; }
+      if (medNowId !== 'br' + i) { medAudio.pause(); medAudio.src = f.url; medAudio.__retried = false; medNowId = 'br' + i; }
       const loop = () => { if (!medAudio || medNowId !== 'br' + i || !orb.isConnected) return; draw(medAudio.currentTime, medAudio.duration || f.dur, f.bs, f.end); if (!medAudio.paused) med = { raf: requestAnimationFrame(loop) }; };
       medAudio.onplay = () => { go.textContent = U.stop; loop(); };
       medAudio.onpause = () => { go.textContent = U.start; };
       medAudio.onended = () => { go.textContent = U.start; ph.textContent = '✓'; st.textContent = U.done; };
-      medAudio.onerror = () => { if (medNowId === 'br' + i) { window.__medBlocked = true; medNowId = null; openMed(i); } };
+      medAudio.onerror = () => { if (medNowId === 'br' + i && !medAudio.__retried) { medAudio.__retried = true; medAudio.src = medAudio.src.split('?')[0] + '?r=1'; medAudio.play().catch(() => { }); } };
       go.onclick = () => { KoiSound.stop && KoiSound.stop(1); if (window.KoiFreq) KoiFreq.stop(1); if (medAudio.paused) medAudio.play().catch(() => { }); else medAudio.pause(); };
       if (!medAudio.paused) { go.textContent = U.stop; loop(); }
       return;
@@ -505,6 +506,17 @@
   }
 
   /* ================= AFFIRMATIONS ================= */
+  let affAudio = null, affStopT = null;
+  function sayAff(text) {
+    const AA = (window.AFF_AUDIO || {})[A.lang], clip = AA && AA.clips[text];
+    if (!clip) return speak(text);
+    try { speechSynthesis.cancel(); } catch (e) { }
+    if (!affAudio) { affAudio = new Audio(); affAudio.preload = 'auto'; }
+    if (affAudio.src !== AA.url) affAudio.src = AA.url;
+    clearTimeout(affStopT); affAudio.pause();
+    const go = () => { affAudio.currentTime = Math.max(0, clip[0] - 0.15); affAudio.play().then(() => { affStopT = setTimeout(() => affAudio.pause(), (clip[1] - clip[0] + 0.45) * 1000); }).catch(() => speak(text)); };
+    if (affAudio.readyState >= 1) go(); else { affAudio.addEventListener('loadedmetadata', go, { once: true }); affAudio.load(); }
+  }
   let affCat = null, affIdx = 0;
   function renderAff() {
     const h = host('aff'), C = A.C, U = A.U;
@@ -521,7 +533,7 @@
     $$('.chips button', h).forEach(b => b.onclick = () => { affCat = b.dataset.c; affIdx = 0; renderAff(); });
     if (!cur) return;
     $('#aNext', h).onclick = () => { affIdx = (affIdx + 1) % list.length; renderAff(); };
-    $('#aSay', h).onclick = () => speak(cur);
+    $('#aSay', h).onclick = () => sayAff(cur);
     $('#aRep', h).onclick = () => { counts[cur] = (counts[cur] || 0) + 1; A.store.set('affCnt', counts); renderAff(); };
     $('#aFav', h).onclick = () => { const i = favs.indexOf(cur); i >= 0 ? favs.splice(i, 1) : favs.push(cur); A.store.set('affFav', favs); renderAff(); };
   }
