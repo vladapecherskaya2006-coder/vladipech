@@ -1,0 +1,35 @@
+/* Koi Oracle v16 — calm glass: frosted tabs and cards, muted lacquer palette, Chinese motifs kept quiet */
+:root{--seal:#b3111b;--lac:#1d0a0b;--wood1:#5a3220;--wood2:#2c160d}
+
+/* ---------- free-typing date & time ---------- */
+.kf{font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.kf-bad{border-color:#e0453b!important;box-shadow:0 0 0 3px rgba(224,69,59,.22)!important;animation:kfShake .32s}
+@keyframes kfShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#reg .rrow2.rdt{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#reg .rdt input{font-size:18px}
+#reg .rnot{margin:-4px 0 14px;min-height:0}
+#reg .rnote{background:rgba(120,190,120,.14);border:1px solid rgba(160,220,150,.45);color:#eaf7e2;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin:0 auto 20px;max-width:400px;text-align:left}
+#reg .rswitch{display:block;margin:18px auto 0;font-size:14.5px}
+#reg .rfall{text-align:center;border-style:solid}
+#reg .rfall p{margin:0 0 8px;line-height:1.5}
+#reg .rfall b{display:inline-block;font:700 30px/1 "Courier New",monospace;letter-spacing:8px;color:#fff;background:rgba(0,0,0,.35);border-radius:10px;padding:10px 14px 10px 22px}
+.kfrow .field{min-width:130px}
+.kfrow .dhint{font-size:12px;color:var(--muted)}
+
+#reg .link.rswitch{color:#e8d6bd}
+#v16toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:3000;background:rgba(32,24,21,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#f6ede2;padding:12px 18px;border-radius:16px;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid rgba(255,240,225,.16);opacity:0;pointer-events:none;transition:.35s}
+#v16toast.on{opacity:1;transform:translate(-50%,0)}
+
+
+/* ---------- home: translucent glass cards instead of white ones (colours of the app unchanged) ---------- */
+.today .tcard:not(.wr),.grid4 .gcard{background:linear-gradient(160deg,rgba(255,236,226,.16),rgba(255,236,226,.06))!important;color:#fbf1e6;
+  border:1px solid rgba(255,230,215,.24)!important;-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);
+  box-shadow:0 14px 34px rgba(40,0,4,.28),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.today .tcard:not(.wr) small,.grid4 .gcard span{color:rgba(251,233,215,.72)!important}
+.today .tcard:not(.wr) b,.today .tcard:not(.wr) b.q{color:#fff6ec!important}
+.today .tcard:not(.wr) span,.today .tcard:not(.wr) i,.today .tcard:not(.wr) em{color:rgba(251,233,215,.82)!important}
+.today .tcard:not(.wr) .ic{box-shadow:0 0 0 1px rgba(255,230,215,.35)}
+.grid4 .gcard b{color:#fff6ec!important}
+.grid4 .gcard .ch{color:#f6dcc0!important}
+.today .tcard .v13mcd span.td{background:rgba(255,236,226,.14)!important}
+.today .tcard .v13mcn,.today .tcard .v13mcn b{color:rgba(251,233,215,.85)!important}

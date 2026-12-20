@@ -16,6 +16,8 @@
   const MARS = n => n === 8 ? 11 : n === 11 ? 8 : n % 22;
   const arcName = n => A.L.tarot.major[MARS(n)][0];
   function speak(text) {
+    /* same voice path as meditations: Claude voice where available (works in the app on phones), else the device voice */
+    try { if (typeof Voice !== 'undefined') { Voice.stop(); Voice.init().then(() => Voice.speak(text)); return; } } catch (e) { }
     try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[A.lang]; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { }
   }
 
@@ -304,6 +306,7 @@
   }
   function stopListen() { if (listening) { listening.cancel = true; listening = null; } Voice.stop(); }
   function renderMedIfOpen() { if (A.view === 'med') renderMed(); }
+  if (window.KoiStop) KoiStop.register(() => { stopListen(); medStop(); stopMed(); clearTimeout(sleepTimer); sleepTimer = null; try { const b = document.getElementById('mpPlay'); if (b) { b.classList.remove('on'); const sp = b.querySelector('span'); if (sp) sp.textContent = '▶'; } } catch (e) { } });
   const wait = (ms, tok) => new Promise(r => { const t0 = Date.now(); const iv = setInterval(() => { if (tok.cancel || Date.now() - t0 >= ms) { clearInterval(iv); r(); } }, 200); });
   async function runListen(idx, from, item) {
     const m = item || (A.C.listen || CONTENT.en.listen)[idx]; stopListen();
@@ -510,9 +513,9 @@
   function sayAff(text) {
     const AA = (window.AFF_AUDIO || {})[A.lang], clip = AA && AA.clips[text];
     if (!clip) return speak(text);
-    try { speechSynthesis.cancel(); } catch (e) { }
-    if (!affAudio) { affAudio = new Audio(); affAudio.preload = 'auto'; }
-    if (affAudio.src !== AA.url) affAudio.src = AA.url;
+    try { speechSynthesis.cancel(); } catch (e) { } try { if (typeof Voice !== 'undefined') Voice.stop(); } catch (e) { }
+    if (!affAudio) { affAudio = new Audio(); affAudio.preload = 'auto'; if (window.KoiStop) KoiStop.register(() => { clearTimeout(affStopT); try { affAudio.pause(); } catch (e) { } }); }
+    if (affAudio.getAttribute('src') !== AA.url) affAudio.src = AA.url;
     clearTimeout(affStopT); affAudio.pause();
     const go = () => { affAudio.currentTime = Math.max(0, clip[0] - 0.15); affAudio.play().then(() => { affStopT = setTimeout(() => affAudio.pause(), (clip[1] - clip[0] + 0.45) * 1000); }).catch(() => speak(text)); };
     if (affAudio.readyState >= 1) go(); else { affAudio.addEventListener('loadedmetadata', go, { once: true }); affAudio.load(); }

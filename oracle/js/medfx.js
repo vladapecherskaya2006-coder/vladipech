@@ -115,11 +115,11 @@ void main(){
   function seed() {
     const k = (TH[theme] || TH.sleep)[4]; parts = {};
     const n = (c, f) => Array.from({ length: c }, f);
-    if (k.includes('koi')) parts.koi = n(3, (_, i) => ({ src: ['img/kohaku.webp', 'img/sanke.webp', 'img/ogon.webp'][i], ph: R() * TAU, sp: 0.05 + R() * 0.04, rx: 0.32 + R() * 0.2, ry: 0.06 + R() * 0.05, cy: 0.7 + i * 0.075, s: 0.7 + R() * 0.4, dir: i % 2 ? 1 : -1 }));
+    if (k.includes('koi')) parts.koi = n(3, (_, i) => ({ src: ['img/kohaku.webp', 'img/sanke.webp', 'img/ogon.webp'][i], ph: R() * TAU, sp: 0.13 + R() * 0.07, rx: 0.32 + R() * 0.2, ry: 0.06 + R() * 0.05, cy: 0.7 + i * 0.075, s: 0.75 + R() * 0.4, dir: i % 2 ? 1 : -1 }));
     if (k.includes('koi')) parts.lily = n(5, (_, i) => ({ x: [0.12, 0.86, 0.22, 0.74, 0.5][i], y: [0.62, 0.7, 0.86, 0.9, 0.78][i], s: 0.7 + R() * 0.6, r: R() * TAU, ph: R() * TAU, bloom: i === 1 || i === 2 }));
     parts.dust = n(46, () => ({ x: R(), y: R(), s: 0.4 + R() * 1.2, ph: R() * TAU, v: 0.002 + R() * 0.006, d: 0.3 + R() * 0.7 }));
     parts.rip = [];
-    if (k.includes('goldkoi')) parts.koi = n(2, (_, i) => ({ src: 'img/ogon.webp', ph: R() * TAU, sp: 0.05 + R() * 0.03, rx: 0.34, ry: 0.06, cy: 0.72 + i * 0.12, s: 0.9 + R() * 0.3, dir: i ? 1 : -1 }));
+    if (k.includes('goldkoi')) parts.koi = n(2, (_, i) => ({ src: 'img/ogon.webp', ph: R() * TAU, sp: 0.12 + R() * 0.06, rx: 0.34, ry: 0.06, cy: 0.72 + i * 0.12, s: 0.9 + R() * 0.3, dir: i ? 1 : -1 }));
     if (k.includes('lanterns')) parts.lan = n(16, () => ({ x: R(), y: 0.1 + R() * 1.0, v: 0.012 + R() * 0.02, s: 0.6 + R() * 0.8, ph: R() * TAU }));
     if (k.includes('petals')) parts.pet = n(26, () => ({ x: R(), y: R(), v: 0.02 + R() * 0.03, s: 4 + R() * 6, r: R() * TAU, vr: (R() - 0.5) * 1.2, ph: R() * TAU }));
     if (k.includes('embers')) parts.emb = n(70, () => ({ x: 0.3 + R() * 0.4, y: R(), v: 0.03 + R() * 0.08, s: 0.6 + R() * 1.8, ph: R() * TAU }));
@@ -150,10 +150,19 @@ void main(){
     if (parts.rip) { parts.rip = parts.rip.filter(r => t - r.t0 < 4); parts.rip.forEach(r => { const q = (t - r.t0) / 4, rr = m * 0.02 + q * m * 0.16; ctx.strokeStyle = rgba(c3, (1 - q) * 0.35); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(r.x, r.y, rr, rr * 0.38, 0, 0, TAU); ctx.stroke(); if (q < 0.6) { ctx.strokeStyle = rgba(c3, (0.6 - q) * 0.3); ctx.beginPath(); ctx.ellipse(r.x, r.y, rr * 0.6, rr * 0.23, 0, 0, TAU); ctx.stroke(); } }); }
     if (parts.koi) parts.koi.forEach((f, i) => { if (!f.nr) f.nr = t + 1.5 + i * 2.3 + R() * 3; if (t > f.nr) { const a = t * f.sp * f.dir + f.ph; parts.rip.push({ x: W * (0.5 + Math.cos(a) * f.rx), y: H * (f.cy + Math.sin(a * 2) * f.ry * 0.5), t0: t }); f.nr = t + 4 + R() * 5; } });
     if (parts.koi) parts.koi.forEach(f => { const im = load(f.src); if (!im.complete || !im.naturalWidth) return;
+      /* living koi: swims along its path head-first, body and tail undulate like the pond fish */
       const a = t * f.sp * f.dir + f.ph, x = W * (0.5 + Math.cos(a) * f.rx), y = H * (f.cy + Math.sin(a * 2) * f.ry * 0.5);
-      const dx = -Math.sin(a) * f.rx * f.dir * W, dy = Math.cos(a * 2) * f.ry * H * f.dir; const ang = Math.atan2(dy, dx);
-      const w = m * 0.34 * f.s, h2 = w * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.globalAlpha = 0.28; ctx.filter = 'blur(6px) brightness(0)'; ctx.drawImage(im, -w / 2 + 10, -h2 / 2 + 14, w, h2); ctx.globalAlpha = 0.78; ctx.filter = 'saturate(1.15) contrast(1.05)';
-      ctx.scale(1 + Math.sin(t * 3 + f.ph) * 0.03, 1); ctx.drawImage(im, -w / 2, -h2 / 2, w, h2); ctx.restore(); ctx.filter = 'none'; ctx.globalAlpha = 1; });
+      const dx = -Math.sin(a) * f.rx * f.dir * W, dy = Math.cos(a * 2) * f.ry * H * f.dir, ang = Math.atan2(dy, dx);
+      const w = m * 0.34 * f.s, h2 = w * im.naturalHeight / im.naturalWidth, iw = im.naturalWidth, ih = im.naturalHeight;
+      const N = 26, amp = h2 * 0.2, om = 3.2 + f.sp * 18, ph = t * om + f.ph * 3;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI + Math.sin(ph) * 0.05);
+      ctx.globalAlpha = 0.18; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(-w * 0.06, h2 * 0.32, w * 0.38, h2 * 0.18, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.86;
+      for (let i = 0; i < N; i++) {
+        const u0 = i / N, u = (i + 0.5) / N, off = amp * Math.pow(u, 1.7) * Math.sin(ph - u * TAU * 0.95) - amp * 0.12 * Math.sin(ph);
+        ctx.drawImage(im, u0 * iw, 0, iw / N + 1, ih, -w / 2 + u0 * w, -h2 / 2 + off, w / N + 0.8, h2);
+      }
+      ctx.restore(); ctx.globalAlpha = 1; });
     if (parts.lily) parts.lily.forEach(L => { const x = L.x * W - PX * 6, y = L.y * H + Math.sin(t * 0.5 + L.ph) * 2 - PY * 4, s = m * 0.05 * L.s; ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.42); ctx.rotate(L.r + Math.sin(t * 0.2 + L.ph) * 0.08);
       const g = ctx.createRadialGradient(0, 0, s * 0.1, 0, 0, s); g.addColorStop(0, 'rgba(70,120,80,0.85)'); g.addColorStop(1, 'rgba(18,48,34,0.85)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, s, 0.25, TAU - 0.05); ctx.closePath(); ctx.fill(); ctx.restore();
       if (L.bloom) { const pulse = 0.75 + 0.25 * Math.sin(t * 0.6 + L.ph); glow(x, y - s * 0.25, s * 1.6, `rgba(255,190,215,${0.22 * pulse})`); ctx.save(); ctx.translate(x, y - s * 0.2); for (let j = 0; j < 7; j++) { ctx.save(); ctx.rotate(-1.2 + j * 0.4); ctx.fillStyle = `rgba(255,${200 + j * 6},${220 + j * 3},0.92)`; ctx.beginPath(); ctx.ellipse(0, -s * 0.32, s * 0.13, s * 0.36, 0, 0, TAU); ctx.fill(); ctx.restore(); } ctx.fillStyle = 'rgba(255,220,120,0.95)'; ctx.beginPath(); ctx.arc(0, -s * 0.05, s * 0.09, 0, TAU); ctx.fill(); ctx.restore(); } });

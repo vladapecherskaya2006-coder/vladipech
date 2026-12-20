@@ -57,7 +57,7 @@
 
   /* ---------- navigation ---------- */
   let view = 'home';
-  const IDS = SECTIONS.map(s => s[0]).concat(['profile', 'settings']);
+  const IDS = SECTIONS.map(s => s[0]).concat(['profile', 'settings', 'me', 'divine', 'path']);
   // one <section> per id
   IDS.forEach(id => { if (!document.querySelector(`.view[data-v="${id}"]`)) { const s = document.createElement('section'); s.className = 'view'; s.dataset.v = id; $('#main').appendChild(s); } });
   function buildNav() {
@@ -151,12 +151,12 @@
     const opt = (v, label, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${label}</option>`;
     const pad = n => String(n).padStart(2, '0');
     host.innerHTML = `<div class="card"><h3 style="margin-top:0">${t('birthTitle')}</h3>
-      <div class="field"><label>${t('date')}</label>
-        <input id="fDate" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="${U.datePh}" value="${bd ? pad(bd) + '.' + pad(bm) + '.' + by : ''}" aria-label="${t('date')}">
-        <div class="dhint" id="fDh">${esc(U.dateHint)}</div><div class="ysugg" id="fYs"></div></div>
-      <div class="field"><label>${t('time')}</label><div class="tgrid">
-        <select id="fH" aria-label="hour">${opt('', '—', bh == null)}${Array.from({ length: 24 }, (_, i) => opt(i, pad(i), bh === i)).join('')}</select><span>:</span>
-        <select id="fMi" aria-label="minute">${opt('', '—', bmi == null)}${Array.from({ length: 60 }, (_, i) => opt(i, pad(i), bmi === i)).join('')}</select></div></div>
+      <div class="row kfrow"><div class="field"><label for="fDate">${t('date')}</label>
+        <input id="fDate" class="kf" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="${esc(KoiFields.ph(lang).date)}" value="${bd ? pad(bd) + '.' + pad(bm) + '.' + by : ''}">
+        <div class="dhint">${esc(KoiFields.ph(lang).dHint)}</div></div>
+      <div class="field"><label for="fTime">${t('time')}</label>
+        <input id="fTime" class="kf" type="text" inputmode="numeric" maxlength="5" placeholder="${esc(KoiFields.ph(lang).time)}" value="${bh != null ? pad(bh) + ':' + pad(bmi || 0) : ''}">
+        <div class="dhint">${esc(KoiFields.ph(lang).tHint)}</div></div></div>
       <label class="check"><input type="checkbox" id="fNoTime" ${b.date && !b.time ? 'checked' : ''}> ${t('unknownTime')}</label>
       <div class="field"><label>${t('place')}</label><input id="fCity" autocomplete="off" placeholder="${t('placeHint')}" value="${b.place && !b.place.manual ? esc(b.place.name) : ''}"><div class="sugg" hidden></div></div>
       <label class="check"><input type="checkbox" id="fManual" ${b.place && b.place.manual ? 'checked' : ''}> ${t('manual')}</label>
@@ -167,35 +167,10 @@
       <div class="err" id="fErr"></div>
       <button class="btn" id="fGo">${t('calc')}</button></div>`;
     let picked = b.place && !b.place.manual ? b.place : null;
-    const city = $('#fCity', host), sug = $('.sugg', host), noT = $('#fNoTime', host), hEl = $('#fH', host), miEl = $('#fMi', host), dEl = $('#fDate', host), ys = $('#fYs', host);
-    const NOW_Y = new Date().getFullYear(), Y_MIN = 1000, Y_MAX = 2100;
-    const fmtDate = digits => { let v = digits.slice(0, 2); if (digits.length > 2) v += '.' + digits.slice(2, 4); if (digits.length > 4) v += '.' + digits.slice(4, 8); return v; };
-    const parseDate = str => {
-      const m = String(str).trim().match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{3,4})$/) || String(str).replace(/\D/g, '').match(/^(\d{2})(\d{2})(\d{4})$/);
-      if (!m) return null; const d = +m[1], mo = +m[2], y = +m[3];
-      if (y < Y_MIN || y > Y_MAX || mo < 1 || mo > 12) return null;
-      const dt = new Date(Date.UTC(2000, mo - 1, d)); dt.setUTCFullYear(y);
-      return dt.getUTCDate() === d && dt.getUTCMonth() === mo - 1 ? { d, mo, y } : null;
-    };
-    const yearSuggest = () => {
-      const digits = dEl.value.replace(/\D/g, ''); if (digits.length < 4) { ys.innerHTML = ''; return; }
-      const pre = digits.slice(4, 8); if (pre.length === 4) { ys.innerHTML = ''; return; }
-      let list = [];
-      if (!pre) list = [NOW_Y, NOW_Y - 10, NOW_Y - 20, NOW_Y - 25, NOW_Y - 30, NOW_Y - 35, NOW_Y - 40, NOW_Y - 50, NOW_Y - 60, NOW_Y + 1];
-      else { for (let y = Y_MAX; y >= Y_MIN; y--) if (String(y).startsWith(pre)) list.push(y); list.sort((a, b) => Math.abs(a - NOW_Y + 20) - Math.abs(b - NOW_Y + 20)); }
-      ys.innerHTML = list.slice(0, 14).map(y => `<button type="button" data-y="${y}" class="${y > NOW_Y ? 'fut' : ''}">${y}</button>`).join('');
-    };
-    dEl.addEventListener('input', () => {
-      const raw = dEl.value, digits = raw.replace(/\D/g, '');
-      // keep typed separators working: "1.3.2006" style is accepted on submit; auto-format pure digit typing
-      if (!/^\d{1,2}\D\d{1,2}(\D\d{0,4})?$/.test(raw)) { const f = fmtDate(digits); if (f !== raw) dEl.value = f; }
-      yearSuggest();
-    });
-    dEl.addEventListener('focus', yearSuggest);
-    ys.addEventListener('click', e => { const b = e.target.closest('[data-y]'); if (!b) return; const digits = dEl.value.replace(/\D/g, ''); dEl.value = fmtDate(digits.slice(0, 4) + b.dataset.y); ys.innerHTML = ''; dEl.focus(); });
-    const setNoTime = () => { hEl.disabled = miEl.disabled = noT.checked; if (noT.checked) { hEl.value = ''; miEl.value = ''; } };
+    const city = $('#fCity', host), sug = $('.sugg', host), noT = $('#fNoTime', host), tEl = KoiFields.time($('#fTime', host)), dEl = KoiFields.date($('#fDate', host));
+    const parseDate = str => { const p = KoiFields.parseDate(str); return p ? { d: p.d, mo: p.m, y: p.y } : null; };
+    const setNoTime = () => { tEl.disabled = noT.checked; if (noT.checked) tEl.value = ''; tEl.classList.remove('kf-bad'); };
     noT.onchange = setNoTime; setNoTime();
-    hEl.onchange = () => { if (hEl.value !== '' && miEl.value === '') miEl.value = '0'; };
     let tzFilled = false;
     const fillTz = () => { if (tzFilled) return; tzFilled = true; const cur = $('#fTz', host).value; const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC']; $('#fTz', host).innerHTML = zones.map(z => `<option ${z === cur ? 'selected' : ''}>${z}</option>`).join(''); };
     $('#fTz', host).onfocus = fillTz; $('#fTz', host).onpointerdown = fillTz;
@@ -222,9 +197,11 @@
     $('#fGo', host).onclick = () => {
       const err = $('#fErr', host);
       const pd = parseDate(dEl.value);
-      if (!pd) { err.textContent = t('needDate') + ' ' + U.dateHint; dEl.focus(); return; }
+      if (!pd) { err.textContent = KoiFields.ph(lang).errDate; dEl.classList.add('kf-bad'); dEl.focus(); return; }
+      const pt = KoiFields.parseTime(tEl.value);
+      if (!noT.checked && tEl.value.trim() && !pt) { err.textContent = KoiFields.ph(lang).errTime; tEl.classList.add('kf-bad'); tEl.focus(); return; }
       const date = `${String(pd.y).padStart(4, '0')}-${pad(pd.mo)}-${pad(pd.d)}`;
-      const time = !noT.checked && hEl.value !== '' ? `${pad(+hEl.value)}:${pad(+(miEl.value || 0))}` : null;
+      const time = !noT.checked && pt ? pt.hhmm : null;
       let place = picked;
       if ($('#fManual', host).checked) {
         const lat = parseFloat($('#fLat', host).value.replace(',', '.')), lon = parseFloat($('#fLon', host).value.replace(',', '.'));

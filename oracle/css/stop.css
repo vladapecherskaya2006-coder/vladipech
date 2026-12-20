@@ -1,0 +1,10 @@
+/* header "stop sound" button — same look as the header pills */
+.top .xstop{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(243,215,166,.55);cursor:pointer;
+  background:rgba(247,237,223,.94);color:var(--red,#b3111b);font:600 13px/1 Manrope,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);animation:xsIn .25s ease}
+.top .xstop[hidden]{display:none}
+.top .xstop:active{transform:scale(.95)}
+.top .xstop svg{flex:none}
+@media (max-width:420px){.top .xstop span{display:none}.top .xstop{flex:0 0 40px;width:40px;min-width:40px;padding:0;justify-content:center;border-radius:50%}}
+.top .xstop{flex:none}
+@keyframes xsIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.affcard p{color:#fff6ec!important}.affcard small{color:rgba(255,240,225,.8)!important}

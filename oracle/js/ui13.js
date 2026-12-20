@@ -1,6 +1,6 @@
 /* Koi Oracle v13 — strings & content for splash, profile, settings, widgets, Wrapped 2026, Fire Goat 2027 */
 window.KOI13 = {
- sprite: 'https://d2ol7oe51mr4n9.cloudfront.net/user_38AhTGW1Dftpdb9lzEy0WOUrnnm/6485f75a-071d-4dbc-810a-0ccf2af5c4ee.webp',
+ sprite: 'img/creatures.webp',
  avGlyph: ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬', '鳳', '麟', '狐', '鯉'],
  animalIdx: { rat: 0, ox: 1, tiger: 2, rabbit: 3, dragon: 4, snake: 5, horse: 6, goat: 7, monkey: 8, rooster: 9, dog: 10, pig: 11 },
  animals: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],

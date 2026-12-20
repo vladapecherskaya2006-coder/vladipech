@@ -113,7 +113,28 @@
       }
     }
   };
+  const R2 = {
+    en: { haveAcc: 'I already have a profile — sign in', loginTitle: 'Welcome back', loginLead: 'Enter the e-mail you signed up with — we’ll send a code to sign you in.', loginBtn: 'Send code',
+      noProfile: 'E-mail confirmed. There’s no profile with this address on this device yet — fill it in once, it takes a minute.', welBack: 'Welcome back, {name}!',
+      fallback: 'The letter could not be delivered right now ({why}). So you don’t get stuck, here is your code:', whyBlocked: 'the mail service can’t be reached from this preview', whyHttp: 'the mail service replied with error {s}',
+      newHere: 'New here? Create a profile', welNoMail: 'Your profile is ready. May this quiet pond bring you clarity — and, step by step, enlightenment.', timeHint: '24-hour format' },
+    ru: { haveAcc: 'У меня уже есть профиль — войти', loginTitle: 'С возвращением', loginLead: 'Введи e-mail, с которым ты регистрировалась(ся), — пришлём код для входа.', loginBtn: 'Получить код',
+      noProfile: 'E-mail подтверждён. На этом устройстве ещё нет профиля с этим адресом — заполни его один раз, это минута.', welBack: 'С возвращением, {name}!',
+      fallback: 'Письмо сейчас не удалось доставить ({why}). Чтобы ты не застряла(застрял), вот твой код:', whyBlocked: 'из этого предпросмотра почтовый сервис недоступен', whyHttp: 'почтовый сервис ответил ошибкой {s}',
+      newHere: 'Впервые здесь? Создать профиль', welNoMail: 'Твой профиль готов. Пусть этот тихий пруд дарит тебе ясность — и шаг за шагом ведёт к просветлению.', timeHint: '24-часовой формат' },
+    de: { haveAcc: 'Ich habe schon ein Profil — anmelden', loginTitle: 'Willkommen zurück', loginLead: 'Gib die E-Mail ein, mit der du dich registriert hast — wir senden dir einen Code zum Anmelden.', loginBtn: 'Code senden',
+      noProfile: 'E-Mail bestätigt. Auf diesem Gerät gibt es noch kein Profil mit dieser Adresse — füll es einmal aus, das dauert eine Minute.', welBack: 'Willkommen zurück, {name}!',
+      fallback: 'Die E-Mail konnte gerade nicht zugestellt werden ({why}). Damit du nicht hängen bleibst, hier dein Code:', whyBlocked: 'der Mail-Dienst ist aus dieser Vorschau nicht erreichbar', whyHttp: 'der Mail-Dienst antwortete mit Fehler {s}',
+      newHere: 'Neu hier? Profil anlegen', welNoMail: 'Dein Profil ist bereit. Möge dieser stille Teich dir Klarheit schenken — und Schritt für Schritt Erleuchtung.', timeHint: '24-Stunden-Format' },
+    uk: { haveAcc: 'У мене вже є профіль — увійти', loginTitle: 'З поверненням', loginLead: 'Введи e-mail, з яким ти реєструвалася(вся), — надішлемо код для входу.', loginBtn: 'Отримати код',
+      noProfile: 'E-mail підтверджено. На цьому пристрої ще немає профілю з цією адресою — заповни його один раз, це хвилина.', welBack: 'З поверненням, {name}!',
+      fallback: 'Лист зараз не вдалося доставити ({why}). Щоб ти не застрягла(застряг), ось твій код:', whyBlocked: 'з цього попереднього перегляду поштовий сервіс недоступний', whyHttp: 'поштовий сервіс відповів помилкою {s}',
+      newHere: 'Вперше тут? Створити профіль', welNoMail: 'Твій профіль готовий. Нехай цей тихий ставок дарує тобі ясність — і крок за кроком веде до просвітлення.', timeHint: '24-годинний формат' }
+  };
+  Object.keys(R2).forEach(l => Object.assign(R[l], R2[l]));
   const T = () => R[lang()];
+  const acctKey = e => 'acct:' + String(e || '').trim().toLowerCase();
+  function saveAcct(u) { if (u && u.email) set(acctKey(u.email), { user: u, birth: get('birth', null) }); }
   const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o && o[k] != null ? o[k] : ''));
 
   /* ---------- zodiac ---------- */
@@ -149,7 +170,7 @@
     catch (e) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h; }
   }
   const newCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + (a[0] % 900000)); };
-  let pend = null; // { email, hash, exp, tries, sentAt }
+  let pend = null, mailDown = false; // { email, hash, exp, tries, sentAt }
 
   /* ---------- e-mail HTML ---------- */
   const mailConfigured = () => { const C = window.KOI_EMAIL; return !!(C && C.service && C.template && C.publicKey); };
@@ -197,7 +218,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
     const C = window.KOI_EMAIL;
     const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ service_id: C.service, template_id: C.template, user_id: C.publicKey, template_params: { to_email: to, to_name: name, subject: mail.subject, html: mail.html } }) });
-    if (!r.ok) throw new Error('mail ' + r.status);
+    if (!r.ok) { const e = new Error('mail ' + r.status); e.status = r.status; throw e; }
   }
 
   /* ---------- state & render ---------- */
@@ -224,7 +245,9 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       el.innerHTML = `<div class="rwrap rfade"><div class="rseal">锦鲤</div><p class="rkicker">${LANGS.map(x => x[2]).join(' · ')}</p><h1>${esc(S.langTitle)}</h1><p class="rlead">${esc(S.langLead)}</p>
         <div class="rlangs">${LANGS.map(([c, n]) => `<button class="rlang ${c === lang() ? 'on' : ''}" data-l="${c}"><b>${esc(n)}</b><span>${c.toUpperCase()}</span></button>`).join('')}</div>
         <label class="rfield"><span>${esc(S.region)}</span><select id="rRegion">${regionOptions(draft.region)}</select></label>
-        <button class="btn rbtn" data-next>${esc(S.cont)} →</button></div>`;
+        <button class="btn rbtn" data-next>${esc(S.cont)} →</button>
+        <button type="button" class="link rswitch" data-login>${esc(S.haveAcc)}</button></div>`;
+      $('[data-login]', el).onclick = () => { draft.region = $('#rRegion', el).value; mode = 'login'; step = 'email'; render(); };
       $$('[data-l]', el).forEach(b => b.onclick = () => { draft.region = $('#rRegion', el).value; setAppLang(b.dataset.l); render(); });
       $('#rRegion', el).onchange = e => { draft.region = e.target.value; };
       $('[data-next]', el).onclick = () => { draft.region = $('#rRegion', el).value; step = 'slides'; slide = 0; render(); };
@@ -251,32 +274,30 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
 
   function renderAbout() {
     const S = T(), l = lang(), b = draft;
-    let mn = []; try { const f = new Intl.DateTimeFormat(l, { month: 'long' }); mn = [...Array(12)].map((_, i) => { const s = f.format(new Date(2000, i, 15)); return s[0].toUpperCase() + s.slice(1); }); } catch (e) { mn = [...Array(12)].map((_, i) => String(i + 1)); }
-    const nowY = new Date().getFullYear();
+    const F = window.KoiFields, PH = F.ph(l), pad2 = n => String(n).padStart(2, '0');
+    const dVal = b.d && b.m && b.y ? `${pad2(b.d)}.${pad2(b.m)}.${b.y}` : (b.dRaw || '');
     el.innerHTML = `${topbar(true)}<form class="rwrap rfade rform" novalidate autocomplete="on">
-      <h1>${esc(S.aboutTitle)}</h1><p class="rlead">${esc(S.aboutLead)}</p>
+      <h1>${esc(S.aboutTitle)}</h1>${b.note ? `<p class="rnote">✓ ${esc(b.note)}</p>` : `<p class="rlead">${esc(S.aboutLead)}</p>`}
       <div class="rrow2"><label class="rfield"><span>${esc(S.first)}</span><input id="rFirst" autocomplete="given-name" placeholder="${esc(S.firstPh)}" value="${esc(b.first || '')}"></label>
       <label class="rfield"><span>${esc(S.last)}</span><input id="rLast" autocomplete="family-name" placeholder="${esc(S.lastPh)}" value="${esc(b.last || '')}"></label></div>
-      <div class="rfield"><span>${esc(S.birth)}</span><div class="rdate">
-        <select id="rD" aria-label="${esc(S.day)}"><option value="">${esc(S.day)}</option>${[...Array(31)].map((_, i) => `<option ${b.d == i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
-        <select id="rM" aria-label="${esc(S.month)}"><option value="">${esc(S.month)}</option>${mn.map((n, i) => `<option value="${i + 1}" ${b.m == i + 1 ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
-        <select id="rY" aria-label="${esc(S.year)}"><option value="">${esc(S.year)}</option>${[...Array(110)].map((_, i) => nowY - i).map(y => `<option ${b.y == y ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
+      <div class="rrow2 rdt"><label class="rfield"><span>${esc(S.birth)}</span><input id="rDate" class="kf" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="${esc(PH.date)}" value="${esc(dVal)}"><small>${esc(PH.dHint)}</small></label>
+      <label class="rfield"><span>${esc(S.time)}</span><input id="rTime" class="kf" type="text" inputmode="numeric" maxlength="5" placeholder="${esc(PH.time)}" value="${esc(b.time || '')}" ${b.noTime ? 'disabled' : ''}><small>${esc(PH.tHint)}</small></label></div>
+      <label class="rcheck rnot"><input type="checkbox" id="rNoT" ${b.noTime ? 'checked' : ''}><span>${esc(S.noTime)}</span></label>
       <div id="rSigns" class="rsigns" hidden></div>
-      <div class="rrow2 rtime"><label class="rfield"><span>${esc(S.time)}</span><input id="rTime" type="time" value="${esc(b.time || '')}" ${b.noTime ? 'disabled' : ''}></label>
-      <label class="rcheck"><input type="checkbox" id="rNoT" ${b.noTime ? 'checked' : ''}><span>${esc(S.noTime)}</span></label></div>
       <label class="rfield rcity"><span>${esc(S.city)}</span><input id="rCity" autocomplete="off" placeholder="${esc(S.cityPh)}" value="${esc(b.place ? b.place.name : '')}"><div class="rsug" id="rSug" hidden></div><small>${esc(S.cityHint)}</small></label>
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit">${esc(S.cont)} →</button></form>`;
-    const D = $('#rD', el), M = $('#rM', el), Y = $('#rY', el), box = $('#rSigns', el);
+    const DI = F.date($('#rDate', el)), box = $('#rSigns', el);
     const paint = () => {
-      const d = +D.value, m = +M.value, y = +Y.value;
-      if (!d || !m || !y) { box.hidden = true; return; }
+      const p = F.parseDate(DI.value);
+      if (!p) { box.hidden = true; return; }
+      const d = p.d, m = p.m, y = p.y;
       const sg = signsOf(y, m, d), n = signNames(sg, l);
       box.innerHTML = `<div class="rsg"><span class="rgl">${n.glyph}</span><small>${esc(S.western)}</small><b>${esc(n.sign)}</b></div><div class="rsg"><span class="rgl cn">${n.hanzi}</span><small>${esc(S.chinese)}</small><b>${esc(n.animal)}</b><em>${esc(S.elem)}: ${esc(n.element)}</em></div><p>${esc(S.tune)}</p>`;
       box.hidden = false; box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
     };
-    [D, M, Y].forEach(s => s.onchange = paint); paint();
-    const nt = $('#rNoT', el), ti = $('#rTime', el); nt.onchange = () => { ti.disabled = nt.checked; if (nt.checked) ti.value = ''; };
+    let lastP = ''; DI.addEventListener('kf:change', () => { const k = (F.parseDate(DI.value) || {}).iso || ''; if (k !== lastP) { lastP = k; paint(); } }); paint(); lastP = (F.parseDate(DI.value) || {}).iso || '';
+    const nt = $('#rNoT', el), ti = F.time($('#rTime', el)); nt.onchange = () => { ti.disabled = nt.checked; if (nt.checked) ti.value = ''; ti.classList.remove('kf-bad'); };
     /* city search uses the app's city base */
     const city = $('#rCity', el), sug = $('#rSug', el), K = window.__koi; let last = [];
     const show = () => {
@@ -294,34 +315,37 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
     $('form', el).onsubmit = e => {
       e.preventDefault(); keepAbout(); const err = $('#rErr', el);
       if (!draft.first) { err.textContent = S.errFirst; return $('#rFirst', el).focus(); }
-      if (!draft.d || !draft.m || !draft.y) { err.textContent = S.errDate; return D.focus(); }
+      if (!draft.d || !draft.m || !draft.y) { err.textContent = PH.errDate; DI.classList.add('kf-bad'); return DI.focus(); }
       const dt = new Date(draft.y, draft.m - 1, draft.d);
-      if (dt.getMonth() !== draft.m - 1) { err.textContent = S.errDate; return D.focus(); }
-      if (dt > new Date()) { err.textContent = S.errFuture; return Y.focus(); }
+      if (dt > new Date()) { err.textContent = S.errFuture; DI.classList.add('kf-bad'); return DI.focus(); }
+      if (!nt.checked && ti.value.trim() && !F.parseTime(ti.value)) { err.textContent = PH.errTime; ti.classList.add('kf-bad'); return ti.focus(); }
+      if (draft.verifiedEmail) return finish(draft.verifiedEmail);
       step = 'email'; render();
     };
     function keepAbout() {
       draft.first = $('#rFirst', el).value.trim().replace(/\s+/g, ' ').slice(0, 40); draft.last = $('#rLast', el).value.trim().replace(/\s+/g, ' ').slice(0, 60);
-      draft.d = +D.value || null; draft.m = +M.value || null; draft.y = +Y.value || null;
-      draft.noTime = nt.checked; draft.time = nt.checked ? '' : ti.value;
+      const pd = F.parseDate(DI.value); draft.dRaw = DI.value; draft.d = pd ? pd.d : null; draft.m = pd ? pd.m : null; draft.y = pd ? pd.y : null;
+      const pt = F.parseTime(ti.value); draft.noTime = nt.checked; draft.time = nt.checked ? '' : (pt ? pt.hhmm : ti.value.trim());
       if (!city.value.trim()) draft.place = null;
     }
   }
 
   function renderEmail() {
     const S = T();
-    el.innerHTML = `${topbar(mode === 'signup')}<form class="rwrap rfade rform" novalidate>
-      <div class="rseal">信</div><h1>${esc(S.mailTitle)}</h1><p class="rlead">${esc(S.mailLead)}</p>
+    el.innerHTML = `${topbar(mode !== 'change')}<form class="rwrap rfade rform" novalidate>
+      <div class="rseal">${mode === 'login' ? '归' : '信'}</div><h1>${esc(mode === 'login' ? S.loginTitle : S.mailTitle)}</h1><p class="rlead">${esc(mode === 'login' ? S.loginLead : S.mailLead)}</p>
       <label class="rfield"><span>${esc(S.email)}</span><input id="rMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${esc(S.emailPh)}" value="${esc(draft.email || '')}"></label>
       <button type="button" class="rtypo" id="rTypo" hidden></button>
       ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
-      <button class="btn rbtn" type="submit" id="rSend">${esc(S.sendCode)} →</button><p class="rpriv">${esc(S.privacy)}</p></form>`;
+      <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
+      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)}</p></form>`;
+    const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = inp.value.trim().toLowerCase(), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };
     inp.oninput = check; check();
     ty.onclick = () => { inp.value = ty.dataset.s; check(); };
-    const bk = $('[data-back]', el); if (bk) bk.onclick = () => { draft.email = inp.value.trim(); step = 'about'; render(); };
+    const bk = $('[data-back]', el); if (bk) bk.onclick = () => { draft.email = inp.value.trim(); if (mode === 'login') { mode = 'signup'; step = 'lang'; } else step = 'about'; render(); };
     $('form', el).onsubmit = async e => {
       e.preventDefault(); const err = $('#rErr', el), v = inp.value.trim().toLowerCase(); draft.email = v;
       if (!validMail(v)) { err.textContent = S.errEmail; return inp.focus(); }
@@ -330,6 +354,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       const btn = $('#rSend', el); btn.disabled = true; btn.textContent = S.sending;
       const res = await sendCode(v);
       if (!res.ok) { btn.disabled = false; btn.textContent = S.sendCode + ' →'; err.textContent = S.sendFail; return; }
+      step = 'code'; render(); return;
       step = 'code'; render();
     };
   }
@@ -338,15 +363,21 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
     const code = newCode(), l = lang(), name = draft.first || (get('user', {}) || {}).first || (get('user', {}) || {}).name || '';
     pend = { email, hash: await sha(code + '|' + email), exp: Date.now() + 10 * 60e3, tries: 5, sentAt: Date.now(), test: !mailConfigured() ? code : null };
     if (!mailConfigured()) return { ok: true };
-    try { await send(codeMail(l, name, code), email, name); return { ok: true }; } catch (e) { pend = null; return { ok: false }; }
+    try { await send(codeMail(l, name, code), email, name); return { ok: true }; }
+    catch (e) {
+      /* the person must never get stuck: show the code on screen and say why the letter did not arrive */
+      pend.test = code; pend.why = e && e.status ? fmt(T().whyHttp, { s: e.status }) : T().whyBlocked;
+      try { console.warn('[Koi Oracle] e-mail not sent:', e && e.message); } catch (x) { }
+      return { ok: true, fallback: true };
+    }
   }
 
   function renderCode() {
     const S = T();
     if (!pend) { step = 'email'; return render(); }
     el.innerHTML = `${topbar(true)}<form class="rwrap rfade rform" novalidate>
-      <div class="rseal">印</div><h1>${esc(S.codeTitle)}</h1><p class="rlead">${fmt(esc(S.codeLead), { email: `<b>${esc(pend.email)}</b>` })}</p>
-      ${pend.test ? `<p class="rtest">${esc(fmt(S.testMode, { code: pend.test }))}</p>` : ''}
+      <div class="rseal">印</div><h1>${esc(S.codeTitle)}</h1><p class="rlead">${pend.why ? `<b>${esc(pend.email)}</b>` : fmt(esc(S.codeLead), { email: `<b>${esc(pend.email)}</b>` })}</p>
+      ${pend.test ? (pend.why ? `<div class="rtest rfall"><p>${esc(fmt(S.fallback, { why: pend.why }))}</p><b>${esc(pend.test)}</b></div>` : `<p class="rtest">${esc(fmt(S.testMode, { code: pend.test }))}</p>`) : ''}
       <div class="rcode" id="rCodeBox">${[...Array(6)].map(() => '<i></i>').join('')}<input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="${esc(S.codeTitle)}"></div>
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rVer">${esc(S.verify)}</button>
@@ -370,23 +401,38 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       const h = await sha(inp.value + '|' + pend.email);
       if (h !== pend.hash) { pend.tries--; return bad(pend.tries > 0 ? fmt(S.errCode, { n: pend.tries }) : S.errTries); }
       box.classList.add('good'); clearInterval(timer);
-      const email = pend.email; pend = null;
+      const email = pend.email; mailDown = !!pend.why; pend = null;
       setTimeout(() => finish(email), 450);
     };
   }
 
   function finish(email) {
     const l = lang();
+    if (mode === 'login') {
+      const cur = get('user', null), arc = get(acctKey(email), null);
+      const found = cur && (cur.email || '').toLowerCase() === email ? { user: cur, birth: get('birth', null) } : arc;
+      if (found && found.user) {
+        set('user', { ...found.user, email, verified: true });
+        if (found.birth && window.__koi && window.__koi.setBirth) window.__koi.setBirth(found.birth); else if (found.birth) set('birth', found.birth);
+        if (found.user.lang && found.user.lang !== l) setAppLang(found.user.lang);
+        close(); window.dispatchEvent(new Event('koi:user'));
+        try { if (window.KoiV16 && KoiV16.toast) KoiV16.toast(fmt(T().welBack, { name: found.user.first || found.user.name || '' })); } catch (e) { }
+        return;
+      }
+      /* verified, but no profile on this device yet -> fill "about you" once, no second code */
+      mode = 'signup'; draft.email = email; draft.verifiedEmail = email; draft.note = T().noProfile; step = 'about'; render(); return;
+    }
     if (mode === 'change') {
       const u = get('user', {}) || {}; set('user', { ...u, email, verified: true });
       close(); window.dispatchEvent(new Event('koi:user')); if (onDone) onDone(); return;
     }
     const b = draft, birthDate = `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
     const u = { name: b.first, first: b.first, last: b.last || '', email, verified: true, birthDate, birthTime: b.noTime ? null : (b.time || null), birthPlace: b.place || null, region: b.region || '', lang: l, created: new Date().toISOString() };
-    set('user', u);
+    set('user', u); draft.verifiedEmail = null; draft.note = null;
     if (b.place && window.__koi && window.__koi.setBirth) window.__koi.setBirth({ date: birthDate, time: u.birthTime, place: b.place });
+    saveAcct(u);
     step = 'welcome'; render();
-    if (mailConfigured()) send(welcomeMail(l, u), email, u.first).catch(() => { });
+    if (mailConfigured() && !mailDown) send(welcomeMail(l, u), email, u.first).catch(() => { });
   }
 
   function renderWelcome() {
@@ -395,7 +441,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
     if (u.birthDate) { const [y, m, d] = u.birthDate.split('-').map(Number), n = signNames(signsOf(y, m, d), l); sig = `<div class="rsigns pop"><div class="rsg"><span class="rgl">${n.glyph}</span><small>${esc(S.western)}</small><b>${esc(n.sign)}</b></div><div class="rsg"><span class="rgl cn">${n.hanzi}</span><small>${esc(S.chinese)}</small><b>${esc(n.animal)}</b><em>${esc(S.elem)}: ${esc(n.element)}</em></div></div>`; }
     const showNotif = 'Notification' in window && Notification.permission === 'default';
     el.innerHTML = `<div class="rwrap rfade rwel"><div class="rseal big glow">锦鲤</div><p class="rok">✓ ${esc(S.verified)}</p><h1>${esc(fmt(S.welTitle, { name: u.first || u.name }))}</h1>
-      <p class="rlead">${fmt(esc(S.welText), { email: `<b>${esc(u.email)}</b>` })}</p>${sig}
+      <p class="rlead">${mailDown ? esc(S.welNoMail) : fmt(esc(S.welText), { email: `<b>${esc(u.email)}</b>` })}</p>${sig}
       ${showNotif ? `<button class="btn ghost rghost" id="rNot">🔔 ${esc(S.notif)}</button>` : ''}
       <button class="btn rbtn" id="rGo">${esc(S.welBtn)} →</button></div>`;
     const nb = $('#rNot', el); if (nb) nb.onclick = () => { try { Notification.requestPermission().then(p => { if (p === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(fmt(S.welTitle, { name: u.first }), { body: 'Koi Oracle', icon: 'icons/icon-192.png' })); }); } catch (e) { } nb.remove(); };

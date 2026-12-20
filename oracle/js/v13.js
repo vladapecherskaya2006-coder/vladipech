@@ -171,7 +171,7 @@
     $('[data-wrapped]', host).onclick = openWrapped;
     $('[data-y27]', host).onclick = goY2027;
     const pr = $('[data-prem]', host); if (pr) pr.onclick = () => { set('premiumWait', true); toast(s.premiumThanks); renderProfile(); };
-    $('[data-out]', host).onclick = () => { localStorage.removeItem('koi:user'); window.dispatchEvent(new Event('koi:user')); A.go('home'); if (window.KoiOnb) KoiOnb.open(0); };
+    $('[data-out]', host).onclick = () => { try { if (u && u.email) localStorage.setItem('koi:acct:' + u.email.toLowerCase(), JSON.stringify({ user: u, birth: get('birth', null) })); } catch (e) { } localStorage.removeItem('koi:user'); window.dispatchEvent(new Event('koi:user')); A.go('home'); if (window.KoiOnb) KoiOnb.open(0); };
     bindSocial(host);
   }
 
