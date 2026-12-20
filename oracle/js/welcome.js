@@ -6,4 +6,4 @@ window.KOI_WELCOME = {
  uk: { title: 'Дякуємо, {name}! Ласкаво просимо до Koi Oracle', text: '{name}, дякуємо, що ти тепер з нами в Koi Oracle. Нехай цей тихий ставок стане твоїм місцем сили: тут на тебе чекають твоя карта, відповіді та практики для душі. Бажаємо тобі ясного шляху, гармонії та світла на кожному кроці.', btn: 'Увійти до ставка', notif: 'Отримувати сповіщення' }
 };
 /* To send the welcome e-mail, create a free EmailJS account and fill in: */
-window.KOI_EMAIL = { service: '', template: '', publicKey: '' };
+window.KOI_EMAIL = { service: 'service_ajzsj2s', template: 'template_v2rmxpm', publicKey: 'NxfHw_CC0eLoOr064' };
