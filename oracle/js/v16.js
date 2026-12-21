@@ -165,10 +165,22 @@
     t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600);
   }
 
+  /* short "for reflection" note in sections that give readings without one */
+  const DISC = { ru: 'Для размышления и вдохновения. Не заменяет совет врача, психолога или юриста.', uk: 'Для роздумів і натхнення. Не замінює поради лікаря, психолога чи юриста.',
+    de: 'Zur Reflexion und Inspiration. Ersetzt keinen ärztlichen, psychologischen oder rechtlichen Rat.', en: 'For reflection and inspiration. Not a substitute for medical, psychological or legal advice.' };
+  function addDisclaimer(v) {
+    if (!['runes', 'matrix', 'dreams', 'chat', 'witch', 'ts'].includes(v)) return;
+    setTimeout(() => {
+      const sh = document.querySelector(`.view[data-v="${v}"] .sheet`); if (!sh) return;
+      let n = sh.querySelector(':scope > .v16disc'); if (!n) { n = document.createElement('p'); n.className = 'note v16disc'; sh.appendChild(n); }
+      n.textContent = DISC[(A && A.lang) || 'en'] || DISC.en;
+    }, 60);
+  }
+
   window.KoiV16 = { navHTML, markNav, groupOf, home, renderHub, toast, HUBS };
   (window.KOI_EXT = window.KOI_EXT || []).push({
     init(api) { A = api; },
-    onShow(v) { if (HUBS[v]) renderHub(v); }
+    onShow(v) { if (HUBS[v]) renderHub(v); addDisclaimer(v); }
   });
   addEventListener('koi:user', () => { if (A && HUBS[A.view]) renderHub(A.view); });
 })();

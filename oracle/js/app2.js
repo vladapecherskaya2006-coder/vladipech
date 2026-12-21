@@ -363,7 +363,7 @@
     const used = new Set(list.map(m => m.cat));
     return `<p class="note">${esc(L2.listenHint)}</p><div class="chips mcats">${cats.filter(([k]) => k === 'all' || used.has(k)).map(([k, n]) => `<button data-mc="${k}" class="${medCat === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
       <div class="lgrid">${list.filter(m => medCat === 'all' || m.cat === medCat).map(m => { const cn = (cats.find(c => c[0] === m.cat) || [0, m.cat])[1], on = medNowId === m.id && medAudio && !medAudio.paused;
-        return `<button class="lcard k-${m.cat} ${on ? 'playing' : ''}" data-mid="${m.id}"><span class="lk">${esc(cn)} · ${medMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp">${on ? '❚❚' : '▶'}</span></button>`; }).join('')}</div>`;
+        return `<button class="lcard k-${m.cat} ${on ? 'playing' : ''}" data-mid="${m.id}"${m.long ? ' data-long="1"' : ''}><span class="lk">${esc(cn)} · ${medMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp">${on ? '❚❚' : '▶'}</span></button>`; }).join('')}</div>`;
   }
   function openMedItem(id) {
     const m = medLib().find(x => x.id === id); if (!m) return;
@@ -606,8 +606,8 @@
     if (aiChecked) return; aiChecked = true;
     try {
       if (window.claude && typeof window.claude.use === 'function') {
-        window.claude.use('sample').then(s => { ai = s || null; updateStatus(); }).catch(() => { ai = null; updateStatus(); });
-      }
+        window.claude.use('sample').then(s => { ai = s || (window.KoiRemoteAI && KoiRemoteAI.available() ? KoiRemoteAI.ai : null); updateStatus(); }).catch(() => { ai = window.KoiRemoteAI && KoiRemoteAI.available() ? KoiRemoteAI.ai : null; updateStatus(); });
+      } else if (window.KoiRemoteAI && KoiRemoteAI.available()) { ai = KoiRemoteAI.ai; }
     } catch (e) { ai = null; }
   }
   window.KoiAI = {

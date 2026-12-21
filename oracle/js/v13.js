@@ -191,6 +191,7 @@
         <button data-up="${id}" ${!on || i === 0 ? 'disabled' : ''} aria-label="${esc(s.up)}">↑</button><button data-dn="${id}" ${!on || i === ord.length - 1 ? 'disabled' : ''} aria-label="${esc(s.down)}">↓</button></div>`; }).join('')}</div>
       <h3>${esc(s.community)}</h3><div class="v13list">${socialRows(s)}</div>
       <h3>${esc(s.about)}</h3><p>${esc(s.aboutText)}</p><p class="note">${esc(s.version)} ${K.version} · ${esc(s.privacy)}</p>
+      <div class="v13legal">${['privacy', 'terms', 'imprint'].map((f, i) => `<a href="legal/${f}.html#${lang() === 'uk' ? 'en' : lang()}" target="_blank" rel="noopener">${esc((s.legal || [])[i] || f)}</a>`).join('')}</div>
       <div class="v13foot"><button class="link danger" data-reset>${esc(s.resetAll)}</button></div></div>`;
     $('[data-lang]', host).onchange = e => { const sel = $('#lang'); sel.value = e.target.value; sel.dispatchEvent(new Event('change')); };
     $('[data-reg]', host).onchange = e => { set('region', e.target.value); A.renderAll(); };

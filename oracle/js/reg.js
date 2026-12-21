@@ -339,7 +339,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
-      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)}</p></form>`;
+      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang() === 'uk' ? 'en' : lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Privacy Policy', de: 'Datenschutzerklärung', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a></p></form>`;
     const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = inp.value.trim().toLowerCase(), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };

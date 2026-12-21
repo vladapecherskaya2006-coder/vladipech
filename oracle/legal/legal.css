@@ -1,0 +1,19 @@
+@import url(../css/fonts.css);
+:root{color-scheme:light;--red:#b3111b;--ink:#2a1414;--soft:#6e4e45;--paper:#fbf4ea}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+header{background:radial-gradient(120% 140% at 50% 0%,#b3111b,#5a050a);color:#fbefdc;padding:28px 20px 22px;text-align:center}
+header a.back{color:#f3d7a6;text-decoration:none;font-size:14px}
+header h1{font:600 clamp(28px,7vw,40px)/1.1 "Cormorant Garamond",serif;margin:10px 0 4px}
+header p{margin:0;opacity:.8;font-size:14px}
+nav.langs{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+nav.langs a,nav.docs a{color:#fbefdc;border:1px solid rgba(243,215,166,.6);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:14px}
+nav.langs a.on{background:#fbefdc;color:var(--red)}
+nav.docs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+main{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+section[lang]{display:none}section[lang].on{display:block}
+h2{font:600 26px/1.2 "Cormorant Garamond",serif;color:var(--red);margin:28px 0 8px}
+h3{font-size:16px;margin:20px 0 4px}
+p,li{color:var(--ink)}.muted{color:var(--soft);font-size:14px}
+a{color:var(--red)}
+.ph{background:#fff3c4;padding:0 4px;border-radius:4px}
