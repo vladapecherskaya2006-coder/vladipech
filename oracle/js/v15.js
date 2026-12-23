@@ -40,8 +40,8 @@
       h.dataset.x = 1;
       if (!m) return;
       const hero = document.createElement('div'); hero.className = 'xhero';
-      hero.innerHTML = `<div class="xseal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/></svg><b>${m[2]}</b><i></i><i></i><i></i></div>`;
-      const nh = document.createElement('h2'); nh.dataset.x = 1; nh.textContent = m[1];
+hero.innerHTML = `<p class="xk" aria-hidden="true">Koi Oracle</p><div class="xhan" aria-hidden="true">${m[2]}</div>`;
+      const nh = document.createElement('h2'); nh.dataset.x = 1; nh.textContent = m[1]; nh.style.setProperty('--w', Math.max(5, ...m[1].split(/[\s-]+/).map(w => w.length)));
       hero.appendChild(nh);
       h.replaceWith(hero);
       const lead = hero.nextElementSibling;

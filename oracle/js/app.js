@@ -780,8 +780,7 @@
     const cats = Object.keys(C.affirmations), cat = cats[Math.floor(r() * cats.length)];
     const aff = C.affirmations[cat][Math.floor(r() * C.affirmations[cat].length)];
     const user = window.KoiOnb ? KoiOnb.user() : null;
-    host.innerHTML = `<div class="hero">${user ? `<p class="hello">${esc(U.onb.hello.replace('{name}', user.name))}</p>` : ''}<h1>Koi <i>Oracle</i></h1><p class="ask">${esc(t('homeTitle'))}</p><p>${t('homeLead')}</p></div>
-      <div class="today">${(() => {
+    const today_ = (() => {
         const W = {
           moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${lang === 'de' ? C.signsIn[m.sign] : U.moonIn + ' ' + L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
           card: `<button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${dc ? esc(cardName(dc)) + (dd.rev ? ' ↺' : '') : esc(NP[0])}</b><span>${dc ? esc(cardMeaning(dc, dd.rev)).slice(0, 110) + '…' : esc(NP[1])}</span></div></button>`,
@@ -790,11 +789,11 @@
         };
         const order = window.KoiV13 ? KoiV13.order() : ['moon', 'card', 'rune', 'aff'];
         return order.map(id => W[id] || (window.KoiV13 ? KoiV13.widget(id) : '')).join('');
-      })()}</div>
-      ${U.groups.map((g, gi) => gi === 0 ? '' : `<h3 class="ghead">${esc(g)}</h3><div class="grid4">${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
-        `<button class="gcard" data-go2="${id}"><span class="ch">${ch}</span><b>${esc(U.sec[id][0])}</b><span>${esc(U.sec[id][1])}</span></button>`).join('')}</div>`).join('')}
-      <button class="chatcta" data-go2="chat"><span class="ch">明</span><span><b>${esc(C.chat.name)}</b><i>${esc(U.sec.chat[1])}</i></span><span class="arr">→</span></button>
-      <p class="foot">${t('tagline')}<br>${t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>')}</p>`;
+    })();
+    host.innerHTML = KoiShop.home({ lang, hello: user ? U.onb.hello.replace('{name}', user.name) : '', title: t('homeTitle'), lead: t('homeLead'), today: today_,
+      sections: SECTIONS.filter(x => x[2] > 0).map(([id, ch]) => [id, ch, U.sec[id][0], U.sec[id][1]]), tagline: t('tagline'),
+      made: t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>') });
+    KoiShop.bind(host);
     $$('[data-go2]', host).forEach(b => b.onclick = () => go(b.dataset.go2));
     if (window.KoiV13) KoiV13.bindHome(host);
   }

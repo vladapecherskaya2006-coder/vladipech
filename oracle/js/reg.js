@@ -446,7 +446,7 @@ ${inner}
       ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
-      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v26</span></p></form>`;
+      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v27</span></p></form>`;
     const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = cleanMail(inp.value), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };

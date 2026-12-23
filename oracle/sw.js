@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v26';
+const V = 'koi-oracle-v27';
 const FILES = [
   './',
   'index.html',
@@ -104,7 +104,27 @@ const FILES = [
   'fonts/jost-latin-600-normal.woff2',
   'fonts/jost-latin-ext-400-normal.woff2',
   'fonts/jost-latin-ext-500-normal.woff2',
-  'fonts/jost-latin-ext-600-normal.woff2'
+  'fonts/jost-latin-ext-600-normal.woff2',
+  'fonts/cormorant-garamond-cyrillic-300-italic.woff2',
+  'fonts/cormorant-garamond-cyrillic-300-normal.woff2',
+  'fonts/cormorant-garamond-cyrillic-400-normal.woff2',
+  'fonts/cormorant-garamond-latin-300-italic.woff2',
+  'fonts/cormorant-garamond-latin-300-normal.woff2',
+  'fonts/cormorant-garamond-latin-400-normal.woff2',
+  'fonts/noto-serif-sc-shop-0.woff2',
+  'fonts/noto-serif-sc-shop-1.woff2',
+  'fonts/noto-serif-sc-shop-2.woff2',
+  'fonts/noto-serif-sc-shop-3.woff2',
+  'fonts/noto-serif-sc-shop-4.woff2',
+  'fonts/noto-serif-sc-shop-5.woff2',
+  'fonts/noto-serif-sc-shop-6.woff2',
+  'fonts/noto-serif-sc-shop-7.woff2',
+  'fonts/oswald-cyrillic-400-normal.woff2',
+  'fonts/oswald-cyrillic-500-normal.woff2',
+  'fonts/oswald-latin-400-normal.woff2',
+  'fonts/oswald-latin-500-normal.woff2',
+  'fonts/oswald-latin-ext-400-normal.woff2',
+  'fonts/oswald-latin-ext-500-normal.woff2'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
