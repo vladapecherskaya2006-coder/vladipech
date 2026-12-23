@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v22';
+const V = 'koi-oracle-v23';
 const FILES = [
   './',
   'index.html',
@@ -122,8 +122,8 @@ self.addEventListener('activate', e => {
     const old = (await caches.keys()).filter(k => k !== V);
     await Promise.all(old.map(k => caches.delete(k)));
     await self.clients.claim();
-    /* pages of versions up to v20 could not refresh themselves: reload them once, so nobody stays on an old version */
-    if (old.some(k => +(/^koi-oracle-v(\d+)/.exec(k) || [])[1] < 21)) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => { }); /* not awaited: the page load itself waits for this worker */
+    /* pages of versions up to v21 could not refresh themselves: reload them once, so nobody stays on an old version */
+    if (old.some(k => +(/^koi-oracle-v(\d+)/.exec(k) || [])[1] < 22)) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => { }); /* not awaited: the page load itself waits for this worker */
   })());
 });
 /* pages, scripts and styles: network first (always the newest version), cache when offline or slow.
