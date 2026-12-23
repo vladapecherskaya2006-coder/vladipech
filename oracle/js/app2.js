@@ -16,10 +16,10 @@
   const MARS = n => n === 8 ? 11 : n === 11 ? 8 : n % 22;
   const arcName = n => A.L.tarot.major[MARS(n)][0];
   function speak(text) {
-    /* same voice path as meditations: Claude voice where available (works in the app on phones), else the device voice */
-    try { if (typeof Voice !== 'undefined') { Voice.stop(); Voice.init().then(() => Voice.speak(text)); return; } } catch (e) { }
-    try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[A.lang]; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { }
+    /* Celine's recorded voice only: no synthetic/device voice anywhere in the app */
+    return;
   }
+
 
   /* ================= MATRIX ================= */
   function matrixCalc(y, m, d) {
@@ -266,7 +266,7 @@
       if (this.ready) return this.ready;
       this.ready = new Promise(res => {
         let done = false; const fin = () => { if (!done) { done = true; res(this.tts); } };
-        try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('tts').then(t => { this.tts = t || null; fin(); }).catch(fin); else fin(); } catch (e) { fin(); }
+        fin();
         setTimeout(fin, 5000);
       });
       try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { }; } catch (e) { }
@@ -292,8 +292,8 @@
     },
     speak(text, url) {
       if (url) return this.file(url);
-      if (this.tts) return this.tts.speak(text, { voice: A.store.get('ttsVoice', 'airy'), rate: 0.8, language: A.lang === 'uk' ? 'uk' : A.lang }).catch(e => { if (e && e.code === 'not_granted') this.tts = null; return this.browser(text); });
-      return this.browser(text);
+      /* no synthetic voice: show the step silently for a reading pause */
+      return new Promise(r => setTimeout(r, 1500 + String(text || '').length * 70));
     },
     stop() { try { this.tts && this.tts.stop(); } catch (e) { } try { speechSynthesis.cancel(); } catch (e) { } try { this.audio && this.audio.pause(); } catch (e) { } }
   };
@@ -512,12 +512,12 @@
   let affAudio = null, affStopT = null;
   function sayAff(text) {
     const AA = (window.AFF_AUDIO || {})[A.lang], clip = AA && AA.clips[text];
-    if (!clip) return speak(text);
+    if (!clip) return;
     try { speechSynthesis.cancel(); } catch (e) { } try { if (typeof Voice !== 'undefined') Voice.stop(); } catch (e) { }
     if (!affAudio) { affAudio = new Audio(); affAudio.preload = 'auto'; if (window.KoiStop) KoiStop.register(() => { clearTimeout(affStopT); try { affAudio.pause(); } catch (e) { } }); }
     if (affAudio.getAttribute('src') !== AA.url) affAudio.src = AA.url;
     clearTimeout(affStopT); affAudio.pause();
-    const go = () => { affAudio.currentTime = Math.max(0, clip[0] - 0.15); affAudio.play().then(() => { affStopT = setTimeout(() => affAudio.pause(), (clip[1] - clip[0] + 0.45) * 1000); }).catch(() => speak(text)); };
+    const go = () => { affAudio.currentTime = Math.max(0, clip[0] - 0.15); affAudio.play().then(() => { affStopT = setTimeout(() => affAudio.pause(), (clip[1] - clip[0] + 0.45) * 1000); }).catch(() => { }); };
     if (affAudio.readyState >= 1) go(); else { affAudio.addEventListener('loadedmetadata', go, { once: true }); affAudio.load(); }
   }
   let affCat = null, affIdx = 0;
@@ -531,12 +531,12 @@
     h.innerHTML = sheet('aff', '願', `<p class="note">${esc(C.affIntro)}</p>
       <div class="chips">${cats.map(k => `<button data-c="${k}" class="${affCat === k ? 'on' : ''}">${esc(C.affCats[k])}</button>`).join('')}<button data-c="fav" class="${affCat === 'fav' ? 'on' : ''}">★ ${esc(U.favs)}</button></div>
       ${cur ? `<div class="affcard"><div class="seal2">願</div><p>${esc(cur)}</p><small>${esc(U.repeat)}: ${counts[cur] || 0}</small></div>
-      <div class="affbtns"><button class="btn ghost" id="aRep">× ${esc(U.repeat)}</button><button class="btn ghost" id="aSay">🔈 ${esc(U.readAloud)}</button><button class="btn ghost" id="aFav">${favs.includes(cur) ? '★' : '☆'} ${esc(U.fav)}</button><button class="btn" id="aNext">${esc(U.next)} →</button></div>` : `<div class="card">☆</div>`}
+      <div class="affbtns"><button class="btn ghost" id="aRep">× ${esc(U.repeat)}</button>${((window.AFF_AUDIO || {})[A.lang] || {clips:{}}).clips[cur] ? `<button class="btn ghost" id="aSay">🔈 ${esc(U.readAloud)}</button>` : ''}<button class="btn ghost" id="aFav">${favs.includes(cur) ? '★' : '☆'} ${esc(U.fav)}</button><button class="btn" id="aNext">${esc(U.next)} →</button></div>` : `<div class="card">☆</div>`}
       ${srcBlock([1])}`);
     $$('.chips button', h).forEach(b => b.onclick = () => { affCat = b.dataset.c; affIdx = 0; renderAff(); });
     if (!cur) return;
     $('#aNext', h).onclick = () => { affIdx = (affIdx + 1) % list.length; renderAff(); };
-    $('#aSay', h).onclick = () => sayAff(cur);
+    { const sb = $('#aSay', h); if (sb) sb.onclick = () => sayAff(cur); }
     $('#aRep', h).onclick = () => { counts[cur] = (counts[cur] || 0) + 1; A.store.set('affCnt', counts); renderAff(); };
     $('#aFav', h).onclick = () => { const i = favs.indexOf(cur); i >= 0 ? favs.splice(i, 1) : favs.push(cur); A.store.set('affFav', favs); renderAff(); };
   }
