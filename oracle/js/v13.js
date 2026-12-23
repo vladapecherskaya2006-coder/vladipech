@@ -154,6 +154,7 @@
         : `<button class="v13cta plain" data-go3="natal"><b>${esc(s.addBirth)}</b><span>→</span></button>`}
       <button class="v13cta wr" data-wrapped><span class="v13big">2026</span><span><b>${esc(s.wrappedCta)}</b><i>${esc(s.wrappedSub)}</i></span><span class="arr">→</span></button>
       <button class="v13cta goat" data-y27>${creatureHTML(7, 'cta')}<span><b>${esc(s.y2027Cta)}</b><i>${esc(s.y2027Sub)}</i></span><span class="arr">→</span></button>
+      ${window.KoiOnb && KoiOnb.giftCard ? KoiOnb.giftCard() : ''}
       <h3>${esc(s.continue)}</h3>
       ${rec.length ? `<div class="v13chips">${rec.map(v => `<button data-go3="${v}"><span>${secIcon(v)}</span>${esc(A.U.sec[v][0])}</button>`).join('')}</div>` : `<p class="note">${esc(s.nothingYet)}</p>`}
       <div class="v13prem"><div class="v13prem-h"><b>${esc(s.premium)}</b><span>${esc(s.premiumSoon)}</span></div><p>${esc(s.premiumLead)}</p>
@@ -162,6 +163,7 @@
       <h3>${esc(s.community)}</h3><div class="v13list">${socialRows(s)}</div>
       <div class="v13foot"><button class="link" data-out>${esc(s.logout)}</button></div>
     </div>`;
+    if (window.KoiOnb && KoiOnb.bindGift) KoiOnb.bindGift(host);
     $('[data-av]', host).onclick = () => pickAvatar(renderProfile);
     const form = $('.v13edit', host);
     $('[data-edit]', host).onclick = () => { form.hidden = !form.hidden; };

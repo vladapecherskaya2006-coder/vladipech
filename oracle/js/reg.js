@@ -20,7 +20,7 @@
       signsTitle: 'Tus signos', western: 'Signo del zodiaco', chinese: 'Signo chino', elem: 'elemento', tune: 'El estanque se sintoniza contigo: la carta del día, el horóscopo y las meditaciones serán personales.',
       errFirst: 'Escribe tu nombre.', errDate: 'Indica tu fecha de nacimiento completa.', errFuture: 'Esta fecha está en el futuro.',
       mailTitle: 'Confirma tu correo', mailLead: 'Te enviaremos un código de 6 cifras: así solo tú podrás entrar en tu perfil.', email: 'Correo electrónico', emailPh: 'tu@ejemplo.com',
-      consent: 'Acepto que mi perfil se guarde en este dispositivo y que Koi Oracle me envíe correos para iniciar sesión.', sendCode: 'Enviar código',
+      consent: 'Acepto que mi perfil se guarde en este dispositivo y que Koi Oracle me envíe correos para iniciar sesión y una carta de bienvenida con un descuento para la tienda.', sendCode: 'Enviar código',
       errEmail: 'Esto no parece un correo electrónico real.', errConsent: 'Acepta las condiciones para que podamos enviarte el código.', typo: '¿Querías decir {s}?', disposable: 'No se permiten correos temporales: usa tu correo real.',
       codeTitle: 'Introduce el código', codeLead: 'Hemos enviado un código de 6 cifras a {email}. Revisa la bandeja de entrada y la carpeta de spam.', verify: 'Confirmar', resendIn: 'Reenviar en {s} s', resend: 'Reenviar el código', changeMail: 'Cambiar el correo',
       errCode: 'Código incorrecto. Intentos restantes: {n}.', errExpired: 'El código ha caducado. Pide uno nuevo.', errTries: 'Demasiados intentos. Pide un código nuevo.', sending: 'Enviando…', sent: 'Código enviado ✓',
@@ -44,7 +44,7 @@
       signsTitle: 'I tuoi segni', western: 'Segno zodiacale', chinese: 'Segno cinese', elem: 'elemento', tune: 'Lo stagno si sintonizza con te: carta del giorno, oroscopo e meditazioni saranno personali.',
       errFirst: 'Scrivi il tuo nome.', errDate: 'Indica la tua data di nascita completa.', errFuture: 'Questa data è nel futuro.',
       mailTitle: 'Conferma la tua e-mail', mailLead: 'Ti invieremo un codice di 6 cifre: così solo tu potrai entrare nel tuo profilo.', email: 'E-mail', emailPh: 'tu@esempio.com',
-      consent: 'Accetto che il mio profilo sia salvato su questo dispositivo e che Koi Oracle mi invii e-mail per l\'accesso.', sendCode: 'Invia codice',
+      consent: 'Accetto che il mio profilo sia salvato su questo dispositivo e che Koi Oracle mi invii e-mail per l\'accesso e una lettera di benvenuto con uno sconto per il negozio.', sendCode: 'Invia codice',
       errEmail: 'Questo non sembra un indirizzo e-mail reale.', errConsent: 'Dai il consenso, così possiamo inviarti il codice.', typo: 'Intendevi {s}?', disposable: 'Le caselle temporanee non sono ammesse: usa la tua e-mail reale.',
       codeTitle: 'Inserisci il codice', codeLead: 'Abbiamo inviato un codice di 6 cifre a {email}. Controlla la posta in arrivo e lo spam.', verify: 'Conferma', resendIn: 'Invia di nuovo tra {s} s', resend: 'Invia di nuovo il codice', changeMail: 'Cambia e-mail',
       errCode: 'Codice errato. Tentativi rimasti: {n}.', errExpired: 'Il codice è scaduto. Richiedine uno nuovo.', errTries: 'Troppi tentativi. Richiedi un nuovo codice.', sending: 'Invio in corso…', sent: 'Codice inviato ✓',
@@ -68,7 +68,7 @@
       signsTitle: 'Your signs', western: 'Zodiac sign', chinese: 'Chinese sign', elem: 'element', tune: 'The pond is tuning to you: card of the day, horoscope and meditations will be personal.',
       errFirst: 'Write your first name.', errDate: 'Choose your full date of birth.', errFuture: 'This date is in the future.',
       mailTitle: 'Confirm your e-mail', mailLead: 'We will send you a 6-digit code — this way only you can enter your profile.', email: 'E-mail', emailPh: 'you@example.com',
-      consent: 'I agree that my profile is stored on this device and that Koi Oracle sends me e-mails for sign-in.', sendCode: 'Send code',
+      consent: 'I agree that my profile is stored on this device and that Koi Oracle sends me sign-in e-mails and a welcome letter with a shop discount.', sendCode: 'Send code',
       errEmail: 'This doesn’t look like a real e-mail address.', errConsent: 'Please agree so we can send you the code.', typo: 'Did you mean {s}?', disposable: 'Temporary inboxes are not allowed — use your real e-mail.',
       codeTitle: 'Enter the code', codeLead: 'We sent a 6-digit code to {email}. Check your inbox and the spam folder.', verify: 'Confirm', resendIn: 'Send again in {s} s', resend: 'Send the code again', changeMail: 'Change e-mail',
       errCode: 'Wrong code. Attempts left: {n}.', errExpired: 'The code has expired. Send a new one.', errTries: 'Too many attempts. Send a new code.', sending: 'Sending…', sent: 'Code sent ✓',
@@ -93,7 +93,7 @@
       signsTitle: 'Твои знаки', western: 'Знак зодиака', chinese: 'Китайский знак', elem: 'стихия', tune: 'Пруд настраивается под тебя: карта дня, гороскоп и медитации станут личными.',
       errFirst: 'Напиши своё имя.', errDate: 'Выбери полную дату рождения.', errFuture: 'Эта дата ещё не наступила.',
       mailTitle: 'Подтверди e-mail', mailLead: 'Мы пришлём 6-значный код — так войти в твой профиль сможешь только ты.', email: 'E-mail', emailPh: 'you@example.com',
-      consent: 'Соглашаюсь, что мой профиль хранится на этом устройстве, а Koi Oracle присылает мне письма для входа.', sendCode: 'Получить код',
+      consent: 'Соглашаюсь, что мой профиль хранится на этом устройстве, а Koi Oracle присылает мне письма для входа и приветственное письмо со скидкой в магазин.', sendCode: 'Получить код',
       errEmail: 'Похоже, это не настоящий адрес e-mail.', errConsent: 'Нужно согласие, чтобы отправить код.', typo: 'Может быть, {s}?', disposable: 'Временные ящики не подходят — укажи свою настоящую почту.',
       codeTitle: 'Введи код', codeLead: 'Мы отправили 6-значный код на {email}. Проверь «Входящие» и папку «Спам».', verify: 'Подтвердить', resendIn: 'Отправить снова через {s} с', resend: 'Отправить код ещё раз', changeMail: 'Изменить e-mail',
       errCode: 'Неверный код. Осталось попыток: {n}.', errExpired: 'Срок кода истёк. Запроси новый.', errTries: 'Слишком много попыток. Запроси новый код.', sending: 'Отправляем…', sent: 'Код отправлен ✓',
@@ -118,7 +118,7 @@
       signsTitle: 'Deine Zeichen', western: 'Sternzeichen', chinese: 'Chinesisches Zeichen', elem: 'Element', tune: 'Der Teich stimmt sich auf dich ein: Tageskarte, Horoskop und Meditationen werden persönlich.',
       errFirst: 'Bitte gib deinen Vornamen ein.', errDate: 'Bitte wähle dein vollständiges Geburtsdatum.', errFuture: 'Dieses Datum liegt in der Zukunft.',
       mailTitle: 'Bestätige deine E-Mail', mailLead: 'Wir senden dir einen 6-stelligen Code — so kommst nur du in dein Profil.', email: 'E-Mail', emailPh: 'du@beispiel.at',
-      consent: 'Ich bin einverstanden, dass mein Profil auf diesem Gerät gespeichert wird und Koi Oracle mir E-Mails zur Anmeldung sendet.', sendCode: 'Code senden',
+      consent: 'Ich bin einverstanden, dass mein Profil auf diesem Gerät gespeichert wird und Koi Oracle mir E-Mails zur Anmeldung und eine Willkommens-Mail mit einem Shop-Rabatt sendet.', sendCode: 'Code senden',
       errEmail: 'Das sieht nicht nach einer echten E-Mail-Adresse aus.', errConsent: 'Bitte stimme zu, damit wir dir den Code senden können.', typo: 'Meintest du {s}?', disposable: 'Wegwerf-Adressen sind nicht erlaubt — bitte nutze deine echte E-Mail.',
       codeTitle: 'Code eingeben', codeLead: 'Wir haben einen 6-stelligen Code an {email} gesendet. Schau auch im Spam-Ordner nach.', verify: 'Bestätigen', resendIn: 'Erneut senden in {s} s', resend: 'Code erneut senden', changeMail: 'E-Mail ändern',
       errCode: 'Falscher Code. Verbleibende Versuche: {n}.', errExpired: 'Der Code ist abgelaufen. Fordere einen neuen an.', errTries: 'Zu viele Versuche. Fordere einen neuen Code an.', sending: 'Wird gesendet…', sent: 'Code gesendet ✓',
@@ -143,7 +143,7 @@
       signsTitle: 'Твої знаки', western: 'Знак зодіаку', chinese: 'Китайський знак', elem: 'стихія', tune: 'Ставок налаштовується під тебе: карта дня, гороскоп і медитації стануть особистими.',
       errFirst: 'Напиши своє імʼя.', errDate: 'Обери повну дату народження.', errFuture: 'Ця дата ще не настала.',
       mailTitle: 'Підтверди e-mail', mailLead: 'Ми надішлемо 6-значний код — так увійти до твого профілю зможеш лише ти.', email: 'E-mail', emailPh: 'you@example.com',
-      consent: 'Погоджуюся, що мій профіль зберігається на цьому пристрої, а Koi Oracle надсилає мені листи для входу.', sendCode: 'Отримати код',
+      consent: 'Погоджуюся, що мій профіль зберігається на цьому пристрої, а Koi Oracle надсилає мені листи для входу і вітальний лист зі знижкою в магазин.', sendCode: 'Отримати код',
       errEmail: 'Схоже, це не справжня адреса e-mail.', errConsent: 'Потрібна згода, щоб надіслати код.', typo: 'Можливо, {s}?', disposable: 'Тимчасові скриньки не підходять — вкажи свою справжню пошту.',
       codeTitle: 'Введи код', codeLead: 'Ми надіслали 6-значний код на {email}. Перевір «Вхідні» та папку «Спам».', verify: 'Підтвердити', resendIn: 'Надіслати знову через {s} с', resend: 'Надіслати код ще раз', changeMail: 'Змінити e-mail',
       errCode: 'Невірний код. Залишилось спроб: {n}.', errExpired: 'Термін дії коду минув. Запроси новий.', errTries: 'Забагато спроб. Запроси новий код.', sending: 'Надсилаємо…', sent: 'Код надіслано ✓',
@@ -245,6 +245,33 @@
     es: {"yourCode": "Tu código", "fallback": "El correo no está disponible ahora, así que aquí tienes el código.", "fallbackPrev": "Esto es una vista previa y no puede enviar correos, así que aquí tienes el código.", "welText": "Tu perfil está listo y una carta va camino de {email}.", "welNoMail": "Tu perfil está listo. El estanque está en sintonía contigo."},
     it: {"yourCode": "Il tuo codice", "fallback": "La posta non è disponibile in questo momento, quindi ecco il codice.", "fallbackPrev": "Questa è un'anteprima e non può inviare e-mail, quindi ecco il codice.", "welText": "Il tuo profilo è pronto e una lettera è in viaggio verso {email}.", "welNoMail": "Il tuo profilo è pronto. Lo stagno è in sintonia con te."}
   };
+  const GIFT = {
+    ru: {"h": "Подарок за регистрацию", "p": "На первый заказ в магазине Koi Oracle: карты, камни, благовония и наборы для ритуалов.", "soon": "Магазин скоро откроется. Сохрани код, он пригодится в день открытия.", "open": "Введи код при оформлении заказа.", "copy": "Скопировать код", "copied": "Скопировано ✓", "shop": "Перейти в магазин", "note": "Спасибо за регистрацию! Твой подарок: −10 % в магазине Koi Oracle, код {c}."},
+    uk: {"h": "Подарунок за реєстрацію", "p": "На перше замовлення в магазині Koi Oracle: карти, камені, пахощі й набори для ритуалів.", "soon": "Магазин скоро відкриється. Збережи код, він знадобиться в день відкриття.", "open": "Введи код під час оформлення замовлення.", "copy": "Скопіювати код", "copied": "Скопійовано ✓", "shop": "Перейти до магазину", "note": "Дякуємо за реєстрацію! Твій подарунок: −10 % у магазині Koi Oracle, код {c}."},
+    de: {"h": "Dein Geschenk zur Anmeldung", "p": "Auf deine erste Bestellung im Koi Oracle Shop: Karten, Steine, Räucherwerk und Ritual-Sets.", "soon": "Der Shop öffnet bald. Heb dir den Code für die Eröffnung auf.", "open": "Gib den Code an der Kasse ein.", "copy": "Code kopieren", "copied": "Kopiert ✓", "shop": "Zum Shop", "note": "Danke für deine Anmeldung! Dein Geschenk: −10 % im Koi Oracle Shop, Code {c}."},
+    en: {"h": "Your sign-up gift", "p": "Off your first order in the Koi Oracle shop: cards, crystals, incense and ritual sets.", "soon": "The shop opens soon. Keep the code for opening day.", "open": "Enter the code at checkout.", "copy": "Copy code", "copied": "Copied ✓", "shop": "Visit the shop", "note": "Thank you for signing up! Your gift: −10% in the Koi Oracle shop, code {c}."},
+    es: {"h": "Tu regalo por registrarte", "p": "En tu primer pedido en la tienda Koi Oracle: cartas, cristales, incienso y sets de rituales.", "soon": "La tienda abre pronto. Guarda el código para el día de la apertura.", "open": "Introduce el código al finalizar la compra.", "copy": "Copiar código", "copied": "Copiado ✓", "shop": "Ir a la tienda", "note": "¡Gracias por registrarte! Tu regalo: −10 % en la tienda Koi Oracle, código {c}."},
+    it: {"h": "Il tuo regalo di benvenuto", "p": "Sul tuo primo ordine nel negozio Koi Oracle: carte, cristalli, incensi e set per rituali.", "soon": "Il negozio apre presto. Conserva il codice per il giorno dell'apertura.", "open": "Inserisci il codice al momento dell'ordine.", "copy": "Copia il codice", "copied": "Copiato ✓", "shop": "Vai al negozio", "note": "Grazie per la registrazione! Il tuo regalo: −10% nel negozio Koi Oracle, codice {c}."}
+  };
+  /* the shop: set open to true on opening day (texts and link then change by themselves) */
+  const SHOP = Object.assign({ url: 'https://www.koioracle.com/', code: 'KOIORACLE10', open: false }, window.KOI_SHOP || {});
+  const SHOPLANG = { de: '', en: 'en', ru: 'ru', uk: 'uk', es: 'en', it: 'en' };
+  const shopUrl = l => SHOP.open ? SHOP.url + 'discount/' + SHOP.code + '?redirect=/' + (SHOPLANG[l] || '') : SHOP.url;
+  function giftCard() {
+    const l = lang(), g = GIFT[l];
+    return `<div class="rgift"><small>${esc(g.h)}</small><strong>−10${l === 'en' || l === 'it' ? '' : ' '}%</strong><p>${esc(g.p)}</p>
+      <button type="button" class="rgcode" data-gcopy><b>${esc(SHOP.code)}</b><span>${esc(g.copy)}</span></button>
+      <p class="rgn">${esc(SHOP.open ? g.open : g.soon)}</p><a class="rgshop" href="${shopUrl(l)}" target="_blank" rel="noopener">${esc(g.shop)} →</a></div>`;
+  }
+  function bindGift(host) {
+    const b = host.querySelector('[data-gcopy]'); if (!b) return;
+    b.onclick = async () => {
+      const s = b.querySelector('span'); let ok = false;
+      try { await navigator.clipboard.writeText(SHOP.code); ok = true; } catch (e) { }
+      if (!ok) { const w = getSelection(), q = document.createRange(); q.selectNodeContents(b.querySelector('b')); w.removeAllRanges(); w.addRange(q); try { ok = document.execCommand('copy'); } catch (e) { } }
+      if (ok) { s.textContent = GIFT[lang()].copied; setTimeout(() => { s.textContent = GIFT[lang()].copy; }, 2200); }
+    };
+  }
   Object.keys(MAILS).forEach(l => { Object.assign(R[l].mail, MAILS[l]); Object.assign(R[l], SCREEN[l]); });
 
   /* ---------- e-mail HTML ---------- */
@@ -285,6 +312,10 @@ ${inner}
     }
     const list = M.tryList.map((x, i) => `<div style="font:400 17px/1.4 ${SERIF};color:#f8ecda;padding:9px 0;">${esc(x)}</div>`).join('');
     const inner = `<tr><td align="center" style="padding:14px 40px 0;">${H1(esc(fmt(M.welH, { name })))}${P(esc(M.welP1))}</td></tr>${signs}
+<tr><td style="padding:32px 24px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f6ead9" style="background-color:#f6ead9;border:1px solid #d8b27c;"><tr><td align="center" style="padding:28px 24px 30px;">
+<div style="font:400 15px/1.5 ${SANS};color:#7a3a30;">${esc(GIFT[l].h)}</div><div style="font:400 54px/1.1 ${SERIF};color:#8f0f18;margin:6px 0 8px;">&minus;10&nbsp;%</div><div style="font:400 15px/1.6 ${SANS};color:#4a2a24;">${esc(GIFT[l].p)}</div>
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:18px auto 14px;"><tr><td align="center" style="border:1px dashed #8f0f18;padding:12px 22px;font:400 22px/1 ${SERIF};letter-spacing:2px;color:#8f0f18;white-space:nowrap;">${esc(SHOP.code)}</td></tr></table>
+<div style="font:400 13px/1.6 ${SANS};color:#7a5a50;">${esc(SHOP.open ? GIFT[l].open : GIFT[l].soon)}</div><div style="margin-top:14px;"><a href="${shopUrl(l)}" target="_blank" style="font:400 15px/1.5 ${SANS};color:#8f0f18;text-decoration:underline;">${esc(GIFT[l].shop)}</a></div></td></tr></table></td></tr>
 <tr><td align="center" style="padding:32px 40px 0;"><div style="${LBL}margin:0 0 10px;">${esc(M.tryH)}</div>${list}</td></tr>
 <tr><td align="center" style="padding:28px 40px 0;"><table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr><td bgcolor="#f6ead9" style="background-color:#f6ead9;"><a href="${APP_URL}" target="_blank" style="display:inline-block;padding:17px 44px;font:400 16px/1 ${SANS};letter-spacing:.5px;color:#8f0f18;text-decoration:none;">${esc(M.cta)}</a></td></tr></table></td></tr>
 <tr><td align="center" style="padding:34px 40px 36px;font:italic 400 16px/1.6 ${SERIF};color:#d9c3b0;">${esc(M.bye)}<br>${esc(M.team)}</td></tr>`;
@@ -415,7 +446,7 @@ ${inner}
       ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
-      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v23</span></p></form>`;
+      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v24</span></p></form>`;
     const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = cleanMail(inp.value), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };
@@ -517,9 +548,11 @@ ${inner}
     const showNotif = 'Notification' in window && Notification.permission === 'default';
     el.innerHTML = `<div class="rwrap rfade rwel"><div class="rseal big glow">锦鲤</div>${mailDown ? "" : `<p class="rok">✓ ${esc(S.verified)}</p>`}<h1>${esc(fmt(S.welTitle, { name: u.first || u.name }))}</h1>
       <p class="rlead">${mailDown ? esc(S.welNoMail) : fmt(esc(S.welText), { email: `<b>${esc(u.email)}</b>` })}</p>${sig}
-      ${showNotif ? `<button class="btn ghost rghost" id="rNot">🔔 ${esc(S.notif)}</button>` : ''}
-      <button class="btn rbtn" id="rGo">${esc(S.welBtn)} →</button></div>`;
-    const nb = $('#rNot', el); if (nb) nb.onclick = () => { try { Notification.requestPermission().then(p => { if (p === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(fmt(S.welTitle, { name: u.first }), { body: 'Koi Oracle', icon: 'icons/icon-192.png' })); }); } catch (e) { } nb.remove(); };
+      ${giftCard()}
+      <button class="btn rbtn" id="rGo">${esc(S.welBtn)} →</button>
+      ${showNotif ? `<button class="link rnotif" id="rNot">${esc(S.notif)}</button>` : ''}</div>`;
+    bindGift(el);
+    const nb = $('#rNot', el); if (nb) nb.onclick = () => { try { Notification.requestPermission().then(p => { if (p === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(fmt(S.welTitle, { name: u.first }), { body: fmt(GIFT[lang()].note, { c: SHOP.code }), icon: 'icons/icon-192.png' })); }); } catch (e) { } nb.remove(); };
     $('#rGo', el).onclick = () => { close(); window.dispatchEvent(new Event('koi:user')); };
   }
 
@@ -550,5 +583,5 @@ ${inner}
   function close() { clearInterval(timer); if (el) el.hidden = true; document.body.classList.remove('onb-open'); }
   function profile() { if (!get('user', null)) return open(); if (window.__koi) window.__koi.go('profile'); }
 
-  window.KoiOnb = { open, close, profile, changeEmail, user: () => get('user', null), signsOf, signNames, _mail: { codeMail, welcomeMail } };
+  window.KoiOnb = { open, close, profile, changeEmail, user: () => get('user', null), signsOf, signNames, giftCard, bindGift, _mail: { codeMail, welcomeMail } };
 })();

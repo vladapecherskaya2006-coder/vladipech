@@ -98,3 +98,16 @@
 .rkey b{display:block;margin:8px 0 10px .22em;font:500 44px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.22em;color:#fff3dc;font-variant-numeric:lining-nums;user-select:all;-webkit-user-select:all}
 .rkey p{margin:0 auto;max-width:300px;font-size:13.5px;line-height:1.5;color:rgba(247,237,223,.72)}
 .rver{opacity:.6;font-size:11px}
+
+/* v24: sign-up gift, a rice-paper voucher */
+.rgift{margin:4px 0 22px;padding:22px 20px 20px;background:#f6ead9;color:#4a2a24;text-align:center;border-radius:4px;outline:1px solid #b3111b;outline-offset:-8px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.rgift small{display:block;font-size:14px;color:#7a3a30}
+.rgift strong{display:block;font:500 56px/1.05 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;color:#a30f18;margin:4px 0 6px}
+.rgift p{margin:0 auto;max-width:300px;font-size:14.5px;line-height:1.5;color:#4a2a24}
+.rgift .rgcode{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:320px;min-height:52px;margin:16px auto 12px;padding:0 16px;background:#fff8ec;border:1px dashed #a30f18;border-radius:4px;color:#a30f18;cursor:pointer;font:inherit}
+.rgcode b{font:600 20px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;font-variant-numeric:lining-nums}
+.rgcode span{font-size:13px;color:#7a3a30}
+.rgift .rgn{font-size:13px;color:#7a5a50}
+.rgift .rgshop{display:inline-flex;align-items:center;min-height:44px;color:#a30f18;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.rnotif{display:block;margin:14px auto 0;min-height:44px;background:none;border:0;color:#f3d7a6;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.v13p .rgift{margin:18px 0}
