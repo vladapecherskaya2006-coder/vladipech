@@ -66,12 +66,27 @@
     witch: (a, b) => `<g fill="${P}"><rect x="90" y="84" width="20" height="56"/></g><path d="M100,84 v-8" stroke="${a}" stroke-width="1.6"/><path d="M100,52 C110,64 108,76 100,77 C92,76 90,64 100,52Z" fill="#e9a33a"/><ellipse cx="100" cy="142" rx="30" ry="6" fill="${K}" stroke="${a}" stroke-width="1.2"/><g fill="none" stroke="${a}" stroke-width="1.3"><path d="M64,96 a14,14 0 1 0 0,20 a11,11 0 1 1 0,-20Z M136,96 a14,14 0 1 1 0,20 a11,11 0 1 0 0,-20Z"/></g>`,
     minerals: (a, b) => `<g stroke="${K}" stroke-width="1" stroke-linejoin="round"><path d="M100,56 L118,78 L114,140 L86,140 L82,78Z" fill="${P}"/><path d="M100,56 L104,82 L102,140 M82,78 L104,82 L118,78" fill="none"/><path d="M76,96 L88,108 L86,140 L64,140 L62,108Z" fill="#d9cdb8"/><path d="M128,90 L140,104 L136,140 L114,140 L116,102Z" fill="#c9bba4"/></g>`
   };
-  function poster(id, ch, dark) {
-    const bg = dark ? '#121010' : P, sun = R, ink = dark ? P : K, a = ['tarot', 'runes', 'aff', 'minerals'].includes(id) ? ink : (dark ? P : P);
-    return `<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${bg}"/><circle cx="100" cy="104" r="58" fill="${sun}"/>${(ART[id] || (() => ''))(a, R)}
-      <g fill="none" stroke="${R}"><rect x="8" y="8" width="184" height="184" stroke-width="1"/><rect x="13" y="13" width="174" height="174" stroke-width="2.4"/></g>
-      <text x="172" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="${dark ? R : K}" font-family="'Noto Serif SC','Songti SC',serif">${ch}</text>
-      <rect x="21" y="164" width="14" height="15" fill="${R}"/><text x="28" y="171" text-anchor="middle" font-size="6" fill="${P}" font-family="'Noto Serif SC',serif">锦</text><text x="28" y="177.4" text-anchor="middle" font-size="6" fill="${P}" font-family="'Noto Serif SC',serif">鲤</text></svg>`;
+  /* a stamp picture: coloured field, sun, one object, hairline frame, character and number */
+  const FIELD = { red: ['#b0281f', '#8c1b14', P], rice: ['#f4eddf', R, R], gold: ['#dba63f', R, '#5d120d'] };
+  const INK = ['tarot', 'runes', 'aff', 'minerals'];
+  function poster(id, ch, no, tone) {
+    const [bg, sun, tx] = FIELD[tone] || FIELD.red;
+    return `<svg viewBox="0 0 200 224" aria-hidden="true"><rect width="200" height="224" fill="${bg}"/><g fill="none" stroke="${tx}" stroke-width=".6" opacity=".28">${[66, 74, 82, 90, 98, 106].map(r => `<circle cx="100" cy="122" r="${r}"/>`).join('')}</g>
+      <g transform="translate(-6,8.6) scale(1.06)"><circle cx="100" cy="104" r="56" fill="${sun}"/>${(ART[id] || (() => ''))(INK.includes(id) ? K : P, sun)}</g>
+      <rect x="7" y="7" width="186" height="210" fill="none" stroke="${tx}" stroke-width="1.1"/>
+      <text x="29" y="41" text-anchor="middle" font-size="25" font-weight="700" fill="${tx}" font-family="'Noto Serif SC','Songti SC',serif">${ch}</text>
+      <text x="183" y="36" text-anchor="end" font-size="21" font-weight="500" fill="${tx}" font-family="Oswald,sans-serif">${no}</text>
+      <text x="100" y="208" text-anchor="middle" font-size="9.5" letter-spacing="3" fill="${tx}" font-family="Oswald,sans-serif">KOI ORACLE</text></svg>`;
+  }
+  /* the picture on top of a section, which is itself one big stamp */
+  const ORDER = Object.keys(ART);
+  function mark() {
+    const d = new Date(), t = [d.getDate(), d.getMonth() + 1].map(x => String(x).padStart(2, '0')).join('.');
+    return `<svg class="xmark" viewBox="0 0 190 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="29" stroke-width="1.2"/>${[26, 38, 50, 62, 74].map(y => `<path d="M${y === 50 ? 95 : y === 38 || y === 62 ? 93 : 88},${y} q12,-8 24,0 t24,0 t24,0 t24,0"/>`).join('')}</g><path id="xmk" d="M50,50 m-33.5,0 a33.5,33.5 0 1 1 67,0 a33.5,33.5 0 1 1 -67,0" fill="none"/><text font-size="9.6" letter-spacing="1.9" fill="currentColor" font-family="Oswald,sans-serif"><textPath href="#xmk">KOI ORACLE · 锦鲤神谕 · KOI ORACLE ·</textPath></text><text x="50" y="49" text-anchor="middle" font-size="15" font-weight="500" fill="currentColor" font-family="Oswald,sans-serif">${t}</text><text x="50" y="63" text-anchor="middle" font-size="11" fill="currentColor" font-family="Oswald,sans-serif">${d.getFullYear()}</text></svg>`;
+  }
+  function banner(id, ch) {
+    const i = ORDER.indexOf(id), has = !!ART[id];
+    return `<div class="xart" aria-hidden="true"><span class="xch">${ch}</span>${has ? `<svg class="xpic" viewBox="40 44 120 120"><circle cx="100" cy="104" r="58" fill="#8c1b14"/>${ART[id](INK.includes(id) ? K : P, '#8c1b14')}</svg>` : ''}${has ? `<span class="xno">${String(i + 1).padStart(2, '0')}</span>` : ''}<span class="xnm">Koi Oracle</span></div>${mark()}`;
   }
 
   /* ---- moon ---- */
@@ -97,21 +112,21 @@
   setInterval(strip, 6e4);
 
   /* ---- home ---- */
-  const TONE = ['red', 'rice', 'dark', 'rice', 'dark', 'red', 'dark', 'red', 'rice', 'red', 'rice', 'dark'];
+  const TONE = ['red', 'rice', 'gold', 'rice', 'gold', 'red', 'rice', 'red', 'gold', 'red', 'rice', 'gold'];
   function home(o) {
     const s = T(o.lang), secs = o.sections;
     return `<div class="hero shhero"><div class="shfr"><p class="shk">${esc(s.k)}</p><p class="shv l">${esc(s.dragon)}</p>
         <div class="shhan" aria-hidden="true"><b>锦鲤神谕</b><span>${esc(s.flow)}</span></div>
         <div class="shtx">${o.hello ? `<p class="hello">${esc(o.hello)}</p>` : ''}<h1>${esc(o.title)}</h1><p>${o.lead}</p>
         <div class="shbt"><button class="btn" data-go2="tarot">${esc(s.draw)}</button><button class="btn ghost" data-jump>${esc(s.all)}</button></div></div></div></div>
-      <section class="shs blk"><div class="shw"><p class="lab">${esc(s.tk)}</p><h2>${esc(s.tt)}</h2><div class="today">${o.today}</div></div></section>
-      <section class="shs blk" id="shStamps"><div class="shw"><div class="shh"><div><p class="lab">${esc(s.ck)}</p><h2>${esc(s.ct)}</h2></div><p>${esc(s.cp)}</p></div>
-        <div class="stamps">${secs.map(([id, ch, nm, sub], i) => `<button class="stamp ${TONE[i % 12]}" data-go2="${id}"><span class="pf"><span class="in"><em>${ch}</em>${poster(id, ch, i % 2 === 1 || TONE[i % 12] === 'dark')}</span></span><span class="cap"><b>${esc(nm)}</b><i>${String(i + 1).padStart(2, '0')}</i></span><small>${esc(sub)}</small></button>`).join('')}</div></div></section>
+      <section class="shs pnd"><div class="shw"><p class="lab">${esc(s.tk)}</p><h2>${esc(s.tt)}</h2><div class="today">${o.today}</div></div></section>
+      <section class="shs pnd" id="shStamps"><div class="shw"><div class="shh"><div><p class="lab">${esc(s.ck)}</p><h2>${esc(s.ct)}</h2></div><p>${esc(s.cp)}</p></div>
+        <div class="stamps">${secs.map(([id, ch, nm, sub], i) => `<button class="stamp ${TONE[i % 12]}" data-go2="${id}"><span class="pf">${poster(id, ch, String(i + 1).padStart(2, '0'), TONE[i % 12])}<span class="cap"><b>${esc(nm)}</b><small>${esc(sub)}</small></span></span></button>`).join('')}</div></div></section>
       <section class="shs rice"><div class="shw"><p class="lab">${esc(s.wk)}</p><h2>${esc(s.wt)}</h2><div class="wish">${s.w.map(([h, t, d, v]) => `<button data-go2="${v}"><em>${h}</em><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div></div></section>
-      <section class="shs red"><div class="shw"><span class="ghost" aria-hidden="true">明</span><p class="lab">${esc(s.ak)}</p><h2>${esc(s.at)}</h2><p>${esc(s.ap)}</p><button class="btn blkb" data-go2="chat">${esc(s.ab)}</button></div></section>
+      <section class="shs pnd ask"><div class="shw"><span class="ghost" aria-hidden="true">明</span><p class="lab">${esc(s.ak)}</p><h2>${esc(s.at)}</h2><p>${esc(s.ap)}</p><button class="btn blkb" data-go2="chat">${esc(s.ab)}</button></div></section>
       <footer class="shs blk shft"><div class="shw"><div><b>Koi Oracle</b><p>${o.tagline}<br>${o.made}</p></div><nav><a href="https://www.koioracle.com/" target="_blank" rel="noopener">${esc(s.shop)}</a><a href="https://www.instagram.com/koioracle.shop/" target="_blank" rel="noopener">Instagram</a><a href="legal/privacy.html#${o.lang}" target="_blank" rel="noopener">${esc(s.priv)}</a><a href="legal/terms.html#${o.lang}" target="_blank" rel="noopener">${esc(s.terms)}</a><a href="legal/imprint.html#${o.lang}" target="_blank" rel="noopener">${esc(s.imp)}</a></nav></div></footer>`;
   }
   function bind(host) { const j = $('[data-jump]', host); if (j) j.onclick = () => { const e = $('#shStamps', host); if (e) e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }; }
-  window.KoiShop = { home, bind };
+  window.KoiShop = { home, bind, banner };
   (window.KOI_EXT = window.KOI_EXT || []).push({ init(api) { A = api; strip(); } });
 })();

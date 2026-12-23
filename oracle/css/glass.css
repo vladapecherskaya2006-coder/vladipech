@@ -73,7 +73,7 @@
 .ysugg button,
 input:not([type=checkbox]):not([type=radio]):not([type=range]),
 select,
-textarea){background:linear-gradient(160deg,rgba(255,236,226,.13),rgba(255,236,226,.05))!important;border-color:rgba(255,230,215,.22)!important;color:#fbf1e6}
+textarea){background:linear-gradient(160deg,rgba(255,236,226,.13),rgba(255,236,226,.05))!important;border-color:rgba(255,230,215,.22)!important;color:var(--ink)}
 .sheet :where(#lPlay,
 #onb .obtn,
 .arc,
@@ -116,7 +116,7 @@ textarea){background:linear-gradient(160deg,rgba(255,236,226,.13),rgba(255,236,2
 .wseal,
 .ysugg button:hover,
 details.prac summary h5::after,
-details.src summary){color:#ecd9bd!important}
+details.src summary){color:var(--acc)!important}
 .sheet :where(.ask,
 .askans .aq,
 .olang option,
@@ -125,9 +125,9 @@ details.src summary){color:#ecd9bd!important}
 .reptext b,
 .rok,
 .rtile small,
-.warc span){color:#fbf1e6!important}
+.warc span){color:var(--ink)!important}
 .sheet{
-  --ink:#fbf1e6;--ink2:rgba(251,238,224,.9);--soft:rgba(251,233,215,.74);--muted:rgba(251,233,215,.72);--lacq:#fff4e6;
+  --acc:#ecd9bd;--ok:#c9f0c4;--bad:#ffd0cc;--ink:#fbf1e6;--ink2:rgba(251,238,224,.9);--soft:rgba(251,233,215,.74);--muted:rgba(251,233,215,.72);--lacq:#fff4e6;
   --paper:rgba(255,236,226,.07);--card:rgba(255,236,226,.1);--line:rgba(255,230,215,.18);--line2:rgba(255,222,190,.3);
   color:var(--ink);
   background:linear-gradient(180deg,rgba(120,10,18,.38) 0%,rgba(70,6,12,.46) 60%,rgba(40,4,8,.55) 100%)!important;
@@ -135,14 +135,14 @@ details.src summary){color:#ecd9bd!important}
   border:1px solid rgba(255,230,215,.2);border-bottom:0;
   box-shadow:0 -18px 50px rgba(30,0,4,.35),inset 0 1px 0 rgba(255,255,255,.16)!important}
 .sheet:after{opacity:.12}
-.sheet h2,.sheet .xhero h2{color:#fff4e6}
-.sheet h3{color:#fff4e6}
+.sheet h2,.sheet .xhero h2{color:var(--ink)}
+.sheet h3{color:var(--ink)}
 .sheet p,.sheet li{color:var(--ink2)}
-.sheet a:not(.btn){color:#ecd9bd}
+.sheet a:not(.btn){color:var(--acc)}
 .sheet input:not([type=checkbox]):not([type=radio]):not([type=range]),.sheet textarea,.sheet select{
-  background:rgba(255,236,226,.1)!important;color:#fbf1e6!important;border-color:rgba(255,222,190,.32)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)!important}
-.sheet input::placeholder,.sheet textarea::placeholder{color:rgba(251,233,215,.55)!important}
-.sheet select option{background:#4a0a10;color:#fbf1e6}
+  background:rgba(255,236,226,.1)!important;color:var(--ink)!important;border-color:rgba(255,222,190,.32)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)!important}
+.sheet input::placeholder,.sheet textarea::placeholder{color:var(--soft)!important}
+.sheet select option{background:var(--blk,#4a0a10);color:var(--ink)}
 
 /* ---- surfaces inside sections: cream cards become frosted glass ---- */
 .sheet .card,.sheet details.card,.sheet .lcard:not([class*="k-"]),.sheet .mcard,.sheet .v13prem,.sheet .moonb,
@@ -152,14 +152,14 @@ details.src summary){color:#ecd9bd!important}
   box-shadow:0 12px 30px -12px rgba(30,0,4,.45),inset 0 1px 0 rgba(255,255,255,.1)!important}
 .sheet .pillars .pil.dm{border-color:rgba(236,217,189,.7)!important;box-shadow:0 0 0 1px rgba(236,217,189,.4),0 12px 30px -12px rgba(30,0,4,.45)!important}
 .sheet .chips button:not(.on),.sheet .v13chips button,.sheet .combo>span,.sheet .composer .cbtn{
-  background:rgba(255,236,226,.1)!important;border:1px solid rgba(255,222,190,.3)!important;color:#fbf1e6!important;box-shadow:none!important}
+  background:rgba(255,236,226,.1)!important;border:1px solid rgba(255,222,190,.3)!important;color:var(--ink)!important;box-shadow:none!important}
 .sheet .seg{background:rgba(20,2,4,.28)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)!important}
-.sheet .seg button:not(.on){color:rgba(251,238,224,.85)!important}
-.sheet .dg{background:rgba(255,236,226,.14)!important;color:#fbe9d7!important}
-.sheet .dg-dom,.sheet .dg-exa{background:rgba(120,200,120,.2)!important;color:#c9f0c4!important}
-.sheet .dg-det,.sheet .dg-fal{background:rgba(255,120,120,.2)!important;color:#ffd0cc!important}
+.sheet .seg button:not(.on){color:var(--soft)!important}
+.sheet .dg{background:rgba(255,236,226,.14)!important;color:var(--ink)!important}
+.sheet .dg-dom,.sheet .dg-exa{background:rgba(120,200,120,.2)!important;color:var(--ok)!important}
+.sheet .dg-det,.sheet .dg-fal{background:rgba(255,120,120,.2)!important;color:var(--bad)!important}
 /* red text that sat on cream → warm gold on glass */
-.sheet details.src>summary,.sheet .link,.sheet button.link,.sheet .gtx h4,.sheet dl dt,.sheet .v13tile span{color:#ecd9bd!important}
+.sheet details.src>summary,.sheet .link,.sheet button.link,.sheet .gtx h4,.sheet dl dt,.sheet .v13tile span{color:var(--acc)!important}
 
 /* ---- oracle: clear tap target ---- */
 .oracle-ui .lines{cursor:pointer}
@@ -167,20 +167,20 @@ details.src summary){color:#ecd9bd!important}
   background:linear-gradient(180deg,rgba(195,20,31,.9),rgba(142,12,20,.9));color:#fff3dc;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);animation:ocPulse 2.2s ease-in-out infinite}
 .oracle-ui .ocast:hover{filter:brightness(1.1)}
 @keyframes ocPulse{0%,100%{box-shadow:0 10px 24px -8px rgba(0,0,0,.6),0 0 0 0 rgba(236,217,189,.45)}50%{box-shadow:0 10px 24px -8px rgba(0,0,0,.6),0 0 0 10px rgba(236,217,189,0)}}
-.otop input{background:rgba(255,236,226,.14)!important;color:#fbf1e6!important;border:1px solid rgba(255,222,190,.35)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.otop input::placeholder{color:rgba(251,233,215,.7)}
-.sheet p b,.sheet .reptext b,.sheet li b{color:#fff4e6!important}
-.sheet .three .card b,.sheet .card>b,.sheet div>b[style*="red"],.sheet .card.pl .g,.sheet .tsb h6,.sheet .v13prem-h b,.sheet h5 .pg{color:#ecd9bd!important}
+.otop input{background:rgba(255,236,226,.14)!important;color:var(--ink)!important;border:1px solid rgba(255,222,190,.35)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.otop input::placeholder{color:var(--soft)}
+.sheet p b,.sheet .reptext b,.sheet li b{color:var(--ink)!important}
+.sheet .three .card b,.sheet .card>b,.sheet div>b[style*="red"],.sheet .card.pl .g,.sheet .tsb h6,.sheet .v13prem-h b,.sheet h5 .pg{color:var(--acc)!important}
 .sheet .pil .c{filter:brightness(1.55) saturate(.85)}
-.sheet .how4>div>b{color:#ecd9bd!important}
+.sheet .how4>div>b{color:var(--acc)!important}
 .sheet .how4>div>span{color:var(--ink2)!important}
 
 /* ---- Transurfing: stage dividers ---- */
 .sheet .tsstage{display:flex;align-items:center;gap:12px;margin:26px 2px 12px}
 .sheet .tsstage>span{flex:0 0 42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 "Cormorant Garamond",Georgia,serif;color:#fff3dc;
   background:linear-gradient(180deg,#b0281f,#8f1f18);box-shadow:0 0 0 1px rgba(236,217,189,.6),0 8px 18px -8px rgba(0,0,0,.6)}
-.sheet .tsstage small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(236,217,189,.85)}
-.sheet .tsstage b{display:block;font:700 21px/1.15 "Cormorant Garamond",Georgia,serif;color:#fff4e6}
+.sheet .tsstage small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.sheet .tsstage b{display:block;font:700 21px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--ink)}
 /* oracle line plate → glass */
 .oracle-ui .lines{background:linear-gradient(160deg,rgba(255,236,226,.18),rgba(255,236,226,.07))!important;border:1px solid rgba(255,230,215,.3)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .oracle-ui .ln i{background:#fbf1e6}.oracle-ui .ln.mv i{background:#f2b94b}.oracle-ui .ln.empty i{background:rgba(255,236,226,.2)}
@@ -189,22 +189,22 @@ details.src summary){color:#ecd9bd!important}
 
 /* ---- tarot: choose your own cards from a fan + card back picker ---- */
 .sheet .backpick{margin:6px 0 4px}
-.sheet .backpick>small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(236,217,189,.85);margin:0 0 8px 2px}
+.sheet .backpick>small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 8px 2px}
 .sheet .backpick>div{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
-.sheet .backpick button{flex:0 0 auto;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:rgba(251,233,215,.75);font:500 11.5px/1 Jost,system-ui,sans-serif}
+.sheet .backpick button{flex:0 0 auto;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--soft);font:500 11.5px/1 Jost,system-ui,sans-serif}
 .sheet .backpick button svg{width:46px;height:auto;display:block;border-radius:5px;box-shadow:0 6px 14px -6px rgba(0,0,0,.6);outline:2px solid transparent;outline-offset:2px;transition:transform .2s,outline-color .2s}
 .sheet .backpick button:hover svg{transform:translateY(-2px)}
-.sheet .backpick button.on svg{outline-color:#ecd9bd}
-.sheet .backpick button.on{color:#fff4e6;font-weight:700}
+.sheet .backpick button.on svg{outline-color:var(--red,#ecd9bd)}
+.sheet .backpick button.on{color:var(--ink);font-weight:700}
 .sheet .pickwrap{margin:14px 0 6px;text-align:center}
 .sheet .pslots{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .sheet .pslot{width:58px;aspect-ratio:140/230;border-radius:7px;border:1.5px dashed rgba(236,217,189,.45);position:relative;margin-bottom:16px;background:rgba(255,236,226,.05)}
 .sheet .pslots.n1 .pslot{width:86px}
 .sheet .pslot svg{position:absolute;inset:0;width:100%;height:100%;border-radius:7px;animation:pIn .45s cubic-bezier(.2,1.3,.4,1) both;box-shadow:0 8px 18px -8px rgba(0,0,0,.7)}
-.sheet .pslot small{position:absolute;left:-12px;right:-12px;top:calc(100% + 4px);font-size:10.5px;color:rgba(251,233,215,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .pslot small{position:absolute;left:-12px;right:-12px;top:calc(100% + 4px);font-size:10.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes pIn{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
-.sheet .phint{margin:4px 0 0;color:#fff4e6!important;font:600 15px/1.4 Jost,system-ui,sans-serif}
-.sheet .phint span{display:block;font-weight:500;font-size:12.5px;color:rgba(236,217,189,.85)}
+.sheet .phint{margin:4px 0 0;color:var(--ink)!important;font:600 15px/1.4 Jost,system-ui,sans-serif}
+.sheet .phint span{display:block;font-weight:500;font-size:12.5px;color:var(--acc)}
 .sheet .fan{position:relative;height:200px;margin:4px auto 0;max-width:440px;overflow:visible}
 .sheet .fc{position:absolute;left:50%;bottom:4px;width:58px;margin-left:-29px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 340%;transform:rotate(var(--a));transition:transform .25s cubic-bezier(.2,.7,.2,1),opacity .3s}
 .sheet .fc svg{display:block;width:100%;height:auto;border-radius:6px;box-shadow:-3px 4px 10px rgba(0,0,0,.45)}

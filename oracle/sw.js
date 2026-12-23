@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v27';
+const V = 'koi-oracle-v28';
 const FILES = [
   './',
   'index.html',
@@ -94,7 +94,7 @@ const FILES = [
   'legal/privacy.html',
   'legal/terms.html',
   'css/glass.css',
-  'css/shop.css',
+  'css/shop.css', 'css/stamp.css',
   'js/shop.js',
   'fonts/jost-cyrillic-400-normal.woff2',
   'fonts/jost-cyrillic-500-normal.woff2',
