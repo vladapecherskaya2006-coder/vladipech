@@ -9,7 +9,7 @@
 
   /* ---------- language ---------- */
   const navLang = (navigator.language || 'en').slice(0, 2);
-  let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de' })[navLang] || 'en'); if (!I18N[lang]) lang = 'en';
+  let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de', es: 'es', it: 'it' })[navLang] || 'en'); if (!I18N[lang]) lang = 'en';
   let L = I18N[lang], C, U;
   const t = k => L.ui[k];
   function setLang(l) {
@@ -120,7 +120,13 @@
     }).catch(() => { GEO.p = null; });
     return GEO.p;
   }
+  /* Spanish and Italian names of well-known cities that the city base lists only under other spellings */
+  const CITY_ALIAS = { viena: 'vienna', londres: 'london', londra: 'london', paris: 'paris', parigi: 'paris', berlino: 'berlin', moscu: 'moscow', mosca: 'moscow', 'nueva york': 'new york', praga: 'prague', varsovia: 'warsaw', varsavia: 'warsaw', atenas: 'athens', atene: 'athens', lisboa: 'lisbon', lisbona: 'lisbon', ginebra: 'geneva', ginevra: 'geneva', bruselas: 'brussels', munich: 'munich', 'monaco di baviera': 'munich', colonia: 'cologne', hamburgo: 'hamburg', amburgo: 'hamburg', francfort: 'frankfurt', francoforte: 'frankfurt', salisburgo: 'salzburg', salzburgo: 'salzburg', estambul: 'istanbul', copenhague: 'copenhagen', copenaghen: 'copenhagen', estocolmo: 'stockholm', stoccolma: 'stockholm', barcellona: 'barcelona', siviglia: 'sevilla', valenza: 'valencia', zurigo: 'zurich', kiev: 'kyiv', pekin: 'beijing', pechino: 'beijing', tokio: 'tokyo', 'ciudad de mexico': 'mexico city', 'citta del messico': 'mexico city', turin: 'turin', napoles: 'naples', florencia: 'florence', venecia: 'venice', milan: 'milan', genova: 'genoa' };
   function searchCities(q) {
+    if ((lang === 'es' || lang === 'it') && CITY_ALIAS[q]) { const own = searchCities0(q), al = searchCities0(CITY_ALIAS[q]), k = c => c.label + c.cc + Math.round(c.lat); const seen = new Set(al.map(k)); return al.slice(0, 6).concat(own.filter(c => !seen.has(k(c)))).slice(0, 10); }
+    return searchCities0(q);
+  }
+  function searchCities0(q) {
     const out = [], seen = new Set(), ru = lang === 'ru' || lang === 'uk';
     const push = (label, cc, sub, lat, lon, tz) => { const key = label + cc + Math.round(lat * 10) + Math.round(lon * 10); if (seen.has(key)) return; seen.add(key); out.push({ label, cc, sub, lat, lon, tz }); };
     if (GEO.ready) {

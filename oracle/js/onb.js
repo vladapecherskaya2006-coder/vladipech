@@ -7,7 +7,7 @@
   const lang = () => (document.documentElement.lang || 'en').slice(0, 2);
   const O = () => (UI2[lang()] || UI2.en).onb;
   let slide = 0, el = null;
-  function langSel() { return `<select class="olang" aria-label="language">${[['en', 'EN'], ['ru', 'RU'], ['de', 'DE'], ['uk', 'UK']].map(([v, n]) => `<option value="${v}" ${lang() === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`; }
+  function langSel() { return `<select class="olang" aria-label="language">${[['en', 'EN'], ['ru', 'RU'], ['de', 'DE'], ['uk', 'UK'], ['es', 'ES'], ['it', 'IT']].map(([v, n]) => `<option value="${v}" ${lang() === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`; }
   function render() {
     const o = O(), S = o.slides;
     if (slide < S.length) {

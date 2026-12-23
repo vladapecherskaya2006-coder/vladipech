@@ -183,7 +183,7 @@
     const reg = get('region', 'auto');
     let regName = c => { if (c === 'auto') return s.regionAuto; if (c === 'OTHER') return s.regionOther; try { return new Intl.DisplayNames([lang()], { type: 'region' }).of(c); } catch (e) { return c; } };
     host.innerHTML = `<div class="sheet v13s"><button class="link v13back" data-go3="profile">← ${esc(s.profile)}</button><h2>${esc(s.settings)}</h2>
-      <div class="v13set"><label>${esc(s.language)}<select data-lang>${[['en', 'English'], ['de', 'Deutsch'], ['ru', 'Русский'], ['uk', 'Українська']].map(([v, n]) => `<option value="${v}" ${lang() === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <div class="v13set"><label>${esc(s.language)}<select data-lang>${[['en', 'English'], ['de', 'Deutsch'], ['ru', 'Русский'], ['uk', 'Українська'], ['es', 'Español'], ['it', 'Italiano']].map(([v, n]) => `<option value="${v}" ${lang() === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label>${esc(s.region)}<select data-reg>${K.regions.map(c => `<option value="${c}" ${reg === c ? 'selected' : ''}>${esc(regName(c))}</option>`).join('')}</select></label></div>
       <h3>${esc(s.widgets)}</h3><p class="lead">${esc(s.widgetsLead)}</p>
       <div class="v13wl">${all.map(id => { const on = ord.includes(id), i = ord.indexOf(id); return `<div class="v13w ${on ? 'on' : ''}">
@@ -228,7 +228,7 @@
   /* ---------- home widgets ---------- */
   function widget(id) {
     const s = T();
-    if (id === 'wrapped') return `<button class="tcard v13wd wr" data-v13="wrapped"><div class="v13y">2026</div><div><small>COSMIC WRAPPED</small><b>${esc(s.wrappedCta)}</b><span>${esc(s.wrappedSub)}</span></div></button>`;
+    if (id === 'wrapped') return `<button class="tcard v13wd wr" data-v13="wrapped"><div class="v13y">2026</div><div><small>${({ es: 'RESUMEN CÓSMICO', it: 'RIEPILOGO COSMICO' })[lang()] || 'COSMIC WRAPPED'}</small><b>${esc(s.wrappedCta)}</b><span>${esc(s.wrappedSub)}</span></div></button>`;
     if (id === 'y2027') {
       const an = animalOf(), i = an ? K.animalIdx[an] : 7;
       return `<button class="tcard v13wd" data-v13="y2027">${creatureHTML(an ? i : 7, 'w')}<div><small>${esc(s.goatTitle)}</small><b>${an ? esc(A.L.animals[an][0]) + ' · ' + esc(s.goat[i][0]) : esc(s.y2027Cta)}</b><span>${an ? `<em class="v13st">${stars(K.goatStars[i])}</em>` : esc(s.y2027Sub)}</span></div></button>`;
@@ -343,7 +343,7 @@
     g.strokeStyle = 'rgba(243,215,166,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, 330, 150, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#f7eddf'; g.fillRect(W / 2 - 62, 268, 124, 124); g.strokeStyle = '#b3111b'; g.lineWidth = 6; g.strokeRect(W / 2 - 56, 274, 112, 112);
     g.fillStyle = '#b3111b'; g.font = '700 44px "Noto Serif SC", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('锦鲤', W / 2, 332);
-    g.fillStyle = '#f3c58a'; g.font = '700 30px Manrope, sans-serif'; g.fillText('COSMIC 2026 WRAPPED', W / 2, 560);
+    g.fillStyle = '#f3c58a'; g.font = '700 30px Manrope, sans-serif'; g.fillText(({ es: 'MI RESUMEN CÓSMICO 2026', it: 'IL MIO 2026 COSMICO' })[lang()] || 'COSMIC 2026 WRAPPED', W / 2, 560);
     g.fillStyle = '#f7eddf'; g.font = '600 92px "Cormorant Garamond", Georgia, serif'; g.fillText(D.name || 'Koi Oracle', W / 2, 660);
     const rows = [[w.arcK, `${ROMAN[D.arc]} · ${D.arcName}`], [w.moonK, D.phaseName], [w.horseK, D.animal], [w.cardK, D.cardName], [w.wordK, D.word], [w.goatT, '★'.repeat(D.gs) + '☆'.repeat(5 - D.gs)]];
     rows.forEach(([k, v], j) => {

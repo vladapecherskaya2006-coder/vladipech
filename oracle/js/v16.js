@@ -11,7 +11,13 @@
       wr: ['Твой 2026', 'год в звёздах · 8 слайдов'], y27: ['2027', 'Год Огненной Козы — что он тебе несёт'], ask: 'Спроси Мин Синь', askSub: 'Твоя личная проводница: карты, знаки, сны',
       hubs: { me: 'Всё, что написано о тебе: восточный знак и Четыре столпа, натальная карта, матрица судьбы.', divine: 'Задай вопрос — и вытяни ответ: карты, руны, монеты И Цзин.', path: 'Практики на каждый день: тишина, слово, ритуал, камень, сон.' },
       profile: 'Мой профиль', noUser: 'Создай профиль — и пруд настроится на тебя', make: 'Создать', tap: 'Нажми, чтобы открыть' },
-    en: { signs: 'Signs of the day', day: 'Day', moon: 'Moon', full: 'Full moon', nw: 'New moon', today: 'Today', env: 'Red envelopes', open: 'Open',
+    es: { signs: 'Signos del día', day: 'Día', moon: 'Luna', full: 'Luna llena', nw: 'Luna nueva', today: 'Hoy', env: 'Sobres rojos', open: 'Abrir',
+      wr: ['Tu 2026', 'el año en las estrellas · 8 pantallas'], y27: ['2027', 'Año de la Cabra de Fuego: lo que te trae'], ask: 'Pregunta a Ming Xin', askSub: 'Tu guía personal: cartas, signos, sueños',
+      hubs: { me: 'Todo lo que está escrito sobre ti: tu signo oriental y los Cuatro Pilares, la carta natal y la matriz del destino.', divine: 'Haz una pregunta y saca una respuesta: cartas, runas, monedas del I Ching.', path: 'Prácticas para cada día: silencio, palabras, ritual, piedra, sueño.' },
+      profile: 'Mi perfil', noUser: 'Crea un perfil y el estanque se sintonizará contigo', make: 'Crear', tap: 'Toca para abrir' }, it: { signs: 'Segni del giorno', day: 'Giorno', moon: 'Luna', full: 'Luna piena', nw: 'Luna nuova', today: 'Oggi', env: 'Buste rosse', open: 'Apri',
+      wr: ['Il tuo 2026', 'l\'anno nelle stelle · 8 schermate'], y27: ['2027', 'Anno della Capra di Fuoco: cosa ti porta'], ask: 'Chiedi a Ming Xin', askSub: 'La tua guida personale: carte, segni, sogni',
+      hubs: { me: 'Tutto ciò che è scritto di te: il tuo segno orientale e i Quattro Pilastri, il tema natale, la matrice del destino.', divine: 'Fai una domanda ed estrai una risposta: carte, rune, monete dell\'I Ching.', path: 'Pratiche per ogni giorno: silenzio, parole, rituale, pietra, sonno.' },
+      profile: 'Il mio profilo', noUser: 'Crea un profilo e lo stagno si sintonizzerà con te', make: 'Crea', tap: 'Tocca per aprire' }, en: { signs: 'Signs of the day', day: 'Day', moon: 'Moon', full: 'Full moon', nw: 'New moon', today: 'Today', env: 'Red envelopes', open: 'Open',
       wr: ['Your 2026', 'the year in the stars · 8 slides'], y27: ['2027', 'Year of the Fire Goat — what it brings you'], ask: 'Ask Ming Xin', askSub: 'Your personal guide: cards, signs, dreams',
       hubs: { me: 'Everything written about you: your Eastern sign and Four Pillars, natal chart, destiny matrix.', divine: 'Ask a question — and draw an answer: cards, runes, I Ching coins.', path: 'Practices for every day: silence, words, ritual, stone, sleep.' },
       profile: 'My profile', noUser: 'Create a profile and the pond tunes to you', make: 'Create', tap: 'Tap to open' },
@@ -96,12 +102,12 @@
       return b.pillars.find(p => p.key === 'day');
     } catch (e) { return null; }
   }
-  function loc() { return ({ ru: 'ru-RU', uk: 'uk-UA', de: 'de-AT', en: 'en-GB' })[A.lang] || 'en-GB'; }
+  function loc() { return ({ ru: 'ru-RU', uk: 'uk-UA', de: 'de-AT', es: 'es-ES', it: 'it-IT', en: 'en-GB' })[A.lang] || 'en-GB'; }
   function fdate(d, o) { try { return new Intl.DateTimeFormat(loc(), o).format(d); } catch (e) { return d.toDateString(); } }
 
   const G = {
     ru: { morning: 'Доброе утро', day: 'Добрый день', evening: 'Добрый вечер', night: 'Доброй ночи', openSpread: 'Открыть расклад', sections: 'Разделы', today: 'На сегодня', week: 'Луна на неделю', arrow: 'Открыть' },
-    en: { morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night', openSpread: 'Open a spread', sections: 'Sections', today: 'For today', week: 'Moon this week', arrow: 'Open' },
+    es: { morning: 'Buenos días', day: 'Buenas tardes', evening: 'Buenas noches', night: 'Buenas noches', openSpread: 'Abrir una tirada', sections: 'Secciones', today: 'Para hoy', week: 'La Luna esta semana', arrow: 'Abrir' }, it: { morning: 'Buongiorno', day: 'Buon pomeriggio', evening: 'Buonasera', night: 'Buonanotte', openSpread: 'Apri una stesa', sections: 'Sezioni', today: 'Per oggi', week: 'La Luna questa settimana', arrow: 'Apri' }, en: { morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', night: 'Good night', openSpread: 'Open a spread', sections: 'Sections', today: 'For today', week: 'Moon this week', arrow: 'Open' },
     de: { morning: 'Guten Morgen', day: 'Guten Tag', evening: 'Guten Abend', night: 'Gute Nacht', openSpread: 'Legung öffnen', sections: 'Bereiche', today: 'Für heute', week: 'Mond diese Woche', arrow: 'Öffnen' },
     uk: { morning: 'Доброго ранку', day: 'Добрий день', evening: 'Добрий вечір', night: 'Доброї ночі', openSpread: 'Відкрити розклад', sections: 'Розділи', today: 'На сьогодні', week: 'Місяць на тиждень', arrow: 'Відкрити' }
   };
@@ -167,7 +173,7 @@
 
   /* short "for reflection" note in sections that give readings without one */
   const DISC = { ru: 'Для размышления и вдохновения. Не заменяет совет врача, психолога или юриста.', uk: 'Для роздумів і натхнення. Не замінює поради лікаря, психолога чи юриста.',
-    de: 'Zur Reflexion und Inspiration. Ersetzt keinen ärztlichen, psychologischen oder rechtlichen Rat.', en: 'For reflection and inspiration. Not a substitute for medical, psychological or legal advice.' };
+    de: 'Zur Reflexion und Inspiration. Ersetzt keinen ärztlichen, psychologischen oder rechtlichen Rat.', es: 'Para la reflexión y la inspiración. No sustituye el consejo médico, psicológico ni legal.', it: 'Per riflessione e ispirazione. Non sostituisce il parere di un medico, uno psicologo o un legale.', en: 'For reflection and inspiration. Not a substitute for medical, psychological or legal advice.' };
   function addDisclaimer(v) {
     if (!['runes', 'matrix', 'dreams', 'chat', 'witch', 'ts'].includes(v)) return;
     setTimeout(() => {

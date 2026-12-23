@@ -6,7 +6,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const host = id => document.querySelector(`.view[data-v="${id}"]`);
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  const SPEECH = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', uk: 'uk-UA' };
+  const SPEECH = { ru: 'ru-RU', es: 'es-ES', it: 'it-IT', en: 'en-US', de: 'de-DE', uk: 'uk-UA' };
   const sheet = (id, ch, inner) => `<div class="sheet"><h2>${esc(A.U.sec[id][0])} · ${ch}</h2><p class="lead">${esc(A.U.sec[id][1])}</p>${A.U.contentNote && id !== 'chat' ? `<p class="cnote">${esc(A.U.contentNote)}</p>` : ''}${inner}</div>`;
   const srcBlock = idxs => `<details class="src"><summary>${esc(A.U.sourcesTitle)}</summary><ul>${idxs.map(i => `<li>${esc(A.C.srcList[i])}</li>`).join('')}</ul></details>`;
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
@@ -171,12 +171,15 @@
   }
 
   /* ================= DREAMS ================= */
-  function tokens(text) { return text.toLowerCase().replace(/ё/g, 'е').split(/[^a-zа-яіїєґäöüß'-]+/i).filter(Boolean); }
+  const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0303]/g, '').normalize('NFC').replace(/ё/g, 'е'); /* á→a, ñ→n for Spanish/Italian; й, ї, ä stay */
+  /* word lists: Spanish and Italian readers use only their own list, so short words don't clash with other languages */
+  const wordLangs = () => A.lang === 'es' || A.lang === 'it' ? [CONTENT[A.lang]] : Object.keys(CONTENT).filter(k => k !== 'es' && k !== 'it').map(k => CONTENT[k]);
+  function tokens(text) { return fold(text).split(/[^a-zа-яіїєґäöüß'-]+/i).flatMap(w => /'/.test(w) && (A.lang === 'it') ? w.split("'") : [w]).filter(Boolean); }
   function matchStems(text, stems) {
-    const low = ' ' + text.toLowerCase().replace(/ё/g, 'е') + ' ', toks = tokens(text);
+    const low = ' ' + fold(text) + ' ', toks = tokens(text);
     let first = Infinity;
     for (let st of stems) {
-      st = st.toLowerCase().replace(/ё/g, 'е');
+      st = fold(st);
       if (st.includes(' ')) { const p = low.indexOf(' ' + st); if (p >= 0) first = Math.min(first, p); continue; }
       const exact = st.startsWith('='); if (exact) st = st.slice(1);
       const k = toks.findIndex(w => exact ? w === st : w.startsWith(st));
@@ -186,7 +189,7 @@
   }
   function interpretDream(text, recurring) {
     const C = A.C;
-    const langs = Object.values(CONTENT);
+    const langs = wordLangs();
     const found = C.dreams.map((d, i) => ({ d, at: Math.min(...langs.map(L => L.dreams[i] ? matchStems(text, L.dreams[i][0]) : Infinity)) })).filter(x => x.at < Infinity).sort((a, b) => a.at - b.at).slice(0, 7).map(x => x.d);
     const emos = Object.keys(C.dreamEmotions).filter(k => langs.some(L => L.dreamEmotions[k] && matchStems(text, L.dreamEmotions[k][0]) < Infinity)).map(k => C.dreamEmotions[k][1]);
     return { found, emos, recurring };
@@ -569,7 +572,7 @@
     const h = host('witch'), C = A.C, U = A.U, m = A.moonNow(), g = phaseGroup(m.phase);
     const now = ritualsFor(g, witchCat);
     const nx = nextPhaseChange();
-    const fmt = d => d.toLocaleDateString({ ru: 'ru-RU', en: 'en-GB', de: 'de-DE', uk: 'uk-UA' }[A.lang], { day: 'numeric', month: 'long' });
+    const fmt = d => d.toLocaleDateString({ ru: 'ru-RU', es: 'es-ES', it: 'it-IT', en: 'en-GB', de: 'de-DE', uk: 'uk-UA' }[A.lang], { day: 'numeric', month: 'long' });
     h.innerHTML = sheet('witch', '巫', `<div class="card moonb">${A.moonSVG ? A.moonSVG(m.elong, 54) : ''}<div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(U.moonIn)} ${esc(A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p>${nx ? `<p class="nx">${esc(U.nextPhase)}: ${esc(U.phaseG[nx.group])} · ${esc(fmt(nx.date))}</p>` : ''}</div></div>
       <p class="note">${esc(C.witchIntro)}</p>
       <div class="chips"><button data-c="all" class="${witchCat === 'all' ? 'on' : ''}">${esc(U.all)}</button>${Object.keys(C.witchCats).map(k => `<button data-c="${k}" class="${witchCat === k ? 'on' : ''}">${esc(C.witchCats[k])}</button>`).join('')}</div>
@@ -633,12 +636,12 @@
     } catch (e) { return 'Birth data present but could not compute.'; }
   }
   function sysPrompt() {
-    const m = A.moonNow(), langName = { ru: 'Russian', en: 'English', de: 'German', uk: 'Ukrainian' }[A.lang];
+    const m = A.moonNow(), langName = { ru: 'Russian', es: 'Spanish', it: 'Italian', en: 'English', de: 'German', uk: 'Ukrainian' }[A.lang];
     return `You are Ming Xin (明心, "clear heart"), the personal guide inside the Koi Oracle app by @vladipech.ai — a calm Chinese-inspired koi-pond world. You are warm, wise, precise and grounded.
 Knowledge you draw on: Chinese astrology and BaZi (Four Pillars, Day Master, five elements); Western astrology (tropical, Placidus); the Destiny Matrix by Natalia Ladini (22 arcana energies); Rider-Waite-Smith tarot; Elder Futhark runes (rune poems); I Ching (King Wen); dream interpretation following John Kehoe's "Mind Power" chapter on dreams (the dream is always about the dreamer, symbols are not literal, the feeling is the key, recurring dreams carry a message until understood, set an intention before sleep); Vadim Zeland's Reality Transurfing (importance, pendulums, slides, outer intention, coordination of intention, frailing, mirror of the world, Tufti's braid); meditation and breathing; affirmations in Kehoe's style (present tense, positive); gentle folk intention rituals (never anything that targets another person's will); minerals (state real geology — formula, Mohs hardness — and label energy properties as tradition).
 How you answer: in ${langName}. Be concrete, not generic: name the symbols you use and explain the logic of each interpretation (why this card/rune/symbol means this for THIS question). 120–250 words unless the user asks for more. Use short paragraphs, light **bold**, no headings. End with one gentle next step or one clarifying question.
 When the user wants a reading, ALWAYS call the tool (draw_tarot, cast_runes, cast_iching) — never invent a draw. For dreams, call dream_symbols with the dream text to ground the reading, then go deeper than the dictionary. If a photo is attached, describe what you see and interpret it within the chosen topic (palms, spreads, crystals, signs); if unsure what a stone is, say so.
-Boundaries: present esoteric content as tools for reflection, not facts. No medical, legal or investment certainty — suggest a professional for health, legal or money decisions. Never predict death, illness or disaster. If the user mentions self-harm, suicide or acute crisis: stop the reading, respond with care, and point to help (Austria: Telefonseelsorge 142, emergency 112, or local services).
+Boundaries: present esoteric content as tools for reflection, not facts. No medical, legal or investment certainty — suggest a professional for health, legal or money decisions. Never predict death, illness or disaster. If the user mentions self-harm, suicide or acute crisis: stop the reading, respond with care, and point to help (Austria: Telefonseelsorge 142; Spain: 024; Italy: Telefono Amico 02 2327 2327; emergency 112; or local services).
 User profile: ${profileText()}
 Moon now: ${I18N.en.signs[m.sign][0]}, phase ${CONTENT.en.moonPhases[m.phase]} (${m.illum}% lit). Today: ${new Date().toISOString().slice(0, 10)}.
 Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
@@ -667,23 +670,23 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
     if (Object.values(CONTENT).some(L => L.chat.crisisWords.some(w => low.includes(w)))) return CH.crisis || CONTENT.en.chat.crisis;
     let topic = chatTopic;
     if (topic === 'general') {
-      if (/сон|снил|сни|dream|traum|сонн|наснил/.test(low)) topic = 'dream';
-      else if (/деньг|денег|доход|заработ|финанс|богат|работ|money|income|job|career|geld|грош|робот/.test(low)) topic = 'money';
-      else if (/любов|любв|любим|отношен|парн|девуш|муж|жена|love|relationship|partner|boyfriend|girlfriend|liebe|кохан|стосун/.test(low)) topic = 'love';
-      else if (Object.values(CONTENT).some(L => Object.values(L.chat.feelWords).some(v => v[0].some(w => low.includes(w))))) topic = 'feel';
+      if (/сон|снил|сни|dream|traum|сонн|наснил|soñ|sueño|sogn/.test(low)) topic = 'dream';
+      else if (/деньг|денег|доход|заработ|финанс|богат|работ|money|income|job|career|geld|грош|робот|dinero|trabaj|ingres|negocio|denaro|soldi|lavor|guadagn|affari/.test(low)) topic = 'money';
+      else if (/любов|любв|любим|отношен|парн|девуш|муж|жена|love|relationship|partner|boyfriend|girlfriend|liebe|кохан|стосун|\bamor|pareja|relaci[oó]n|novi[oa]|marido|esposa|innamor|relazion|fidanzat|marito|moglie/.test(low)) topic = 'love';
+      else if (wordLangs().some(L => Object.values(L.chat.feelWords).some(v => v[0].some(w => low.includes(w))))) topic = 'feel';
     }
     let out = hadImg ? (CH.photoOffline || CONTENT.en.chat.photoOffline) + '\n\n' : '';
     const fmtCards = (arr, labels) => arr.map((d, i) => { const c = A.DECK[d.idx]; return `**${labels ? labels[i] + ' — ' : ''}${A.cardName(c)}${d.rev ? ' (' + U.reversed + ')' : ''}.** ${A.cardMeaning(c, d.rev)}`; }).join('\n\n');
     const m = A.moonNow();
     switch (topic) {
-      case 'dream': return out + (text.length < 12 ? C.dreamIntro : dreamText(interpretDream(text, /снова|опять|повтор|again|recurr|wieder/.test(low))));
+      case 'dream': return out + (text.length < 12 ? C.dreamIntro : dreamText(interpretDream(text, /снова|опять|повтор|again|recurr|wieder|otra vez|de nuevo|repit|ancora|di nuovo|ripet|ricorrent/.test(low))));
       case 'tarot': return out + fmtCards(A.drawCards(3), A.L.ui.positions) + '\n\n' + (CH.askNext || '');
       case 'runes': { const rs = castRunes(3), lab = C.runeSpreads.three.split(': ')[1].split(' · ');
         return out + rs.map((r, i) => { const x = runeText(r); return `**${lab[i]} — ${x.glyph} ${x.name}${x.rev ? ' (' + U.reversed + ')' : ''}.** ${x.text}\n${U.advice}: ${x.advice}`; }).join('\n\n'); }
       case 'iching': { const r = ichingCast(); return out + `**${r.n1} · ${A.L.hex[r.n1 - 1][0]}.** ${A.L.hex[r.n1 - 1][1]}` + (r.n2 ? `\n\n${A.L.ui.moving}: ${r.mv.join(', ')}\n**${A.L.ui.becoming}: ${r.n2} · ${A.L.hex[r.n2 - 1][0]}.** ${A.L.hex[r.n2 - 1][1]}` : '\n\n' + A.L.ui.noMoving); }
       case 'money': { const w = pick(ritualsFor(phaseGroup(m.phase), 'money')); return out + CH.money.replace('{aff}', pick(C.affirmations.money)).replace('{ritual}', w[1]).replace('{moon}', C.moonPhases[m.phase] + ': ' + C.moonAdvice[m.phase]); }
       case 'love': { const w = pick(ritualsFor(phaseGroup(m.phase), 'love')); return out + CH.love.replace('{aff}', pick(C.affirmations.love)).replace('{ritual}', w[1]); }
-      case 'feel': { const fw = CH.feelWords || CONTENT.en.chat.feelWords; const hk = Object.keys(fw).find(k => Object.values(CONTENT).some(L => L.chat.feelWords[k][0].some(w => low.includes(w)))) || 'anxiety'; const hit = fw[hk];
+      case 'feel': { const fw = CH.feelWords || CONTENT.en.chat.feelWords; const hk = Object.keys(fw).find(k => wordLangs().some(L => L.chat.feelWords[k][0].some(w => low.includes(w)))) || 'anxiety'; const hit = fw[hk];
         return out + hit[1] + '\n\n«' + pick(C.affirmations.calm) + '»'; }
       case 'chart': {
         if (!A.birth) return out + A.U.birthNeeded;

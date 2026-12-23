@@ -7,12 +7,60 @@
   const get = (k, d) => { try { const v = localStorage.getItem('koi:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem('koi:' + k, JSON.stringify(v)); } catch (e) { } };
   const APP_URL = 'https://vladapecherskaya2006-coder.github.io/vladipech/oracle/';
-  const LANGS = [['en', 'English', 'Language'], ['ru', 'Русский', 'Язык'], ['de', 'Deutsch', 'Sprache'], ['uk', 'Українська', 'Мова']];
+  const LANGS = [['en', 'English', 'Language'], ['ru', 'Русский', 'Язык'], ['de', 'Deutsch', 'Sprache'], ['uk', 'Українська', 'Мова'], ['es', 'Español', 'Idioma'], ['it', 'Italiano', 'Lingua']];
   const lang = () => { const l = (window.__koi && window.__koi.lang) || (document.documentElement.lang || 'en').slice(0, 2); return R[l] ? l : 'en'; };
 
   /* ---------- texts ---------- */
   const R = {
-    en: {
+    es: {
+      langTitle: 'Elige tu idioma', langLead: 'Toda la app, tus lecturas y nuestros correos hablarán en este idioma.', region: 'País / región', regionNone: 'Elegir…', cont: 'Continuar', back: 'Atrás', step: 'Paso {a} de {b}',
+      aboutTitle: 'Cuéntales a los Koi sobre ti', aboutLead: 'Con esto, la app adapta a ti el horóscopo, las cartas y las prácticas.',
+      first: 'Nombre', firstPh: 'Tu nombre', last: 'Apellido', lastPh: 'Tu apellido', birth: 'Fecha de nacimiento', day: 'Día', month: 'Mes', year: 'Año',
+      time: 'Hora de nacimiento', noTime: 'No sé la hora', city: 'Lugar de nacimiento', cityPh: 'Empieza a escribir una ciudad…', cityHint: 'Opcional: se necesita para una carta natal exacta. Puedes añadir este dato después.',
+      signsTitle: 'Tus signos', western: 'Signo del zodiaco', chinese: 'Signo chino', elem: 'elemento', tune: 'El estanque se sintoniza contigo: la carta del día, el horóscopo y las meditaciones serán personales.',
+      errFirst: 'Escribe tu nombre.', errDate: 'Indica tu fecha de nacimiento completa.', errFuture: 'Esta fecha está en el futuro.',
+      mailTitle: 'Confirma tu correo', mailLead: 'Te enviaremos un código de 6 cifras: así solo tú podrás entrar en tu perfil.', email: 'Correo electrónico', emailPh: 'tu@ejemplo.com',
+      consent: 'Acepto que mi perfil se guarde en este dispositivo y que Koi Oracle me envíe correos para iniciar sesión.', sendCode: 'Enviar código',
+      errEmail: 'Esto no parece un correo electrónico real.', errConsent: 'Acepta las condiciones para que podamos enviarte el código.', typo: '¿Querías decir {s}?', disposable: 'No se permiten correos temporales: usa tu correo real.',
+      codeTitle: 'Introduce el código', codeLead: 'Hemos enviado un código de 6 cifras a {email}. Revisa la bandeja de entrada y la carpeta de spam.', verify: 'Confirmar', resendIn: 'Reenviar en {s} s', resend: 'Reenviar el código', changeMail: 'Cambiar el correo',
+      errCode: 'Código incorrecto. Intentos restantes: {n}.', errExpired: 'El código ha caducado. Pide uno nuevo.', errTries: 'Demasiados intentos. Pide un código nuevo.', sending: 'Enviando…', sent: 'Código enviado ✓',
+      sendFail: 'No pudimos enviar el correo. Revisa la dirección e inténtalo de nuevo.', testMode: 'Modo de prueba: el servicio de correo aún no está conectado. Tu código: {code}',
+      verified: 'Correo confirmado', welTitle: '¡Gracias, {name}!', welText: 'Tu perfil está listo y una carta de bienvenida va camino de {email}. Que este estanque tranquilo te traiga claridad y, paso a paso, iluminación.', welBtn: 'Entrar en el estanque', notif: 'Activar las notificaciones',
+      privacy: 'Tu perfil se queda en este dispositivo. Tu correo solo se usa para enviarte el código y nuestras cartas.',
+      mail: {
+        codeSubj: 'Tu código de Koi Oracle: {code}', codePre: 'Dentro está tu código de confirmación.', codeH: 'Confirma tu correo', codeP: '{name}, introduce este código en Koi Oracle para completar el registro:',
+        codeNote: 'El código es válido durante 10 minutos. Si recibiste este correo por error, ignóralo.',
+        welSubj: 'Koi Oracle te da la bienvenida, {name}', welPre: 'Gracias por elegir Koi Oracle.', welH: 'El estanque te da la bienvenida, {name}',
+        welP1: 'Gracias por elegir Koi Oracle. Lo creamos como un lugar tranquilo donde se encuentran la sabiduría de Oriente y las estrellas de Occidente, y ahora también es tuyo.',
+        welP2: 'Deseamos de corazón que con Koi Oracle encuentres respuestas, calma interior y, paso a paso, tu propia iluminación.',
+        signs: 'Tus signos', tryH: 'Por dónde empezar', tryList: ['Saca tu carta del día en el Tarot Koi', 'Lee tu horóscopo chino y los Cuatro Pilares', 'Duérmete con una meditación guiada'],
+        cta: 'Abrir Koi Oracle', bye: 'Con cariño,', team: 'el equipo de Koi Oracle', foot: 'Recibes este correo porque esta dirección se usó para registrarse en Koi Oracle.'
+      }
+    }, it: {
+      langTitle: 'Scegli la tua lingua', langLead: 'Tutta l\'app, le tue letture e le nostre e-mail parleranno questa lingua.', region: 'Paese / regione', regionNone: 'Scegli…', cont: 'Continua', back: 'Indietro', step: 'Passo {a} di {b}',
+      aboutTitle: 'Racconta ai Koi di te', aboutLead: 'Con questi dati l\'app adatta a te oroscopo, carte e pratiche.',
+      first: 'Nome', firstPh: 'Il tuo nome', last: 'Cognome', lastPh: 'Il tuo cognome', birth: 'Data di nascita', day: 'Giorno', month: 'Mese', year: 'Anno',
+      time: 'Ora di nascita', noTime: 'Non conosco l\'ora', city: 'Luogo di nascita', cityPh: 'Inizia a scrivere una città…', cityHint: 'Facoltativo: serve per un tema natale esatto. Puoi aggiungere questo dato più tardi.',
+      signsTitle: 'I tuoi segni', western: 'Segno zodiacale', chinese: 'Segno cinese', elem: 'elemento', tune: 'Lo stagno si sintonizza con te: carta del giorno, oroscopo e meditazioni saranno personali.',
+      errFirst: 'Scrivi il tuo nome.', errDate: 'Indica la tua data di nascita completa.', errFuture: 'Questa data è nel futuro.',
+      mailTitle: 'Conferma la tua e-mail', mailLead: 'Ti invieremo un codice di 6 cifre: così solo tu potrai entrare nel tuo profilo.', email: 'E-mail', emailPh: 'tu@esempio.com',
+      consent: 'Accetto che il mio profilo sia salvato su questo dispositivo e che Koi Oracle mi invii e-mail per l\'accesso.', sendCode: 'Invia codice',
+      errEmail: 'Questo non sembra un indirizzo e-mail reale.', errConsent: 'Dai il consenso, così possiamo inviarti il codice.', typo: 'Intendevi {s}?', disposable: 'Le caselle temporanee non sono ammesse: usa la tua e-mail reale.',
+      codeTitle: 'Inserisci il codice', codeLead: 'Abbiamo inviato un codice di 6 cifre a {email}. Controlla la posta in arrivo e lo spam.', verify: 'Conferma', resendIn: 'Invia di nuovo tra {s} s', resend: 'Invia di nuovo il codice', changeMail: 'Cambia e-mail',
+      errCode: 'Codice errato. Tentativi rimasti: {n}.', errExpired: 'Il codice è scaduto. Richiedine uno nuovo.', errTries: 'Troppi tentativi. Richiedi un nuovo codice.', sending: 'Invio in corso…', sent: 'Codice inviato ✓',
+      sendFail: 'Non siamo riusciti a inviare l\'e-mail. Controlla l\'indirizzo e riprova.', testMode: 'Modalità di prova: il servizio e-mail non è ancora collegato. Il tuo codice: {code}',
+      verified: 'E-mail confermata', welTitle: 'Grazie, {name}!', welText: 'Il tuo profilo è pronto e una lettera di benvenuto è in viaggio verso {email}. Che questo stagno tranquillo ti porti chiarezza e, passo dopo passo, illuminazione.', welBtn: 'Entra nello stagno', notif: 'Attiva le notifiche',
+      privacy: 'Il tuo profilo resta su questo dispositivo. La tua e-mail serve solo per inviarti il codice e le nostre lettere.',
+      mail: {
+        codeSubj: 'Il tuo codice Koi Oracle: {code}', codePre: 'All\'interno trovi il tuo codice di conferma.', codeH: 'Conferma la tua e-mail', codeP: '{name}, inserisci questo codice in Koi Oracle per completare la registrazione:',
+        codeNote: 'Il codice è valido per 10 minuti. Se hai ricevuto questa e-mail per errore, ignorala.',
+        welSubj: 'Koi Oracle ti dà il benvenuto, {name}', welPre: 'Grazie per aver scelto Koi Oracle.', welH: 'Lo stagno ti dà il benvenuto, {name}',
+        welP1: 'Grazie per aver scelto Koi Oracle. Lo abbiamo creato come un luogo tranquillo dove si incontrano la saggezza d\'Oriente e le stelle d\'Occidente, e ora è anche tuo.',
+        welP2: 'Speriamo di cuore che con Koi Oracle tu trovi risposte, calma interiore e, passo dopo passo, la tua illuminazione.',
+        signs: 'I tuoi segni', tryH: 'Da dove cominciare', tryList: ['Estrai la tua carta del giorno nei Tarocchi Koi', 'Leggi il tuo oroscopo cinese e i Quattro Pilastri', 'Addormentati con una meditazione guidata'],
+        cta: 'Apri Koi Oracle', bye: 'Con affetto,', team: 'il team di Koi Oracle', foot: 'Ricevi questa e-mail perché questo indirizzo è stato usato per registrarsi a Koi Oracle.'
+      }
+    }, en: {
       langTitle: 'Choose your language', langLead: 'The whole app, your readings and our e-mails will speak this language.', region: 'Country / region', regionNone: 'Choose…', cont: 'Continue', back: 'Back', step: 'Step {a} of {b}',
       aboutTitle: 'Tell the Koi about you', aboutLead: 'From this, the app tunes your horoscope, cards and practices to you.',
       first: 'First name', firstPh: 'Your name', last: 'Last name', lastPh: 'Your surname', birth: 'Date of birth', day: 'Day', month: 'Month', year: 'Year',
@@ -114,7 +162,13 @@
     }
   };
   const R2 = {
-    en: { haveAcc: 'I already have a profile — sign in', loginTitle: 'Welcome back', loginLead: 'Enter the e-mail you signed up with — we’ll send a code to sign you in.', loginBtn: 'Send code',
+    es: { haveAcc: 'Ya tengo un perfil: entrar', loginTitle: 'Qué bueno verte de nuevo', loginLead: 'Escribe el correo con el que te registraste y te enviaremos un código para entrar.', loginBtn: 'Enviar código',
+      noProfile: 'Correo confirmado. En este dispositivo aún no hay un perfil con esta dirección: complétalo una vez, tarda un minuto.', welBack: '¡Qué bueno verte de nuevo, {name}!',
+      fallback: 'Ahora mismo no se pudo entregar la carta ({why}). Para que no te quedes a medias, aquí tienes tu código:', whyBlocked: 'el servicio de correo no está disponible desde esta vista previa', whyHttp: 'el servicio de correo respondió con el error {s}',
+      newHere: '¿Primera vez aquí? Crea un perfil', welNoMail: 'Tu perfil está listo. Que este estanque tranquilo te traiga claridad y, paso a paso, iluminación.', timeHint: 'Formato de 24 horas' }, it: { haveAcc: 'Ho già un profilo: accedi', loginTitle: 'Che bello rivederti', loginLead: 'Scrivi l\'e-mail con cui ti sei registrato: ti invieremo un codice per accedere.', loginBtn: 'Invia codice',
+      noProfile: 'E-mail confermata. Su questo dispositivo non c\'è ancora un profilo con questo indirizzo: compilalo una volta, ci vuole un minuto.', welBack: 'Che bello rivederti, {name}!',
+      fallback: 'In questo momento la lettera non può essere consegnata ({why}). Per non bloccarti, ecco il tuo codice:', whyBlocked: 'il servizio e-mail non è raggiungibile da questa anteprima', whyHttp: 'il servizio e-mail ha risposto con l\'errore {s}',
+      newHere: 'Prima volta qui? Crea un profilo', welNoMail: 'Il tuo profilo è pronto. Che questo stagno tranquillo ti porti chiarezza e, passo dopo passo, illuminazione.', timeHint: 'Formato 24 ore' }, en: { haveAcc: 'I already have a profile — sign in', loginTitle: 'Welcome back', loginLead: 'Enter the e-mail you signed up with — we’ll send a code to sign you in.', loginBtn: 'Send code',
       noProfile: 'E-mail confirmed. There’s no profile with this address on this device yet — fill it in once, it takes a minute.', welBack: 'Welcome back, {name}!',
       fallback: 'The letter could not be delivered right now ({why}). So you don’t get stuck, here is your code:', whyBlocked: 'the mail service can’t be reached from this preview', whyHttp: 'the mail service replied with error {s}',
       newHere: 'New here? Create a profile', welNoMail: 'Your profile is ready. May this quiet pond bring you clarity — and, step by step, enlightenment.', timeHint: '24-hour format' },
@@ -339,7 +393,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
-      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang() === 'uk' ? 'en' : lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Privacy Policy', de: 'Datenschutzerklärung', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a></p></form>`;
+      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang() === 'uk' ? 'en' : lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Privacy Policy', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a></p></form>`;
     const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = inp.value.trim().toLowerCase(), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };

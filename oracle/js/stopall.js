@@ -45,7 +45,7 @@
     paint();
   }
 
-  const LBL = { ru: 'Остановить звук', uk: 'Зупинити звук', de: 'Ton stoppen', en: 'Stop sound' };
+  const LBL = { ru: 'Остановить звук', uk: 'Зупинити звук', de: 'Ton stoppen', es: 'Parar el sonido', it: 'Ferma il suono', en: 'Stop sound' };
   let btn = null;
   function ensureBtn() {
     if (btn && btn.isConnected) return btn;

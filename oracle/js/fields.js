@@ -87,7 +87,7 @@
     ru: { date: 'ДД.ММ.ГГГГ', time: 'ЧЧ:ММ', dHint: 'Например, 13.03.1995', tHint: '24 часа, например 13:30', errTime: 'Время — от 00:00 до 23:59, например 13:30.', errDate: 'Напиши дату полностью: день.месяц.год, например 13.03.1995.' },
     uk: { date: 'ДД.ММ.РРРР', time: 'ГГ:ХХ', dHint: 'Наприклад, 13.03.1995', tHint: '24 години, наприклад 13:30', errTime: 'Час — від 00:00 до 23:59, наприклад 13:30.', errDate: 'Напиши дату повністю: день.місяць.рік, наприклад 13.03.1995.' },
     de: { date: 'TT.MM.JJJJ', time: 'HH:MM', dHint: 'Zum Beispiel 13.03.1995', tHint: '24 Stunden, z. B. 13:30', errTime: 'Uhrzeit von 00:00 bis 23:59, z. B. 13:30.', errDate: 'Schreib das volle Datum: Tag.Monat.Jahr, z. B. 13.03.1995.' },
-    en: { date: 'DD.MM.YYYY', time: 'HH:MM', dHint: 'For example 13.03.1995', tHint: '24-hour, e.g. 13:30', errTime: 'Time from 00:00 to 23:59, e.g. 13:30.', errDate: 'Write the full date: day.month.year, e.g. 13.03.1995.' }
+    es: { date: 'DD.MM.AAAA', time: 'HH:MM', dHint: 'Por ejemplo, 13.03.1995', tHint: '24 horas, p. ej. 13:30', errTime: 'Hora de 00:00 a 23:59, p. ej. 13:30.', errDate: 'Escribe la fecha completa: día.mes.año, p. ej. 13.03.1995.' }, it: { date: 'GG.MM.AAAA', time: 'OO:MM', dHint: 'Per esempio 13.03.1995', tHint: '24 ore, es. 13:30', errTime: 'Ora da 00:00 a 23:59, es. 13:30.', errDate: 'Scrivi la data completa: giorno.mese.anno, es. 13.03.1995.' }, en: { date: 'DD.MM.YYYY', time: 'HH:MM', dHint: 'For example 13.03.1995', tHint: '24-hour, e.g. 13:30', errTime: 'Time from 00:00 to 23:59, e.g. 13:30.', errDate: 'Write the full date: day.month.year, e.g. 13.03.1995.' }
   };
   const ph = l => PH[l] || PH.en;
 
