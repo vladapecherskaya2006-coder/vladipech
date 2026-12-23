@@ -1,6 +1,6 @@
 /* Koi Oracle legal pages: show the reader's language (from the link, the app setting, or the browser) */
 (function () {
-  var L = ['ru', 'en', 'de', 'es', 'it'];
+  var L = ['ru', 'en', 'uk', 'de', 'es', 'it'];
   function pick() {
     var h = (location.hash || '').replace('#', '');
     if (L.indexOf(h) >= 0) return h;

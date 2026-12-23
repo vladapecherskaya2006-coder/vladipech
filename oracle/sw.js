@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v18';
+const V = 'koi-oracle-v19';
 const FILES = [
   './',
   'index.html',
@@ -31,6 +31,8 @@ const FILES = [
   'js/i18n_uk.js',
   'js/lang_es.js',
   'js/lang_it.js',
+  'js/lang_de.js',
+  'js/lang_uk.js',
   'js/matrix_en.js',
   'js/matrix_ru.js',
   'js/med2_en.js',

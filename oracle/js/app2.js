@@ -107,7 +107,7 @@
   function matrixReport(M, y, mo, d) {
     const C = A.C, R = C.mrep, U = A.U; if (!R) return '';
     const fill = (tpl, o) => tpl.replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? o[k] : m);
-    const o = {}; for (const k in M) { o[k] = M[k]; o[k + '_n'] = arcName(M[k]); const ar = C.arcana[M[k]], lc = t2 => t2 ? t2.charAt(0).toLowerCase() + t2.slice(1) : t2, strip = t2 => t2.replace(/^[^:]{2,30}:\s*/, ''); o[k + '_plus'] = lc(strip(ar[0])).replace(/\.$/, ''); o[k + '_Plus'] = strip(ar[0]).replace(/^./, c => c.toUpperCase()).replace(/\.$/, ''); o[k + '_minus'] = lc(ar[1]); o[k + '_money'] = lc(ar[2]); o[k + '_love'] = ar[3]; o[k + '_work'] = C.arcanaWork[M[k]]; }
+    const o = {}; for (const k in M) { o[k] = M[k]; o[k + '_n'] = arcName(M[k]); const ar = C.arcana[M[k]], lc = t2 => t2 && A.lang !== 'de' ? t2.charAt(0).toLowerCase() + t2.slice(1) : t2, strip = t2 => t2.replace(/^[^:]{2,30}:\s*/, ''); o[k + '_plus'] = lc(strip(ar[0])).replace(/\.$/, ''); o[k + '_Plus'] = strip(ar[0]).replace(/^./, c => c.toUpperCase()).replace(/\.$/, ''); o[k + '_minus'] = lc(ar[1]); o[k + '_money'] = lc(ar[2]); o[k + '_love'] = ar[3]; o[k + '_work'] = C.arcanaWork[M[k]]; }
     const md2 = t2 => esc(t2).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
     const para = (title, body, open) => `<details class="card prac repch" ${open ? 'open' : ''}><summary><h5>${esc(title)}</h5></summary><div class="reptext">${md2(body)}</div></details>`;
     let out = `<div class="report"><h3>✦ ${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>`;
@@ -120,7 +120,7 @@
     const AGES = [['A', 0], ['F', 10], ['B', 20], ['G', 30], ['C', 40], ['H', 50], ['D', 60], ['I', 70]];
     const now = new Date(); let age = now.getFullYear() - y; if (now.getMonth() + 1 < mo || (now.getMonth() + 1 === mo && now.getDate() < d)) age--;
     let idx = Math.min(7, Math.max(0, Math.floor(age / 10)));
-    const [ck, cf] = AGES[idx], nx = AGES[idx + 1], stripA = t2 => t2.replace(/^[^:]{2,30}:\s*/, '').replace(/^./, c => c.toLowerCase()).replace(/\.$/, '');
+    const [ck, cf] = AGES[idx], nx = AGES[idx + 1], stripA = t2 => t2.replace(/^[^:]{2,30}:\s*/, '').replace(/^./, c => A.lang === 'de' ? c : c.toLowerCase()).replace(/\.$/, '');
     let nowTxt = fill(R.nowLead, { age: C.yearsWord ? C.yearsWord(Math.max(0, age)) : age }) + '\n\n' + fill(R.nowCur, { n: M[ck], nm: arcName(M[ck]), from: cf, to: cf + 10, plus: stripA(C.arcana[M[ck]][0]), work: C.arcanaWork[M[ck]] });
     if (nx) nowTxt += '\n\n' + fill(R.nowNext, { from: nx[1], n: M[nx[0]], nm: arcName(M[nx[0]]), plus: stripA(C.arcana[M[nx[0]]][0]) });
     nowTxt += '\n\n' + fill(R.ages, { list: AGES.map(([k, a]) => a + ' — ' + M[k] + ' (' + arcName(M[k]) + ')').join('; ') }) + '\n\n' + R.close;
@@ -172,9 +172,10 @@
 
   /* ================= DREAMS ================= */
   const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300\u0301\u0303]/g, '').normalize('NFC').replace(/ё/g, 'е'); /* á→a, ñ→n for Spanish/Italian; й, ї, ä stay */
-  /* word lists: Spanish and Italian readers use only their own list, so short words don't clash with other languages */
-  const wordLangs = () => A.lang === 'es' || A.lang === 'it' ? [CONTENT[A.lang]] : Object.keys(CONTENT).filter(k => k !== 'es' && k !== 'it').map(k => CONTENT[k]);
-  function tokens(text) { return fold(text).split(/[^a-zа-яіїєґäöüß'-]+/i).flatMap(w => /'/.test(w) && (A.lang === 'it') ? w.split("'") : [w]).filter(Boolean); }
+  /* word lists: each reader uses their own list, so short words don't clash (German "war" is not English "war");
+     Russian and English share theirs, and Ukrainian readers may also write in Russian (ы, э, ё, ъ give it away) */
+  const wordLangs = text => (A.lang === 'ru' || A.lang === 'en' ? ['ru', 'en'] : A.lang === 'uk' && /[ыэёъ]/i.test(text || '') ? ['uk', 'ru'] : [CONTENT[A.lang] ? A.lang : 'en']).map(k => CONTENT[k]);
+  function tokens(text) { return fold(A.lang === 'uk' ? String(text).replace(/['’ʼ]/g, '') : text).split(/[^a-zа-яіїєґäöüß'-]+/i).flatMap(w => /'/.test(w) && (A.lang === 'it') ? w.split("'") : [w]).filter(Boolean); }
   function matchStems(text, stems) {
     const low = ' ' + fold(text) + ' ', toks = tokens(text);
     let first = Infinity;
@@ -189,7 +190,7 @@
   }
   function interpretDream(text, recurring) {
     const C = A.C;
-    const langs = wordLangs();
+    const langs = wordLangs(text);
     const found = C.dreams.map((d, i) => ({ d, at: Math.min(...langs.map(L => L.dreams[i] ? matchStems(text, L.dreams[i][0]) : Infinity)) })).filter(x => x.at < Infinity).sort((a, b) => a.at - b.at).slice(0, 7).map(x => x.d);
     const emos = Object.keys(C.dreamEmotions).filter(k => langs.some(L => L.dreamEmotions[k] && matchStems(text, L.dreamEmotions[k][0]) < Infinity)).map(k => C.dreamEmotions[k][1]);
     return { found, emos, recurring };
@@ -198,7 +199,7 @@
     const U = A.U, C = A.C;
     if (!res.found.length && !res.emos.length) return `<div class="card">${esc(C.dreamNoMatch)}</div>`;
     let s = '';
-    if (res.found.length) s += `<div class="card sum"><h5>${esc(U.overall)}</h5><p>${esc(U.dreamSum.replace('{list}', res.found.map(d => d[1].toLowerCase()).join(', ')))}</p></div>`;
+    if (res.found.length) s += `<div class="card sum"><h5>${esc(U.overall)}</h5><p>${esc(U.dreamSum.replace('{list}', res.found.map(d => A.lang === 'de' ? d[1] : d[1].toLowerCase()).join(', ')))}</p></div>`;
     if (res.emos.length) s += `<div class="card"><h5>${esc(U.feelKey)}</h5>${res.emos.map(e => `<p>${esc(e)}</p>`).join('')}</div>`;
     if (res.found.length) s += `<h3>${esc(U.symbols)}</h3>` + res.found.map(d => `<div class="card dsym"><h5>${esc(d[1])}</h5><p>${esc(d[2])}</p><p><b>${esc(U.logic)}:</b> ${esc(d[3])}</p><p class="ask"><b>${esc(U.askYou)}:</b> ${esc(d[4])}</p></div>`).join('');
     s += `<div class="card act"><h5>${esc(U.action)}</h5>${res.recurring ? `<p><b>${esc(U.recurring)}.</b></p>` : ''}<p>${esc(U.dreamAction)}</p></div>`;
@@ -207,7 +208,7 @@
   function dreamText(res) {
     const U = A.U, C = A.C;
     if (!res.found.length && !res.emos.length) return C.dreamNoMatch;
-    let s = res.found.length ? U.dreamSum.replace('{list}', res.found.map(d => d[1].toLowerCase()).join(', ')) + '\n\n' : '';
+    let s = res.found.length ? U.dreamSum.replace('{list}', res.found.map(d => A.lang === 'de' ? d[1] : d[1].toLowerCase()).join(', ')) + '\n\n' : '';
     res.emos.forEach(e => s += '**' + U.feelKey + '.** ' + e + '\n\n');
     res.found.forEach(d => s += `**${d[1]}.** ${d[2]}\n${U.logic}: ${d[3]}\n${U.askYou}: ${d[4]}\n\n`);
     return s + '**' + U.action + '.** ' + U.dreamAction;
@@ -573,7 +574,7 @@
     const now = ritualsFor(g, witchCat);
     const nx = nextPhaseChange();
     const fmt = d => d.toLocaleDateString({ ru: 'ru-RU', es: 'es-ES', it: 'it-IT', en: 'en-GB', de: 'de-DE', uk: 'uk-UA' }[A.lang], { day: 'numeric', month: 'long' });
-    h.innerHTML = sheet('witch', '巫', `<div class="card moonb">${A.moonSVG ? A.moonSVG(m.elong, 54) : ''}<div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(U.moonIn)} ${esc(A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p>${nx ? `<p class="nx">${esc(U.nextPhase)}: ${esc(U.phaseG[nx.group])} · ${esc(fmt(nx.date))}</p>` : ''}</div></div>
+    h.innerHTML = sheet('witch', '巫', `<div class="card moonb">${A.moonSVG ? A.moonSVG(m.elong, 54) : ''}<div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(A.lang === 'de' ? A.C.signsIn[m.sign] : U.moonIn + ' ' + A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p>${nx ? `<p class="nx">${esc(U.nextPhase)}: ${esc(U.phaseG[nx.group])} · ${esc(fmt(nx.date))}</p>` : ''}</div></div>
       <p class="note">${esc(C.witchIntro)}</p>
       <div class="chips"><button data-c="all" class="${witchCat === 'all' ? 'on' : ''}">${esc(U.all)}</button>${Object.keys(C.witchCats).map(k => `<button data-c="${k}" class="${witchCat === k ? 'on' : ''}">${esc(C.witchCats[k])}</button>`).join('')}</div>
       <h3 class="nowh"><span class="dot"></span>${esc(U.nowFits)}: ${esc(U.phaseG[g])}</h3>
@@ -670,23 +671,23 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
     if (Object.values(CONTENT).some(L => L.chat.crisisWords.some(w => low.includes(w)))) return CH.crisis || CONTENT.en.chat.crisis;
     let topic = chatTopic;
     if (topic === 'general') {
-      if (/сон|снил|сни|dream|traum|сонн|наснил|soñ|sueño|sogn/.test(low)) topic = 'dream';
-      else if (/деньг|денег|доход|заработ|финанс|богат|работ|money|income|job|career|geld|грош|робот|dinero|trabaj|ingres|negocio|denaro|soldi|lavor|guadagn|affari/.test(low)) topic = 'money';
-      else if (/любов|любв|любим|отношен|парн|девуш|муж|жена|love|relationship|partner|boyfriend|girlfriend|liebe|кохан|стосун|\bamor|pareja|relaci[oó]n|novi[oa]|marido|esposa|innamor|relazion|fidanzat|marito|moglie/.test(low)) topic = 'love';
-      else if (wordLangs().some(L => Object.values(L.chat.feelWords).some(v => v[0].some(w => low.includes(w))))) topic = 'feel';
+      if (/сон|снил|сни|dream|traum|träum|сонн|наснил|снит|soñ|sueño|sogn/.test(low)) topic = 'dream';
+      else if (/деньг|денег|доход|заработ|финанс|богат|работ|money|income|job|career|geld|einkommen|verdien|arbeit|beruf|karriere|грош|робот|заробіт|зарпл|дохід|доход|карєр|кар.єр|dinero|trabaj|ingres|negocio|denaro|soldi|lavor|guadagn|affari/.test(low)) topic = 'money';
+      else if (/любов|любв|любим|отношен|парн|девуш|муж|жена|love|relationship|partner|boyfriend|girlfriend|liebe|verliebt|beziehung|ehemann|ehefrau|кохан|закоха|стосун|чоловік|дружин|хлопц|дівчин|\bamor|pareja|relaci[oó]n|novi[oa]|marido|esposa|innamor|relazion|fidanzat|marito|moglie/.test(low)) topic = 'love';
+      else if (wordLangs(text).some(L => Object.values(L.chat.feelWords).some(v => v[0].some(w => low.includes(w))))) topic = 'feel';
     }
     let out = hadImg ? (CH.photoOffline || CONTENT.en.chat.photoOffline) + '\n\n' : '';
     const fmtCards = (arr, labels) => arr.map((d, i) => { const c = A.DECK[d.idx]; return `**${labels ? labels[i] + ' — ' : ''}${A.cardName(c)}${d.rev ? ' (' + U.reversed + ')' : ''}.** ${A.cardMeaning(c, d.rev)}`; }).join('\n\n');
     const m = A.moonNow();
     switch (topic) {
-      case 'dream': return out + (text.length < 12 ? C.dreamIntro : dreamText(interpretDream(text, /снова|опять|повтор|again|recurr|wieder|otra vez|de nuevo|repit|ancora|di nuovo|ripet|ricorrent/.test(low))));
+      case 'dream': return out + (text.length < 12 ? C.dreamIntro : dreamText(interpretDream(text, /снова|опять|повтор|знов|again|recurr|wieder|otra vez|de nuevo|repit|ancora|di nuovo|ripet|ricorrent/.test(low))));
       case 'tarot': return out + fmtCards(A.drawCards(3), A.L.ui.positions) + '\n\n' + (CH.askNext || '');
       case 'runes': { const rs = castRunes(3), lab = C.runeSpreads.three.split(': ')[1].split(' · ');
         return out + rs.map((r, i) => { const x = runeText(r); return `**${lab[i]} — ${x.glyph} ${x.name}${x.rev ? ' (' + U.reversed + ')' : ''}.** ${x.text}\n${U.advice}: ${x.advice}`; }).join('\n\n'); }
       case 'iching': { const r = ichingCast(); return out + `**${r.n1} · ${A.L.hex[r.n1 - 1][0]}.** ${A.L.hex[r.n1 - 1][1]}` + (r.n2 ? `\n\n${A.L.ui.moving}: ${r.mv.join(', ')}\n**${A.L.ui.becoming}: ${r.n2} · ${A.L.hex[r.n2 - 1][0]}.** ${A.L.hex[r.n2 - 1][1]}` : '\n\n' + A.L.ui.noMoving); }
       case 'money': { const w = pick(ritualsFor(phaseGroup(m.phase), 'money')); return out + CH.money.replace('{aff}', pick(C.affirmations.money)).replace('{ritual}', w[1]).replace('{moon}', C.moonPhases[m.phase] + ': ' + C.moonAdvice[m.phase]); }
       case 'love': { const w = pick(ritualsFor(phaseGroup(m.phase), 'love')); return out + CH.love.replace('{aff}', pick(C.affirmations.love)).replace('{ritual}', w[1]); }
-      case 'feel': { const fw = CH.feelWords || CONTENT.en.chat.feelWords; const hk = Object.keys(fw).find(k => wordLangs().some(L => L.chat.feelWords[k][0].some(w => low.includes(w)))) || 'anxiety'; const hit = fw[hk];
+      case 'feel': { const fw = CH.feelWords || CONTENT.en.chat.feelWords; const hk = Object.keys(fw).find(k => wordLangs(text).some(L => L.chat.feelWords[k][0].some(w => low.includes(w)))) || 'anxiety'; const hit = fw[hk];
         return out + hit[1] + '\n\n«' + pick(C.affirmations.calm) + '»'; }
       case 'chart': {
         if (!A.birth) return out + A.U.birthNeeded;
@@ -697,7 +698,7 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
           `\n\n**${A.L.animals[b.animal][0]} · ${A.L.elements[b.yearElement][0]}.** ${A.L.animals[b.animal][1]}\n**${A.L.ui.dayMaster}: ${BaZi.STEMS[b.dayMaster]}.** ${A.L.stems[b.dayMaster]}` +
           `\n\n**${C.matrixPos.E[0]}: ${M.E} — ${arcName(M.E)}.** ${C.arcana[M.E][0]}\n**${C.matrixPos.personal[0]}: ${M.personal} — ${arcName(M.personal)}.** ${C.arcana[M.personal][0]}`;
       }
-      case 'ts': { const keys = [['важн', 'import', 'wicht'], ['маятн', 'pendul', 'pendel'], ['слайд', 'slide'], ['цел', 'goal', 'ziel'], ['неудач', 'fail', 'плох'], ['фрейл', 'frail', 'люд', 'people'], ['зеркал', 'mirror', 'spiegel'], ['намерен', 'intent', 'absicht'], ['сил', 'energ', 'устал', 'tired'], ['кос', 'braid', 'тафти', 'tufti'], ['автопилот', 'autopilot', 'осознан', 'aware'], ['достоин', 'deserve', 'позволя', 'allow']];
+      case 'ts': { const keys = [['важн', 'важлив', 'import', 'wicht'], ['маятн', 'pendul', 'pendel'], ['слайд', 'slide', 'zieldia'], ['цел', 'ціль', 'мета', 'мету', 'goal', 'ziel'], ['неудач', 'невдач', 'fail', 'плох', 'scheiter'], ['фрейл', 'frail', 'freiling', 'люд', 'people'], ['зеркал', 'дзеркал', 'mirror', 'spiegel'], ['намерен', 'намір', 'intent', 'absicht'], ['сил', 'energ', 'устал', 'втом', 'tired', 'müde'], ['кос', 'braid', 'zopf', 'тафт', 'tufti'], ['автопилот', 'автопілот', 'autopilot', 'осознан', 'усвідом', 'aware', 'bewusst'], ['достоин', 'заслугов', 'deserve', 'verdien', 'позволя', 'дозвол', 'allow', 'erlaub']];
         let k = keys.findIndex(ks => ks.some(w => low.includes(w))); if (k < 0) k = Math.floor(Math.random() * C.ts.length);
         const p = C.ts[k]; return out + `**${p[0]}** (${p[1]})\n${p[2]}\n\n${p[3].map((s, i) => (i + 1) + ') ' + s).join('\n')}\n\n${U.when}: ${p[4]}`; }
       default: { const d = A.drawCards(1)[0], c = A.DECK[d.idx];

@@ -328,7 +328,7 @@
     three += '</div>';
     const plan = Astro.PLANETS.map(k => {
       const p = ch.pos[k];
-      const hs = p.house ? ` · ${p.house} ${t('houseWord')}` : '';
+      const hs = p.house ? ` · ${p.house}${lang === 'de' ? '. ' : ' '}${t('houseWord')}` : '';
       return `<div class="card pl"><div class="g">${g(PG[k])}</div><div><h5>${L.planets[k][0]} — ${sg(p.sign)} ${fmtDeg(p.deg)}${hs}${p.retro ? ' · ℞ ' + t('retro') : ''}</h5>
         <p><b>${t('focus')}</b> ${L.planets[k][1]}</p><p><b>${t('style')}</b> ${L.signs[p.sign][1]}</p>${p.house ? `<p><b>${t('area')}</b> ${L.houses[p.house - 1]}</p>` : ''}</div></div>`;
     }).join('');
@@ -363,10 +363,10 @@
   }
   function natalReport(ch) {
     const X = C, R = X.rep; if (!R) return '';
-    const lc = t2 => t2 ? t2.charAt(0).toLowerCase() + t2.slice(1) : t2;
+    const lc = t2 => t2 && lang !== 'de' && !Astro.PLANETS.some(k => t2.startsWith(L.planets[k][0])) ? t2.charAt(0).toLowerCase() + t2.slice(1) : t2;
     const pn = k => L.planets[k][0], sg = i => L.signs[i][0], sgi = i => (X.signsIn ? X.signsIn[i] : sg(i)), H = !!ch.houses;
     const inH = n => Astro.PLANETS.filter(k => k !== 'node' && ch.pos[k].house === n);
-    const hs = k => ch.pos[k].house ? ` (${ch.pos[k].house} ${t('houseWord')})` : '';
+    const hs = k => ch.pos[k].house ? ` (${ch.pos[k].house}${lang === 'de' ? '. ' : ' '}${t('houseWord')})` : '';
     const cuspSign = n => Math.floor(ch.houses.cusps[n - 1] / 30);
     const para = (title, body, open) => `<details class="card prac repch" ${open ? 'open' : ''}><summary><h5>${esc(title)}</h5></summary><div class="reptext">${mdx(body)}</div></details>`;
     let out = `<div class="report"><h3>✦ ${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>${!H ? `<p class="cnote">${esc(R.noTime)}</p>` : ''}`;
@@ -461,7 +461,7 @@
     const mark = h.to < now ? R.past : h.from <= now ? R.now : '';
     const hn = h.tg === 'asc' || h.tg === 'mc' ? 0 : ch.pos[h.tg].house;
     const eff = R.eff[(h.tp === 'saturn' ? 'sat' : 'jup') + h.asp];
-    return fill(R.line, { period, mark, tp: R.tp[h.tp], target: R.target[h.tg], house: hn ? ` (${hn} ${t('houseWord')})` : '', asp: R.asp[h.asp], eff, theme: R.theme[h.tg], todo: R.todo[h.tp] });
+    return fill(R.line, { period, mark, tp: R.tp[h.tp], target: R.target[h.tg], house: hn ? ` (${hn}${lang === 'de' ? '. ' : ' '}${t('houseWord')})` : '', asp: R.asp[h.asp], eff, theme: R.theme[h.tg], todo: R.todo[h.tp] });
   }
 
   /* ---------- natal: deep reading ---------- */
@@ -485,7 +485,7 @@
     const mx = Math.max(...Object.values(cnt)), mn = Math.min(...Object.values(cnt));
     const many = EL.filter(e => cnt[e] === mx), few = EL.filter(e => cnt[e] === mn && cnt[e] <= 1);
     s += `<h3>${esc(X.accentTitle)}</h3><div class="card"><h5>${esc(X.elementsTitle)}</h5><div class="elbars">${EL.map(e => `<div><span>${esc(X.elementsInfo[e][0])}</span><i style="width:${10 + cnt[e] * 26}px" class="el-${e}"></i><b>${cnt[e]}</b></div>`).join('')}</div>
-      ${many.map(e => `<p>${esc(X.elMany.replace('{el}', X.elementsInfo[e][0]).replace('{d}', X.elementsInfo[e][1]))}</p>`).join('')}${few.map(e => `<p>${esc(X.elFew.replace('{el}', X.elementsInfo[e][0].toLowerCase()).replace('{d}', X.elementsInfo[e][1]))}</p>`).join('')}`;
+      ${many.map(e => `<p>${esc(X.elMany.replace('{el}', X.elementsInfo[e][0]).replace('{d}', X.elementsInfo[e][1]))}</p>`).join('')}${few.map(e => `<p>${esc(X.elFew.replace('{el}', (lang === 'de' ? X.elementsInfo[e][0] : X.elementsInfo[e][0].toLowerCase())).replace('{d}', X.elementsInfo[e][1]))}</p>`).join('')}`;
     if (ch.houses) {
       const hc = Array(13).fill(0); main.forEach(k => hc[ch.pos[k].house]++);
       const top = hc.indexOf(Math.max(...hc));
@@ -496,7 +496,7 @@
     s += `<h3>${esc(X.strengthTitle)}</h3><p class="note">${esc(X.strengthIntro)}</p>`;
     s += [...main, 'node'].map(k => {
       const p = ch.pos[k], dg = dignity(k, p.sign), weak = dg === 'det' || dg === 'fal', D = X.planetsDeep[k];
-      return `<details class="card prac pstr ${weak ? 'weak' : dg === 'dom' || dg === 'exa' ? 'strong' : ''}" ${weak ? 'open' : ''}><summary><h5><span class="pg">${g(PG[k])}</span> ${esc(pn(k))} — ${esc(sg(p.sign))}${p.house ? ' · ' + p.house + ' ' + t('houseWord') : ''}</h5>
+      return `<details class="card prac pstr ${weak ? 'weak' : dg === 'dom' || dg === 'exa' ? 'strong' : ''}" ${weak ? 'open' : ''}><summary><h5><span class="pg">${g(PG[k])}</span> ${esc(pn(k))} — ${esc(sg(p.sign))}${p.house ? ' · ' + p.house + (lang === 'de' ? '. ' : ' ') + t('houseWord') : ''}</h5>
         <small><span class="dg dg-${dg}">${esc(X.dignity[dg])}</span>${p.retro ? ' · ℞ ' + t('retro') : ''}</small></summary>
         ${X.pih ? `<div class="you2"><b>${esc(X.youTitle)}:</b> ${esc(X.planetSignTpl.replace('{poss}', (X.poss || {})[k] || '').replace('{planet}', pn(k)).replace('{how}', X.signHow[p.sign]))}${p.house && X.pih[k] ? ' ' + esc(X.pih[k][p.house - 1]) : ''}</div>` : ''}
         ${X.tr && X.signRisk ? `<p><b>${esc(X.tr.hard)}:</b> ${esc(X.signRisk[p.sign])}</p>` : ''}${X.tr && X.tr.target[k] ? (() => { const hh = transitHits(ch).filter(h => h.tg === k && h.to >= new Date()).slice(0, 3); return hh.length ? `<div class="you2"><b>${esc(X.tr.cardTitle)}:</b><br>${hh.map(h => mdx(hitLine(h, ch))).join('<br><br>')}</div>` : ''; })() : ''}
@@ -511,9 +511,9 @@
       const inside = main.concat('node').filter(k => ch.pos[k].house === n);
       return `<details class="card prac hcard" ${i === 0 ? 'open' : ''}><summary><h5><span class="hn">${n}</span> ${esc(H[0])}</h5><small>${esc(X.cuspSign)}: ${SG[sign]} ${esc(sg(sign))}${inside.length ? ' · ' + inside.map(k => g(PG[k])).join(' ') : ''}</small></summary>
         <p>${esc(H[1])}</p>
-        ${X.cuspTpl ? `<div class="you2"><b>${SG[sign]} ${esc(sg(sign))} — ${esc(X.youTitle.toLowerCase())}:</b> ${esc(X.cuspTpl.replace('{area}', X.houseArea[i]).replace('{how}', X.signHow[sign]).replace('{gift}', X.signGift[sign]).replace('{risk}', X.signRisk[sign]))}</div>` : `<p><b>${SG[sign]} ${esc(sg(sign))}:</b> ${esc(L.signs[sign][1])}</p>`}
+        ${X.cuspTpl ? `<div class="you2"><b>${SG[sign]} ${esc(sg(sign))} — ${esc(lang === 'de' ? X.youTitle : X.youTitle.toLowerCase())}:</b> ${esc(X.cuspTpl.replace('{area}', X.houseArea[i]).replace('{how}', X.signHow[sign]).replace('{gift}', X.signGift[sign]).replace('{risk}', X.signRisk[sign]))}</div>` : `<p><b>${SG[sign]} ${esc(sg(sign))}:</b> ${esc(L.signs[sign][1])}</p>`}
         ${inside.length ? `<p><b>${esc(X.planetsIn)}:</b></p><ul>${inside.map(k => `<li><b>${g(PG[k])} ${esc(pn(k))}</b> — ${esc(X.pih && X.pih[k] ? X.pih[k][i] : L.planets[k][1])}</li>`).join('')}</ul>` : `<p class="note">${esc(X.emptyHouse.replace('{ruler}', pn(ruler)))}</p>`}
-        <p class="note"><b>${esc(X.houseRuler)}:</b> ${g(PG[ruler])} ${esc(pn(ruler))} — ${esc(sg(rp.sign))}${rp.house ? ', ' + rp.house + ' ' + t('houseWord') : ''}</p>
+        <p class="note"><b>${esc(X.houseRuler)}:</b> ${g(PG[ruler])} ${esc(pn(ruler))} — ${esc(sg(rp.sign))}${rp.house ? ', ' + rp.house + (lang === 'de' ? '. ' : ' ') + t('houseWord') : ''}</p>
         <p class="ask">${esc(H[2])}</p></details>`;
     }).join('');
     return s + askBoxHTML('nAsk', X.askTitle, X.askPh);
@@ -563,7 +563,7 @@
     }
     if (cur) out.push(cur);
     const MS = C.monthsShort || CONTENT.en.monthsShort, f = d => MS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
-    return out.map(r => (r.from.getTime() === r.to.getTime() ? f(r.from) : f(r.from) + ' – ' + f(r.to)) + ` (${r.h} ${t('houseWord')})`);
+    return out.map(r => (r.from.getTime() === r.to.getTime() ? f(r.from) : f(r.from) + ' – ' + f(r.to)) + ` (${r.h}${lang === 'de' ? '. ' : ' '}${t('houseWord')})`);
   }
   function natalContext(ch) {
     const sgE = i => I18N.en.signs[i][0];
@@ -757,7 +757,7 @@
     host.innerHTML = `<div class="hero">${user ? `<p class="hello">${esc(U.onb.hello.replace('{name}', user.name))}</p>` : ''}<h1>Koi <i>Oracle</i></h1><p class="ask">${esc(t('homeTitle'))}</p><p>${t('homeLead')}</p></div>
       <div class="today">${(() => {
         const W = {
-          moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonIn} ${L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
+          moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${lang === 'de' ? C.signsIn[m.sign] : U.moonIn + ' ' + L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
           card: `<button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>`,
           rune: `<button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>`,
           aff: `<button class="tcard" data-go2="aff"><div class="ic">願</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>`

@@ -199,14 +199,14 @@ window.KOI13 = {
   premiumLead: 'Глубокие разборы для тех, кто хочет больше.',
   premiumList: ['Полная матрица судьбы и прогноз на 2027 в красивом PDF', 'Все медитации офлайн и новые каждый месяц', 'Вопросы Мин Синь без ограничений', 'Совместимость двух людей'],
   premiumBtn: 'Сообщить мне о запуске', premiumThanks: 'Спасибо! Ты узнаешь первой(-ым).',
-  wrappedCta: 'Твой космический 2026 Wrapped', wrappedSub: 'Твой год в звёздах — за 8 слайдов',
+  wrappedCta: 'Твои космические итоги 2026', wrappedSub: 'Твой год в звёздах — за 8 слайдов',
   y2027Cta: 'Твой 2027 · Огненная Коза', y2027Sub: 'Что новый год принесёт твоему знаку',
   community: 'Сообщество', insta: 'Instagram', tiktok: 'TikTok', share: 'Поделиться приложением', shareText: 'Koi Oracle — астрология, таро и медитации в пруду с карпами кои 🐟', copied: 'Ссылка скопирована',
   rate: 'Оценить приложение', rateTitle: 'Как тебе Koi Oracle?', rateHi: 'Спасибо! Это очень ценно. Поделишься приложением в сторис?', rateLo: 'Спасибо. Что нам улучшить?', rateSend: 'Отправить отзыв', rated: 'Твоя оценка',
   logout: 'Выйти', resetAll: 'Удалить аккаунт и все данные', confirmReset: 'Нажми ещё раз, чтобы удалить всё',
   language: 'Язык', region: 'Регион', regionAuto: 'Автоматически', regionOther: 'Другой',
   widgets: 'Виджеты главной', widgetsLead: 'Выбери, что встречает тебя на главном экране, и в каком порядке.',
-  wNames: { wrapped: 'Cosmic Wrapped 2026', moon: 'Луна сейчас', mooncal: 'Лунный календарь', card: 'Карта дня', y2027: 'Твой 2027', num: 'Число дня', rune: 'Руна дня', aff: 'Аффирмация' },
+  wNames: { wrapped: 'Космические итоги 2026', moon: 'Луна сейчас', mooncal: 'Лунный календарь', card: 'Карта дня', y2027: 'Твой 2027', num: 'Число дня', rune: 'Руна дня', aff: 'Аффирмация' },
   up: 'Выше', down: 'Ниже', about: 'О приложении', aboutText: 'Koi Oracle создан @vladipech.ai — для размышлений и вдохновения.', version: 'Версия', privacy: 'Профиль хранится на этом устройстве.', legal: ['Политика конфиденциальности', 'Условия использования', 'Импрессум'],
   moonCal: 'Лунный календарь', nextFull: 'Полнолуние', nextNew: 'Новолуние', today: 'сегодня',
   numDay: 'Число дня', numLead: ['', 'Начни новое — первый шаг важнее всего.', 'Слушай и договаривайся: мягкость побеждает.', 'Твори, говори, делись — радость притягивает.', 'Порядок и труд: построй прочную ступень.', 'Перемены и движение — скажи да новому.', 'Забота о доме, любовь и ответственность.', 'Тишина и анализ: доверься интуиции.', 'Деньги и сила: действуй решительно.', 'Заверши и отпусти — освободи место.'],
@@ -234,14 +234,14 @@ window.KOI13 = {
   horse: ['2026 встряхнул и подтолкнул тебя к переменам.', '2026 испытывал твоё терпение — и ты выстоял(а).', '2026 был твоим огненным союзником — смелые шаги окупились.', '2026 вывел тебя из зоны комфорта.', '2026 принёс скорость и новую главу.', '2026 зажёг твои амбиции.', '2026 был твоим собственным годом: мощным и преображающим.', '2026 был тайным другом — поддержка приходила тихо.', '2026 держал тебя в движении и учёбе.', '2026 учил отпускать контроль.', '2026 был огненным союзником — к тебе пришли верные люди.', '2026 учил выбирать себя.'],
   words: ['Расцвет', 'Смелость', 'Поток', 'Дом', 'Голос', 'Урожай', 'Свобода', 'Магия', 'Доверие', 'Свет', 'Изобилие', 'Покой', 'Любовь', 'Путь', 'Крылья', 'Золото', 'Корни', 'Искра', 'Тишина', 'Радость', 'Взлёт', 'Баланс', 'Мудрость', 'Огонь'],
   w: {
-   intro: 'Твой космический', introYear: '2026 Wrapped', introSub: 'Восемь слайдов о годе, который написали твои звёзды. Нажми, чтобы продолжить.',
+   intro: 'Твои космические', introYear: 'итоги 2026', introSub: 'Восемь слайдов о годе, который написали твои звёзды. Нажми, чтобы продолжить.',
    arcK: 'Аркан твоего года', arcT: '2026 прошёл под арканом «{name}»', moonK: 'Ты родился(-ась) под', moonT: '{phase}', moonS: 'Луна, с которой ты пришёл(-ла), определяет, как ты чувствуешь и восстанавливаешься.',
    horseK: 'Год Огненной Лошади', horseT: 'Ты — {animal}', cardK: 'Твоя карта 2026', cardS: 'Эта карта всё время звучала на фоне твоего года.',
    wordK: 'Твоё слово на 2027', wordS: 'Запиши его там, где будешь видеть каждое утро.',
    goatK: 'Дальше', goatT: '2027 · Огненная Коза', goatS: 'Прогноз удачи для твоего знака',
-   endK: 'Это был твой 2026', endT: 'Поделись своим Wrapped', endS: 'Выложи в сторис и отметь @vladipech.ai',
+   endK: 'Это был твой 2026', endT: 'Поделись своими итогами', endS: 'Выложи в сторис и отметь @vladipech.ai',
    shareBtn: 'Поделиться', saveBtn: 'Сохранить картинку', goat2027Btn: 'Мой 2027 →', again: 'Посмотреть снова',
-   needBirth: 'Wrapped строится по дате рождения.', addBirth: 'Добавить дату рождения'
+   needBirth: 'Итоги строятся по дате рождения.', addBirth: 'Добавить дату рождения'
   }
  },
 
@@ -255,14 +255,14 @@ window.KOI13 = {
   premium: 'Koi Premium', premiumSoon: 'bald', premiumLead: 'Tiefere Deutungen für alle, die mehr wollen.',
   premiumList: ['Vollständige Schicksalsmatrix & Prognose 2027 als schönes PDF', 'Alle Meditationen offline, jeden Monat neue', 'Fragen an Ming Xin ohne Limit', 'Partnerschafts-Analysen für zwei'],
   premiumBtn: 'Beim Start benachrichtigen', premiumThanks: 'Danke! Du erfährst es als Erste(r).',
-  wrappedCta: 'Dein Cosmic 2026 Wrapped', wrappedSub: 'Dein Jahr in den Sternen — in 8 Slides',
+  wrappedCta: 'Dein kosmischer Rückblick 2026', wrappedSub: 'Dein Jahr in den Sternen — in 8 Bildern',
   y2027Cta: 'Dein 2027 · Feuerziege', y2027Sub: 'Was das neue Jahr deinem Zeichen bringt',
   community: 'Community', insta: 'Instagram', tiktok: 'TikTok', share: 'App teilen', shareText: 'Koi Oracle — Astrologie, Tarot und Meditationen im Koi-Teich 🐟', copied: 'Link kopiert',
   rate: 'App bewerten', rateTitle: 'Wie gefällt dir Koi Oracle?', rateHi: 'Danke! Das bedeutet uns viel. Teilst du die App in deiner Story?', rateLo: 'Danke. Was sollen wir verbessern?', rateSend: 'Feedback senden', rated: 'Deine Bewertung',
   logout: 'Abmelden', resetAll: 'Konto und alle Daten löschen', confirmReset: 'Nochmal tippen, um alles zu löschen',
   language: 'Sprache', region: 'Region', regionAuto: 'Automatisch', regionOther: 'Andere',
   widgets: 'Startseiten-Widgets', widgetsLead: 'Wähle, was dich auf dem Startbildschirm begrüßt — und in welcher Reihenfolge.',
-  wNames: { wrapped: 'Cosmic Wrapped 2026', moon: 'Mond jetzt', mooncal: 'Mondkalender', card: 'Karte des Tages', y2027: 'Dein 2027', num: 'Zahl des Tages', rune: 'Rune des Tages', aff: 'Affirmation' },
+  wNames: { wrapped: 'Kosmischer Rückblick 2026', moon: 'Mond jetzt', mooncal: 'Mondkalender', card: 'Karte des Tages', y2027: 'Dein 2027', num: 'Zahl des Tages', rune: 'Rune des Tages', aff: 'Affirmation' },
   up: 'Hoch', down: 'Runter', about: 'Über die App', aboutText: 'Koi Oracle wird von @vladipech.ai gemacht — zur Reflexion und Unterhaltung.', version: 'Version', privacy: 'Dein Profil bleibt auf diesem Gerät.', legal: ['Datenschutz', 'Nutzungsbedingungen', 'Impressum'],
   moonCal: 'Mondkalender', nextFull: 'Vollmond', nextNew: 'Neumond', today: 'heute',
   numDay: 'Zahl des Tages', numLead: ['', 'Beginne etwas Neues — der erste Schritt zählt.', 'Hör zu und kooperiere; Sanftheit gewinnt.', 'Erschaffe, sprich, teile — Freude zieht an.', 'Ordnung und Arbeit: bau eine feste Stufe.', 'Wandel und Bewegung — sag Ja zum Neuen.', 'Zuhause, Liebe und Verantwortung.', 'Stille und Analyse: vertrau deiner Intuition.', 'Geld und Kraft: handle entschlossen.', 'Abschließen und loslassen — schaffe Raum.'],
@@ -272,7 +272,7 @@ window.KOI13 = {
   goatYours: 'Dein Zeichen', goatAll: 'Alle 12 Zeichen', goatYears: 'Finde dein Geburtsjahr',
   goatNote: 'Im Januar oder Anfang Februar geboren? Dein Tier richtet sich nach dem chinesischen Neujahr deines Geburtsjahres.',
   wk: 'Arbeit & Geld', lv: 'Liebe', tip: 'Rat',
-  w: { intro: 'Dein Cosmic', introYear: '2026 Wrapped', introSub: 'Acht Slides über das Jahr, das deine Sterne geschrieben haben. Tippe weiter.', arcK: 'Arkanum deines Jahres', arcT: '2026 stand im Zeichen: {name}', moonK: 'Du wurdest geboren unter', moonT: '{phase}', moonS: 'Dein Geburtsmond prägt, wie du fühlst und auftankst.', horseK: 'Jahr des Feuerpferds', horseT: 'Du, {animal}', cardK: 'Deine Karte 2026', cardS: 'Diese Karte klang im Hintergrund deines Jahres immer wieder an.', wordK: 'Dein Wort für 2027', wordS: 'Schreib es dorthin, wo du es jeden Morgen siehst.', goatK: 'Als Nächstes', goatT: '2027 · Feuerziege', goatS: 'Deine Glücksprognose fürs neue Jahr', endK: 'Das war dein 2026', endT: 'Teile dein Wrapped', endS: 'Poste es in deine Story und markiere @vladipech.ai', shareBtn: 'Bild teilen', saveBtn: 'Bild speichern', goat2027Btn: 'Mein 2027 →', again: 'Nochmal ansehen', needBirth: 'Dein Wrapped entsteht aus deinem Geburtsdatum.', addBirth: 'Geburtsdatum hinzufügen' }
+  w: { intro: 'Dein kosmischer', introYear: 'Rückblick 2026', introSub: 'Acht Bilder über das Jahr, das deine Sterne geschrieben haben. Tippe weiter.', arcK: 'Arkanum deines Jahres', arcT: '2026 stand im Zeichen: {name}', moonK: 'Du wurdest geboren unter', moonT: '{phase}', moonS: 'Dein Geburtsmond prägt, wie du fühlst und auftankst.', horseK: 'Jahr des Feuerpferds', horseT: 'Du, {animal}', cardK: 'Deine Karte 2026', cardS: 'Diese Karte klang im Hintergrund deines Jahres immer wieder an.', wordK: 'Dein Wort für 2027', wordS: 'Schreib es dorthin, wo du es jeden Morgen siehst.', goatK: 'Als Nächstes', goatT: '2027 · Feuerziege', goatS: 'Deine Glücksprognose fürs neue Jahr', endK: 'Das war dein 2026', endT: 'Teile deinen Rückblick', endS: 'Poste es in deine Story und markiere @vladipech.ai', shareBtn: 'Bild teilen', saveBtn: 'Bild speichern', goat2027Btn: 'Mein 2027 →', again: 'Nochmal ansehen', needBirth: 'Dein Rückblick entsteht aus deinem Geburtsdatum.', addBirth: 'Geburtsdatum hinzufügen' }
  },
 
  uk: {
@@ -285,14 +285,14 @@ window.KOI13 = {
   premium: 'Koi Premium', premiumSoon: 'незабаром', premiumLead: 'Глибокі розбори для тих, хто хоче більше.',
   premiumList: ['Повна матриця долі та прогноз на 2027 у гарному PDF', 'Усі медитації офлайн і нові щомісяця', 'Питання до Мін Сінь без обмежень', 'Сумісність двох людей'],
   premiumBtn: 'Повідомити про запуск', premiumThanks: 'Дякуємо! Ти дізнаєшся першою(-им).',
-  wrappedCta: 'Твій космічний 2026 Wrapped', wrappedSub: 'Твій рік у зірках — за 8 слайдів',
+  wrappedCta: 'Твої космічні підсумки 2026', wrappedSub: 'Твій рік у зірках — за 8 слайдів',
   y2027Cta: 'Твій 2027 · Вогняна Коза', y2027Sub: 'Що новий рік принесе твоєму знаку',
   community: 'Спільнота', insta: 'Instagram', tiktok: 'TikTok', share: 'Поділитися застосунком', shareText: 'Koi Oracle — астрологія, таро і медитації у ставку з коропами кої 🐟', copied: 'Посилання скопійовано',
   rate: 'Оцінити застосунок', rateTitle: 'Як тобі Koi Oracle?', rateHi: 'Дякуємо! Це дуже цінно. Поділишся застосунком у сторіс?', rateLo: 'Дякуємо. Що нам покращити?', rateSend: 'Надіслати відгук', rated: 'Твоя оцінка',
   logout: 'Вийти', resetAll: 'Видалити акаунт і всі дані', confirmReset: 'Натисни ще раз, щоб видалити все',
   language: 'Мова', region: 'Регіон', regionAuto: 'Автоматично', regionOther: 'Інший',
   widgets: 'Віджети головної', widgetsLead: 'Обери, що зустрічає тебе на головному екрані, і в якому порядку.',
-  wNames: { wrapped: 'Cosmic Wrapped 2026', moon: 'Місяць зараз', mooncal: 'Місячний календар', card: 'Карта дня', y2027: 'Твій 2027', num: 'Число дня', rune: 'Руна дня', aff: 'Афірмація' },
+  wNames: { wrapped: 'Космічні підсумки 2026', moon: 'Місяць зараз', mooncal: 'Місячний календар', card: 'Карта дня', y2027: 'Твій 2027', num: 'Число дня', rune: 'Руна дня', aff: 'Афірмація' },
   up: 'Вище', down: 'Нижче', about: 'Про застосунок', aboutText: 'Koi Oracle створено @vladipech.ai — для роздумів і натхнення.', version: 'Версія', privacy: 'Профіль зберігається на цьому пристрої.', legal: ['Політика конфіденційності', 'Умови використання', 'Імпресум'],
   moonCal: 'Місячний календар', nextFull: 'Повня', nextNew: 'Молодик', today: 'сьогодні',
   numDay: 'Число дня', numLead: ['', 'Почни нове — перший крок найважливіший.', 'Слухай і домовляйся: м’якість перемагає.', 'Твори, говори, ділися — радість притягує.', 'Порядок і праця: збудуй міцну сходинку.', 'Зміни й рух — скажи так новому.', 'Турбота про дім, любов і відповідальність.', 'Тиша й аналіз: довірся інтуїції.', 'Гроші та сила: дій рішуче.', 'Заверши й відпусти — звільни місце.'],
@@ -302,7 +302,7 @@ window.KOI13 = {
   goatYours: 'Твій знак', goatAll: 'Усі 12 знаків', goatYears: 'Знайди свій рік народження',
   goatNote: 'Народився(-лася) в січні чи на початку лютого? Знак визначається за датою китайського Нового року.',
   wk: 'Робота і гроші', lv: 'Кохання', tip: 'Порада',
-  w: { intro: 'Твій космічний', introYear: '2026 Wrapped', introSub: 'Вісім слайдів про рік, який написали твої зірки. Торкнися, щоб продовжити.', arcK: 'Аркан твого року', arcT: '2026 пройшов під арканом «{name}»', moonK: 'Ти народився(-лася) під', moonT: '{phase}', moonS: 'Місяць, з яким ти прийшов(-шла), визначає, як ти відчуваєш і відновлюєшся.', horseK: 'Рік Вогняного Коня', horseT: 'Ти — {animal}', cardK: 'Твоя карта 2026', cardS: 'Ця карта весь час звучала на тлі твого року.', wordK: 'Твоє слово на 2027', wordS: 'Запиши його там, де бачитимеш щоранку.', goatK: 'Далі', goatT: '2027 · Вогняна Коза', goatS: 'Прогноз удачі для твого знака', endK: 'Це був твій 2026', endT: 'Поділися своїм Wrapped', endS: 'Виклади в сторіс і відміть @vladipech.ai', shareBtn: 'Поділитися', saveBtn: 'Зберегти картинку', goat2027Btn: 'Мій 2027 →', again: 'Переглянути знову', needBirth: 'Wrapped будується за датою народження.', addBirth: 'Додати дату народження' }
+  w: { intro: 'Твої космічні', introYear: 'підсумки 2026', introSub: 'Вісім слайдів про рік, який написали твої зірки. Торкнися, щоб продовжити.', arcK: 'Аркан твого року', arcT: '2026 пройшов під арканом «{name}»', moonK: 'Ти народився(-лася) під', moonT: '{phase}', moonS: 'Місяць, з яким ти прийшов(-шла), визначає, як ти відчуваєш і відновлюєшся.', horseK: 'Рік Вогняного Коня', horseT: 'Ти — {animal}', cardK: 'Твоя карта 2026', cardS: 'Ця карта весь час звучала на тлі твого року.', wordK: 'Твоє слово на 2027', wordS: 'Запиши його там, де бачитимеш щоранку.', goatK: 'Далі', goatT: '2027 · Вогняна Коза', goatS: 'Прогноз удачі для твого знака', endK: 'Це був твій 2026', endT: 'Поділися своїми підсумками', endS: 'Виклади в сторіс і відміть @vladipech.ai', shareBtn: 'Поділитися', saveBtn: 'Зберегти картинку', goat2027Btn: 'Мій 2027 →', again: 'Переглянути знову', needBirth: 'Підсумки будуються за датою народження.', addBirth: 'Додати дату народження' }
  }
 };
 // DE/UK long-form content falls back to EN/RU like the rest of the app

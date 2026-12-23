@@ -23,13 +23,13 @@
       fine: 'Подписка продлевается автоматически. Отменить можно в Google Play в любой момент, не позднее чем за 24 часа до продления.', terms: 'Условия', privacy: 'Конфиденциальность',
       noPay: 'Оплата заработает в приложении из Google Play. Сейчас всё открыто бесплатно.', done: 'Koi Premium открыт. Спасибо!', fail: 'Покупка не завершилась. Деньги не списаны.', restored: 'Покупки восстановлены.', none: 'Покупок не найдено.',
       lockMed: 'Premium', chatLimit: 'Бесплатно — 3 вопроса Мин Синь в день. Завтра будут новые, или открой Koi Premium.', lockedLead: 'Этот раздел входит в Koi Premium.', open: 'Открыть Koi Premium', badge: 'Premium активен' },
-    uk: { title: 'Koi Premium', lead: 'Усі медитації з голосом Селін, повні розбори та Мін Сінь без обмежень.', feats: ['Усі медитації, довгі медитації для сну та дихальні практики', 'Матриця долі, сонник і практики трансерфінгу', 'Мін Сінь — без обмеження питань', 'Нові медитації та розбори щомісяця'],
+    uk: { title: 'Koi Premium', lead: 'Усі медитації з голосом Селін (англійською), повні розбори та Мін Сінь без обмежень.', feats: ['Усі медитації та дихальні практики', 'Матриця долі, сонник і практики трансерфінгу', 'Мін Сінь — без обмеження питань', 'Нові медитації та розбори щомісяця'],
       year: 'Рік', yearNote: '7 днів безкоштовно, потім', month: 'Місяць', life: 'Назавжди', lifeNote: 'один платіж', best: 'Найвигідніше', perYear: 'на рік', perMonth: 'на місяць',
       cta: 'Спробувати 7 днів безкоштовно', ctaBuy: 'Продовжити', restore: 'Відновити покупки', later: 'Не зараз',
       fine: 'Підписка продовжується автоматично. Скасувати можна в Google Play будь-коли, не пізніше ніж за 24 години до продовження.', terms: 'Умови', privacy: 'Конфіденційність',
       noPay: 'Оплата запрацює в застосунку з Google Play. Зараз усе відкрито безкоштовно.', done: 'Koi Premium відкрито. Дякуємо!', fail: 'Покупка не завершилася. Гроші не списано.', restored: 'Покупки відновлено.', none: 'Покупок не знайдено.',
       lockMed: 'Premium', chatLimit: 'Безкоштовно — 3 питання Мін Сінь на день. Завтра будуть нові, або відкрий Koi Premium.', lockedLead: 'Цей розділ входить до Koi Premium.', open: 'Відкрити Koi Premium', badge: 'Premium активний' },
-    de: { title: 'Koi Premium', lead: 'Alle Meditationen mit Celines Stimme, ausführliche Deutungen und Ming Xin ohne Limit.', feats: ['Alle Meditationen, lange Einschlafmeditationen und Atemübungen', 'Schicksalsmatrix, Traumdeutung und Transurfing-Übungen', 'Ming Xin ohne Fragenlimit', 'Jeden Monat neue Meditationen und Deutungen'],
+    de: { title: 'Koi Premium', lead: 'Alle Meditationen mit Celines Stimme (auf Englisch), ausführliche Deutungen und Ming Xin ohne Limit.', feats: ['Alle Meditationen und Atemübungen', 'Schicksalsmatrix, Traumdeutung und Transurfing-Übungen', 'Ming Xin ohne Fragenlimit', 'Jeden Monat neue Meditationen und Deutungen'],
       year: 'Jahr', yearNote: '7 Tage gratis, dann', month: 'Monat', life: 'Für immer', lifeNote: 'einmalige Zahlung', best: 'Am günstigsten', perYear: 'pro Jahr', perMonth: 'pro Monat',
       cta: '7 Tage gratis testen', ctaBuy: 'Weiter', restore: 'Käufe wiederherstellen', later: 'Nicht jetzt',
       fine: 'Das Abo verlängert sich automatisch. Du kannst es jederzeit in Google Play kündigen, spätestens 24 Stunden vor der Verlängerung.', terms: 'Bedingungen', privacy: 'Datenschutz',
@@ -45,7 +45,7 @@
       cta: 'Prova 7 giorni gratis', ctaBuy: 'Continua', restore: 'Ripristina acquisti', later: 'Non ora',
       fine: 'L\'abbonamento si rinnova automaticamente. Puoi disdire quando vuoi in Google Play, almeno 24 ore prima del rinnovo.', terms: 'Termini', privacy: 'Privacy',
       noPay: 'Il pagamento funziona nell\'app di Google Play. In questo momento è tutto gratis.', done: 'Koi Premium sbloccato. Grazie!', fail: 'L\'acquisto non è andato a buon fine. Nessun addebito.', restored: 'Acquisti ripristinati.', none: 'Nessun acquisto trovato.',
-      lockMed: 'Premium', chatLimit: 'Gratis: 3 domande a Ming Xin al giorno. Domani altre nuove, oppure sblocca Koi Premium.', lockedLead: 'Questa sezione fa parte di Koi Premium.', open: 'Apri Koi Premium', badge: 'Premium attivo' }, en: { title: 'Koi Premium', lead: "Every meditation in Celine's voice, full readings and Ming Xin without limits.", feats: ['All meditations, long sleep meditations and breathing practices', 'Destiny matrix, dream book and Transurfing practices', 'Ming Xin with unlimited questions', 'New meditations and readings every month'],
+      lockMed: 'Premium', chatLimit: 'Gratis: 3 domande a Ming Xin al giorno. Domani altre nuove, oppure sblocca Koi Premium.', lockedLead: 'Questa sezione fa parte di Koi Premium.', open: 'Apri Koi Premium', badge: 'Premium attivo' }, en: { title: 'Koi Premium', lead: "Every meditation in Celine's voice, full readings and Ming Xin without limits.", feats: ['All meditations and breathing practices', 'Destiny matrix, dream book and Transurfing practices', 'Ming Xin with unlimited questions', 'New meditations and readings every month'],
       year: 'Year', yearNote: '7 days free, then', month: 'Month', life: 'Lifetime', lifeNote: 'one payment', best: 'Best value', perYear: 'per year', perMonth: 'per month',
       cta: 'Try 7 days free', ctaBuy: 'Continue', restore: 'Restore purchases', later: 'Not now',
       fine: 'The subscription renews automatically. Cancel any time in Google Play, at least 24 hours before renewal.', terms: 'Terms', privacy: 'Privacy',
@@ -96,7 +96,7 @@
   /* ---------- paywall ---------- */
   let sel = SKU.year;
   function open() {
-    const s = T(), l = lang() === 'uk' ? 'en' : lang();
+    const s = T(), l = lang();
     let el = $('#koiPay'); if (!el) { el = document.createElement('div'); el.id = 'koiPay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
     const plan = (k, name, note, per, best) => `<button class="kp-plan ${sel === k ? 'on' : ''}" data-sku="${k}">${best ? `<em>${esc(best)}</em>` : ''}<b>${esc(name)}</b><span>${note ? esc(note) + ' ' : ''}${esc(price(k))}${per ? ' ' + esc(per) : ''}</span></button>`;
     el.innerHTML = `<div class="kp-card"><button class="kp-x" data-close aria-label="${esc(s.later)}">×</button>

@@ -191,7 +191,7 @@
         <button data-up="${id}" ${!on || i === 0 ? 'disabled' : ''} aria-label="${esc(s.up)}">↑</button><button data-dn="${id}" ${!on || i === ord.length - 1 ? 'disabled' : ''} aria-label="${esc(s.down)}">↓</button></div>`; }).join('')}</div>
       <h3>${esc(s.community)}</h3><div class="v13list">${socialRows(s)}</div>
       <h3>${esc(s.about)}</h3><p>${esc(s.aboutText)}</p><p class="note">${esc(s.version)} ${K.version} · ${esc(s.privacy)}</p>
-      <div class="v13legal">${['privacy', 'terms', 'imprint'].map((f, i) => `<a href="legal/${f}.html#${lang() === 'uk' ? 'en' : lang()}" target="_blank" rel="noopener">${esc((s.legal || [])[i] || f)}</a>`).join('')}</div>
+      <div class="v13legal">${['privacy', 'terms', 'imprint'].map((f, i) => `<a href="legal/${f}.html#${lang()}" target="_blank" rel="noopener">${esc((s.legal || [])[i] || f)}</a>`).join('')}</div>
       <div class="v13foot"><button class="link danger" data-reset>${esc(s.resetAll)}</button></div></div>`;
     $('[data-lang]', host).onchange = e => { const sel = $('#lang'); sel.value = e.target.value; sel.dispatchEvent(new Event('change')); };
     $('[data-reg]', host).onchange = e => { set('region', e.target.value); A.renderAll(); };
@@ -228,7 +228,7 @@
   /* ---------- home widgets ---------- */
   function widget(id) {
     const s = T();
-    if (id === 'wrapped') return `<button class="tcard v13wd wr" data-v13="wrapped"><div class="v13y">2026</div><div><small>${({ es: 'RESUMEN CÓSMICO', it: 'RIEPILOGO COSMICO' })[lang()] || 'COSMIC WRAPPED'}</small><b>${esc(s.wrappedCta)}</b><span>${esc(s.wrappedSub)}</span></div></button>`;
+    if (id === 'wrapped') return `<button class="tcard v13wd wr" data-v13="wrapped"><div class="v13y">2026</div><div><small>${({ es: 'RESUMEN CÓSMICO', it: 'RIEPILOGO COSMICO', de: 'KOSMISCHER RÜCKBLICK', uk: 'КОСМІЧНІ ПІДСУМКИ', ru: 'КОСМИЧЕСКИЕ ИТОГИ' })[lang()] || 'COSMIC WRAPPED'}</small><b>${esc(s.wrappedCta)}</b><span>${esc(s.wrappedSub)}</span></div></button>`;
     if (id === 'y2027') {
       const an = animalOf(), i = an ? K.animalIdx[an] : 7;
       return `<button class="tcard v13wd" data-v13="y2027">${creatureHTML(an ? i : 7, 'w')}<div><small>${esc(s.goatTitle)}</small><b>${an ? esc(A.L.animals[an][0]) + ' · ' + esc(s.goat[i][0]) : esc(s.y2027Cta)}</b><span>${an ? `<em class="v13st">${stars(K.goatStars[i])}</em>` : esc(s.y2027Sub)}</span></div></button>`;
@@ -343,7 +343,7 @@
     g.strokeStyle = 'rgba(243,215,166,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, 330, 150, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#f7eddf'; g.fillRect(W / 2 - 62, 268, 124, 124); g.strokeStyle = '#b3111b'; g.lineWidth = 6; g.strokeRect(W / 2 - 56, 274, 112, 112);
     g.fillStyle = '#b3111b'; g.font = '700 44px "Noto Serif SC", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('锦鲤', W / 2, 332);
-    g.fillStyle = '#f3c58a'; g.font = '700 30px Manrope, sans-serif'; g.fillText(({ es: 'MI RESUMEN CÓSMICO 2026', it: 'IL MIO 2026 COSMICO' })[lang()] || 'COSMIC 2026 WRAPPED', W / 2, 560);
+    g.fillStyle = '#f3c58a'; g.font = '700 30px Manrope, sans-serif'; g.fillText(({ es: 'MI RESUMEN CÓSMICO 2026', it: 'IL MIO 2026 COSMICO', de: 'MEIN KOSMISCHES 2026', uk: 'МОЇ КОСМІЧНІ ПІДСУМКИ 2026', ru: 'МОИ КОСМИЧЕСКИЕ ИТОГИ 2026' })[lang()] || 'COSMIC 2026 WRAPPED', W / 2, 560);
     g.fillStyle = '#f7eddf'; g.font = '600 92px "Cormorant Garamond", Georgia, serif'; g.fillText(D.name || 'Koi Oracle', W / 2, 660);
     const rows = [[w.arcK, `${ROMAN[D.arc]} · ${D.arcName}`], [w.moonK, D.phaseName], [w.horseK, D.animal], [w.cardK, D.cardName], [w.wordK, D.word], [w.goatT, '★'.repeat(D.gs) + '☆'.repeat(5 - D.gs)]];
     rows.forEach(([k, v], j) => {
