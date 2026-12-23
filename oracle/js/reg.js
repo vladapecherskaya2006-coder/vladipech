@@ -174,7 +174,7 @@
       newHere: 'New here? Create a profile', welNoMail: 'Your profile is ready. May this quiet pond bring you clarity — and, step by step, enlightenment.', timeHint: '24-hour format' },
     ru: { haveAcc: 'У меня уже есть профиль — войти', loginTitle: 'С возвращением', loginLead: 'Введи e-mail, с которым ты регистрировалась(ся), — пришлём код для входа.', loginBtn: 'Получить код',
       noProfile: 'E-mail подтверждён. На этом устройстве ещё нет профиля с этим адресом — заполни его один раз, это минута.', welBack: 'С возвращением, {name}!',
-      fallback: 'Письмо сейчас не удалось доставить ({why}). Чтобы ты не застряла(застрял), вот твой код:', whyBlocked: 'из этого предпросмотра почтовый сервис недоступен', whyHttp: 'почтовый сервис ответил ошибкой {s}',
+      fallback: 'Письмо сейчас не удалось доставить ({why}). Чтобы тебе не ждать, вот твой код:', whyBlocked: 'из этого предпросмотра почтовый сервис недоступен', whyHttp: 'почтовый сервис ответил ошибкой {s}',
       newHere: 'Впервые здесь? Создать профиль', welNoMail: 'Твой профиль готов. Пусть этот тихий пруд дарит тебе ясность — и шаг за шагом ведёт к просветлению.', timeHint: '24-часовой формат' },
     de: { haveAcc: 'Ich habe schon ein Profil — anmelden', loginTitle: 'Willkommen zurück', loginLead: 'Gib die E-Mail ein, mit der du dich registriert hast — wir senden dir einen Code zum Anmelden.', loginBtn: 'Code senden',
       noProfile: 'E-Mail bestätigt. Auf diesem Gerät gibt es noch kein Profil mit dieser Adresse — füll es einmal aus, das dauert eine Minute.', welBack: 'Willkommen zurück, {name}!',
@@ -216,6 +216,8 @@
   const TYPO = { 'gmial.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gnail.com': 'gmail.com',
     'hotmial.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahoo.co': 'yahoo.com', 'outlok.com': 'outlook.com', 'outlook.co': 'outlook.com',
     'icloud.co': 'icloud.com', 'iclod.com': 'icloud.com', 'yandex.ry': 'yandex.ru', 'mail.ry': 'mail.ru', 'gmx.ar': 'gmx.at', 'gmx.dee': 'gmx.de', 'ukr.nt': 'ukr.net' };
+  /* invisible characters, spaces and a trailing dot come from phone keyboards, copy-paste and autofill */
+  const cleanMail = s => String(s || '').normalize('NFKC').replace(/^mailto:/i, '').replace(/[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[.,;]+$/, '').toLowerCase();
   const validMail = m => /^[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}$/i.test(m) && m.length <= 120 && !/\.\./.test(m);
 
   /* ---------- code ---------- */
@@ -396,18 +398,18 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a></p></form>`;
     const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
-    const check = () => { const v = inp.value.trim().toLowerCase(), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };
+    const check = () => { const v = cleanMail(inp.value), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };
     inp.oninput = check; check();
     ty.onclick = () => { inp.value = ty.dataset.s; check(); };
     const bk = $('[data-back]', el); if (bk) bk.onclick = () => { draft.email = inp.value.trim(); if (mode === 'login') { mode = 'signup'; step = 'lang'; } else step = 'about'; render(); };
     $('form', el).onsubmit = async e => {
-      e.preventDefault(); const err = $('#rErr', el), v = inp.value.trim().toLowerCase(); draft.email = v;
+      e.preventDefault(); const err = $('#rErr', el), v = cleanMail(inp.value); draft.email = v; err.textContent = '';
       if (!validMail(v)) { err.textContent = S.errEmail; return inp.focus(); }
       if (DISPOSABLE.test(v.split('@')[1] + '.')) { err.textContent = S.disposable; return inp.focus(); }
       const ok = $('#rOk', el); if (ok) { draft.ok = ok.checked; if (!ok.checked) { err.textContent = S.errConsent; return; } }
       const btn = $('#rSend', el); btn.disabled = true; btn.textContent = S.sending;
       const res = await sendCode(v);
-      if (!res.ok) { btn.disabled = false; btn.textContent = S.sendCode + ' →'; err.textContent = S.sendFail; return; }
+      if (!res.ok) { btn.disabled = false; btn.textContent = (mode === 'login' ? S.loginBtn : S.sendCode) + ' →'; err.textContent = S.sendFail; return; }
       step = 'code'; render(); return;
       step = 'code'; render();
     };

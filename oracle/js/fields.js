@@ -1,6 +1,6 @@
 /* Koi Oracle — free-typing date and time fields.
    Date: ДД.ММ.ГГГГ, time: ЧЧ:ММ (24 h). The person types digits freely ("13", "1330", "13.30", "9:5"),
-   separators are added by themselves, deleting works normally, nothing ever turns 13 into 0 or 3. */
+   nothing changes while typing; separators are added when the field is left (1310 -> 13:10). */
 (function () {
   const pad = n => String(n).padStart(2, '0');
 
@@ -62,25 +62,18 @@
   }
 
   /* ---------- binding ---------- */
-  function bind(el, fmt, finalize) {
+  function bind(el, finalize) {
     el.setAttribute('inputmode', 'numeric'); el.setAttribute('autocomplete', el.getAttribute('autocomplete') || 'off');
     el.setAttribute('spellcheck', 'false');
-    let deleting = false;
-    el.addEventListener('beforeinput', e => { deleting = /^delete/.test(e.inputType || ''); });
-    el.addEventListener('keydown', e => { if (e.key === 'Backspace' || e.key === 'Delete') deleting = true; });
-    el.addEventListener('input', () => {
-      const atEnd = el.selectionStart === el.value.length;
-      if (deleting) { el.value = el.value.replace(/[^\d.:\s/-]/g, ''); deleting = false; }
-      else if (atEnd) { const v = fmt(el.value); if (v !== el.value) el.value = v; }
-      el.classList.remove('kf-bad');
-      el.dispatchEvent(new CustomEvent('kf:change', { bubbles: true }));
-    });
+    /* never rewrite the text while the person is typing: phone keyboards (Android, iOS) then repeat or swap digits
+       ("1310" became "13:13"). The value is tidied up only when the field loses focus. */
+    el.addEventListener('input', () => { el.classList.remove('kf-bad'); el.dispatchEvent(new CustomEvent('kf:change', { bubbles: true })); });
     el.addEventListener('blur', () => { const v = finalize(el.value); if (v != null && v !== el.value) { el.value = v; el.dispatchEvent(new CustomEvent('kf:change', { bubbles: true })); } });
     el.addEventListener('paste', () => setTimeout(() => { const v = finalize(el.value); if (v != null) el.value = v; el.dispatchEvent(new CustomEvent('kf:change', { bubbles: true })); }, 0));
     return el;
   }
-  const date = el => bind(el, fmtDate, v => { const p = parseDate(v); return p ? `${pad(p.d)}.${pad(p.m)}.${p.y}` : null; });
-  const time = el => bind(el, fmtTime, v => { const p = parseTime(v); return p ? p.hhmm : null; });
+  const date = el => bind(el, v => { const p = parseDate(v); return p ? `${pad(p.d)}.${pad(p.m)}.${p.y}` : null; });
+  const time = el => bind(el, v => { const p = parseTime(v); return p ? p.hhmm : null; });
   const showDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; };
 
   const PH = {

@@ -799,7 +799,16 @@
     else { $('#modalText').textContent = t('installHint'); $('#modal').classList.add('on'); }
   };
   $('#modalOk').onclick = () => $('#modal').classList.remove('on');
-  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) {
+    /* a fresh version replaces an old cached one right after opening (never while the person is typing) */
+    const had = !!navigator.serviceWorker.controller; let once = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had || once || performance.now() > 20000) return;
+      if ([...document.querySelectorAll('input:not([type=checkbox]),textarea')].some(i => i.value) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
+      once = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
+  }
 
   $('#lang').onchange = e => setLang(e.target.value);
   view = location.hash.slice(1) || 'home';
