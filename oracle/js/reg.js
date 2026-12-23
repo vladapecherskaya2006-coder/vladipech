@@ -228,46 +228,66 @@
   const newCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + (a[0] % 900000)); };
   let pend = null, mailDown = false; // { email, hash, exp, tries, sentAt }
 
+  /* ---------- wording of the letters and of the sign-up messages (v22) ---------- */
+  const MAILS = {
+    ru: {"codeSubj": "{code} — твой код Koi Oracle", "codePre": "Шесть цифр, и пруд откроется.", "codeH": "Твой ключ от пруда", "codeP": "Введи эти шесть цифр в приложении, и пруд откроется для тебя.", "codeNote": "Код действует 10 минут. Если это не твой запрос, просто закрой письмо.", "welSubj": "{name}, пруд ждёт тебя", "welPre": "Твой профиль готов.", "welH": "Добро пожаловать, {name}", "welP1": "Теперь у тебя есть тихое место, куда можно прийти с вопросом. Мы уже настроили его под твою дату рождения.", "tryH": "С чего начать", "tryList": ["Вытяни карту дня", "Посмотри свои Четыре столпа", "Засыпай под медитацию"], "cta": "Войти в пруд", "bye": "Ясной воды,", "team": "Koi Oracle", "foot": "Письмо отправлено на адрес, указанный при регистрации в Koi Oracle."},
+    uk: {"codeSubj": "{code} — твій код Koi Oracle", "codePre": "Шість цифр, і ставок відкриється.", "codeH": "Твій ключ від ставка", "codeP": "Введи ці шість цифр у застосунку, і ставок відкриється для тебе.", "codeNote": "Код дійсний 10 хвилин. Якщо це не твій запит, просто закрий цей лист.", "welSubj": "{name}, ставок чекає на тебе", "welPre": "Твій профіль готовий.", "welH": "Ласкаво просимо, {name}", "welP1": "Тепер у тебе є тихе місце, куди можна прийти із запитанням. Ми вже налаштували його під твою дату народження.", "tryH": "З чого почати", "tryList": ["Витягни карту дня", "Подивись свої Чотири стовпи", "Засинай під медитацію"], "cta": "Увійти до ставка", "bye": "Ясної води,", "team": "Koi Oracle", "foot": "Лист надіслано на адресу, вказану під час реєстрації в Koi Oracle."},
+    de: {"codeSubj": "{code} ist dein Koi Oracle Code", "codePre": "Sechs Ziffern, und der Teich öffnet sich.", "codeH": "Dein Schlüssel zum Teich", "codeP": "Gib diese sechs Ziffern in der App ein, und der Teich öffnet sich für dich.", "codeNote": "Der Code gilt 10 Minuten. Falls du ihn nicht angefordert hast, schließ diese E-Mail einfach.", "welSubj": "{name}, der Teich erwartet dich", "welPre": "Dein Profil ist bereit.", "welH": "Willkommen, {name}", "welP1": "Du hast jetzt einen stillen Ort, an den du mit deinen Fragen kommen kannst. Er ist schon auf dein Geburtsdatum abgestimmt.", "tryH": "Womit du beginnen kannst", "tryList": ["Zieh deine Tageskarte", "Lies deine Vier Säulen", "Schlaf mit einer Meditation ein"], "cta": "Zum Teich", "bye": "Klares Wasser wünscht dir", "team": "Koi Oracle", "foot": "Gesendet an die Adresse, die bei der Registrierung für Koi Oracle angegeben wurde."},
+    en: {"codeSubj": "{code} is your Koi Oracle code", "codePre": "Six digits, and the pond opens.", "codeH": "Your key to the pond", "codeP": "Enter these six digits in the app and the pond will open for you.", "codeNote": "The code is valid for 10 minutes. If you didn’t request it, simply close this e-mail.", "welSubj": "{name}, the pond is waiting for you", "welPre": "Your profile is ready.", "welH": "Welcome, {name}", "welP1": "You now have a quiet place to bring your questions. It is already attuned to your date of birth.", "tryH": "Where to begin", "tryList": ["Draw your card of the day", "Read your Four Pillars", "Fall asleep to a meditation"], "cta": "Enter the pond", "bye": "Wishing you clear water,", "team": "Koi Oracle", "foot": "Sent to the address given when signing up for Koi Oracle."},
+    es: {"codeSubj": "{code} es tu código de Koi Oracle", "codePre": "Seis cifras y el estanque se abre.", "codeH": "Tu llave del estanque", "codeP": "Escribe estas seis cifras en la app y el estanque se abrirá para ti.", "codeNote": "El código es válido durante 10 minutos. Si no lo has pedido, simplemente cierra este correo.", "welSubj": "{name}, el estanque te espera", "welPre": "Tu perfil está listo.", "welH": "Te damos la bienvenida, {name}", "welP1": "Ahora tienes un lugar tranquilo al que traer tus preguntas. Ya está adaptado a tu fecha de nacimiento.", "tryH": "Por dónde empezar", "tryList": ["Saca tu carta del día", "Lee tus Cuatro Pilares", "Duérmete con una meditación"], "cta": "Entrar en el estanque", "bye": "Te deseamos aguas claras,", "team": "Koi Oracle", "foot": "Enviado a la dirección indicada al registrarse en Koi Oracle."},
+    it: {"codeSubj": "{code} è il tuo codice Koi Oracle", "codePre": "Sei cifre e lo stagno si apre.", "codeH": "La tua chiave dello stagno", "codeP": "Inserisci queste sei cifre nell'app e lo stagno si aprirà per te.", "codeNote": "Il codice è valido per 10 minuti. Se non l'hai richiesto, chiudi semplicemente questa e-mail.", "welSubj": "{name}, lo stagno ti aspetta", "welPre": "Il tuo profilo è pronto.", "welH": "Ti diamo il benvenuto, {name}", "welP1": "Ora hai un luogo tranquillo dove portare le tue domande. È già in sintonia con la tua data di nascita.", "tryH": "Da dove cominciare", "tryList": ["Estrai la tua carta del giorno", "Leggi i tuoi Quattro Pilastri", "Addormentati con una meditazione"], "cta": "Entra nello stagno", "bye": "Ti auguriamo acque limpide,", "team": "Koi Oracle", "foot": "Inviata all'indirizzo indicato durante la registrazione a Koi Oracle."}
+  };
+  const SCREEN = {
+    ru: {"yourCode": "Твой код", "fallback": "Почта сейчас недоступна, поэтому код здесь.", "fallbackPrev": "Это открыт предпросмотр, письма из него не уходят. Поэтому код здесь.", "welText": "Твой профиль готов, а письмо уже в пути на {email}.", "welNoMail": "Твой профиль готов. Пруд настроен под тебя."},
+    uk: {"yourCode": "Твій код", "fallback": "Пошта зараз недоступна, тому код тут.", "fallbackPrev": "Це попередній перегляд, листи з нього не надсилаються. Тому код тут.", "welText": "Твій профіль готовий, а лист уже летить на {email}.", "welNoMail": "Твій профіль готовий. Ставок налаштовано під тебе."},
+    de: {"yourCode": "Dein Code", "fallback": "Die Post ist gerade nicht erreichbar, deshalb steht der Code hier.", "fallbackPrev": "Das ist eine Vorschau, aus der keine E-Mails verschickt werden. Deshalb steht der Code hier.", "welText": "Dein Profil ist bereit, und ein Brief ist unterwegs an {email}.", "welNoMail": "Dein Profil ist bereit. Der Teich ist auf dich abgestimmt."},
+    en: {"yourCode": "Your code", "fallback": "Mail is unavailable right now, so here is your code.", "fallbackPrev": "This is a preview and can’t send e-mail, so here is your code.", "welText": "Your profile is ready, and a letter is on its way to {email}.", "welNoMail": "Your profile is ready. The pond is attuned to you."},
+    es: {"yourCode": "Tu código", "fallback": "El correo no está disponible ahora, así que aquí tienes el código.", "fallbackPrev": "Esto es una vista previa y no puede enviar correos, así que aquí tienes el código.", "welText": "Tu perfil está listo y una carta va camino de {email}.", "welNoMail": "Tu perfil está listo. El estanque está en sintonía contigo."},
+    it: {"yourCode": "Il tuo codice", "fallback": "La posta non è disponibile in questo momento, quindi ecco il codice.", "fallbackPrev": "Questa è un'anteprima e non può inviare e-mail, quindi ecco il codice.", "welText": "Il tuo profilo è pronto e una lettera è in viaggio verso {email}.", "welNoMail": "Il tuo profilo è pronto. Lo stagno è in sintonia con te."}
+  };
+  Object.keys(MAILS).forEach(l => { Object.assign(R[l].mail, MAILS[l]); Object.assign(R[l], SCREEN[l]); });
+
   /* ---------- e-mail HTML ---------- */
   const mailConfigured = () => { const C = window.KOI_EMAIL; return !!(C && C.service && C.template && C.publicKey); };
+  /* one quiet lacquer card: eclipse picture, hairlines, one thought, one action. Tables + inline styles only (Gmail, Outlook, Apple Mail) */
+  const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif", SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+  const LBL = `font:400 11px/1.5 ${SANS};letter-spacing:3px;text-transform:uppercase;color:#c9a574;`;
+  const RULE = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="1" style="height:1px;line-height:1px;font-size:1px;background-color:#4a2320;">&nbsp;</td></tr></table>`;
   function shell(l, pre, inner) {
-    return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>Koi Oracle</title></head>
-<body style="margin:0;padding:0;background:#efe4d6;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(pre)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe4d6;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fbf4ea;border-radius:18px;overflow:hidden;border:1px solid #e3d2bf;">
-<tr><td style="padding:0;"><a href="${APP_URL}" target="_blank"><img src="${APP_URL}img/mail-hero.jpg" width="600" alt="Koi Oracle" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>
+    return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Koi Oracle</title></head>
+<body style="margin:0;padding:0;background-color:#0d0405;" bgcolor="#0d0405">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(pre)}${'&#847;&zwnj;&nbsp;'.repeat(40)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0d0405" style="background-color:#0d0405;"><tr><td align="center" style="padding:28px 12px 40px;">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" bgcolor="#1a0809" style="width:100%;max-width:560px;background-color:#1a0809;border:1px solid #6b3a2c;">
+<tr><td style="padding:0;"><a href="${APP_URL}" target="_blank"><img src="${APP_URL}img/mail-eclipse.jpg" width="560" alt="Koi Oracle" style="display:block;width:100%;height:auto;border:0;font:400 30px ${SERIF};color:#f4e6d2;text-align:center;"></a></td></tr>
 ${inner}
-<tr><td style="padding:22px 36px 30px;border-top:1px solid #eadbc8;text-align:center;">
-<table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr><td style="width:34px;height:34px;background:#b3111b;border-radius:6px;color:#f7eddf;font:700 13px/34px Georgia,'Songti SC',serif;text-align:center;">锦鲤</td><td style="padding-left:10px;font:600 18px Georgia,'Times New Roman',serif;color:#3a1414;">Koi Oracle</td></tr></table>
-<p style="margin:12px 0 0;font:12px/1.6 Arial,Helvetica,sans-serif;color:#8a6a60;">${esc(R[l].mail.foot)}</p>
-<p style="margin:6px 0 0;font:12px Arial,Helvetica,sans-serif;"><a href="${APP_URL}" style="color:#b3111b;text-decoration:none;">${APP_URL.replace('https://', '')}</a></p>
-</td></tr></table></td></tr></table></body></html>`;
+<tr><td style="padding:0 40px;">${RULE}</td></tr>
+<tr><td align="center" style="padding:24px 40px 34px;font:400 12px/1.7 ${SANS};color:#a08072;">${esc(R[l].mail.foot)}<br><a href="${APP_URL}" style="color:#c9a574;text-decoration:none;">Koi Oracle</a> &nbsp;·&nbsp; <a href="${APP_URL}legal/privacy.html#${l}" style="color:#c9a574;text-decoration:none;">${esc(PRIV[l] || PRIV.en)}</a></td></tr>
+</table></td></tr></table></body></html>`;
   }
-  const H1 = t => `<h1 style="margin:0 0 14px;font:600 30px/1.15 Georgia,'Times New Roman',serif;color:#7a0a10;">${t}</h1>`;
-  const P = t => `<p style="margin:0 0 14px;font:16px/1.65 Arial,Helvetica,sans-serif;color:#3a2420;">${t}</p>`;
+  const PRIV = { ru: 'Конфиденциальность', uk: 'Конфіденційність', de: 'Datenschutz', es: 'Privacidad', it: 'Privacy', en: 'Privacy' };
+  const H1 = t => `<h1 style="margin:0;font:400 32px/1.25 ${SERIF};color:#f8ecda;">${t}</h1>`;
+  const P = t => `<p style="margin:16px 0 0;font:400 16px/1.7 ${SANS};color:#d9c3b0;">${t}</p>`;
   function codeMail(l, name, code) {
     const M = R[l].mail;
-    const inner = `<tr><td style="padding:34px 36px 8px;">${H1(esc(M.codeH))}${P(esc(fmt(M.codeP, { name })))}
-<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:22px auto;"><tr><td style="background:#160607;border-radius:14px;padding:18px 30px;font:700 40px/1 'Courier New',Courier,monospace;letter-spacing:12px;color:#f7eddf;text-align:center;">${esc(code)}</td></tr></table>
-<p style="margin:0 0 18px;font:13px/1.6 Arial,Helvetica,sans-serif;color:#8a6a60;text-align:center;">${esc(M.codeNote)}</p></td></tr>`;
+    const inner = `<tr><td align="center" style="padding:14px 40px 0;">${name ? `<div style="${LBL}margin:0 0 14px;">${esc(name)}</div>` : ''}${H1(esc(M.codeH))}${P(esc(M.codeP))}</td></tr>
+<tr><td align="center" style="padding:32px 24px 0;"><table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" bgcolor="#f6ead9" style="background-color:#f6ead9;border:1px solid #d8b27c;padding:20px 20px 20px 32px;font:400 42px/1 ${SERIF};letter-spacing:12px;color:#8f0f18;white-space:nowrap;">${esc(code)}</td></tr></table></td></tr>
+<tr><td align="center" style="padding:22px 48px 38px;font:400 13px/1.7 ${SANS};color:#a08072;">${esc(M.codeNote)}</td></tr>`;
     return { subject: fmt(M.codeSubj, { code }), html: shell(l, M.codePre, inner) };
   }
   function welcomeMail(l, u) {
     const M = R[l].mail, name = u.first || u.name;
     let signs = '';
     if (u.birthDate) {
-      const [y, m, d] = u.birthDate.split('-').map(Number), sg = signsOf(y, m, d), n = signNames(sg, l);
-      signs = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;background:#f4e6d6;border-radius:14px;"><tr>
-<td style="padding:16px 18px;width:50%;border-right:1px solid #e3cdb5;"><div style="font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8a6a60;">${esc(R[l].western)}</div><div style="font:600 20px Georgia,serif;color:#7a0a10;margin-top:6px;">${n.glyph} ${esc(n.sign)}</div></td>
-<td style="padding:16px 18px;width:50%;"><div style="font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8a6a60;">${esc(R[l].chinese)}</div><div style="font:600 20px Georgia,serif;color:#7a0a10;margin-top:6px;">${n.hanzi} ${esc(n.animal)}</div><div style="font:13px Arial,sans-serif;color:#5a3a32;margin-top:2px;">${esc(R[l].elem)}: ${esc(n.element)}</div></td></tr></table>`;
+      const [y, m, d] = u.birthDate.split('-').map(Number), n = signNames(signsOf(y, m, d), l);
+      const cell = (g, a, b, c, br) => `<td width="50%" align="center" valign="top" style="width:50%;padding:26px 10px 24px;${br ? 'border-right:1px solid #4a2320;' : ''}"><div style="font:400 38px/1 ${SERIF};color:#d9342f;">${g}</div><div style="font:400 21px/1.3 ${SERIF};color:#f8ecda;margin-top:14px;">${esc(b)}</div><div style="font:400 12px/1.6 ${SANS};color:#a08072;margin-top:5px;">${esc(c || a)}</div></td>`;
+      signs = `<tr><td style="padding:30px 40px 0;">${RULE}<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell(n.glyph, R[l].western, n.sign, '', true)}${cell(n.hanzi, R[l].chinese, n.animal, `${R[l].elem}: ${n.element}`)}</tr></table>${RULE}</td></tr>`;
     }
-    const list = M.tryList.map((x, i) => `<tr><td style="width:30px;padding:6px 0;vertical-align:top;"><div style="width:22px;height:22px;border-radius:50%;background:#b3111b;color:#f7eddf;font:700 12px/22px Arial,sans-serif;text-align:center;">${i + 1}</div></td><td style="padding:6px 0;font:15px/1.5 Arial,Helvetica,sans-serif;color:#3a2420;">${esc(x)}</td></tr>`).join('');
-    const inner = `<tr><td style="padding:34px 36px 10px;">${H1(esc(fmt(M.welH, { name })))}${P(esc(M.welP1))}${P(esc(M.welP2))}
-${signs ? `<div style="font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#8a6a60;margin-top:6px;">${esc(M.signs)}</div>${signs}` : ''}
-<div style="font:600 19px Georgia,serif;color:#3a1414;margin:4px 0 6px;">${esc(M.tryH)}</div><table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">${list}</table>
-<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:6px auto 24px;"><tr><td style="background:#b3111b;border-radius:999px;"><a href="${APP_URL}" target="_blank" style="display:inline-block;padding:15px 34px;font:700 16px Arial,Helvetica,sans-serif;color:#f7eddf;text-decoration:none;">${esc(M.cta)} →</a></td></tr></table>
-${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td></tr>`;
+    const list = M.tryList.map((x, i) => `<div style="font:400 17px/1.4 ${SERIF};color:#f8ecda;padding:9px 0;">${esc(x)}</div>`).join('');
+    const inner = `<tr><td align="center" style="padding:14px 40px 0;">${H1(esc(fmt(M.welH, { name })))}${P(esc(M.welP1))}</td></tr>${signs}
+<tr><td align="center" style="padding:32px 40px 0;"><div style="${LBL}margin:0 0 10px;">${esc(M.tryH)}</div>${list}</td></tr>
+<tr><td align="center" style="padding:28px 40px 0;"><table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr><td bgcolor="#f6ead9" style="background-color:#f6ead9;"><a href="${APP_URL}" target="_blank" style="display:inline-block;padding:17px 44px;font:400 16px/1 ${SANS};letter-spacing:.5px;color:#8f0f18;text-decoration:none;">${esc(M.cta)}</a></td></tr></table></td></tr>
+<tr><td align="center" style="padding:34px 40px 36px;font:italic 400 16px/1.6 ${SERIF};color:#d9c3b0;">${esc(M.bye)}<br>${esc(M.team)}</td></tr>`;
     return { subject: fmt(M.welSubj, { name }), html: shell(l, M.welPre, inner) };
   }
   async function send(mail, to, name) {
@@ -395,7 +415,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
-      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a></p></form>`;
+      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v22</span></p></form>`;
     const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = cleanMail(inp.value), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };
@@ -410,7 +430,6 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
       const btn = $('#rSend', el); btn.disabled = true; btn.textContent = S.sending;
       const res = await sendCode(v);
       if (!res.ok) { btn.disabled = false; btn.textContent = (mode === 'login' ? S.loginBtn : S.sendCode) + ' →'; err.textContent = S.sendFail; return; }
-      step = 'code'; render(); return;
       step = 'code'; render();
     };
   }
@@ -422,7 +441,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
     try { await send(codeMail(l, name, code), email, name); return { ok: true }; }
     catch (e) {
       /* the person must never get stuck: show the code on screen and say why the letter did not arrive */
-      pend.test = code; pend.why = e && e.status ? fmt(T().whyHttp, { s: e.status }) : T().whyBlocked;
+      pend.test = code; pend.why = e && e.status ? 'http' : (/claude/i.test(location.hostname) || window.top !== window ? 'preview' : 'net');
       try { console.warn('[Koi Oracle] e-mail not sent:', e && e.message); } catch (x) { }
       return { ok: true, fallback: true };
     }
@@ -433,7 +452,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
     if (!pend) { step = 'email'; return render(); }
     el.innerHTML = `${topbar(true)}<form class="rwrap rfade rform" novalidate>
       <div class="rseal">印</div><h1>${esc(S.codeTitle)}</h1><p class="rlead">${pend.why ? `<b>${esc(pend.email)}</b>` : fmt(esc(S.codeLead), { email: `<b>${esc(pend.email)}</b>` })}</p>
-      ${pend.test ? (pend.why ? `<div class="rtest rfall"><p>${esc(fmt(S.fallback, { why: pend.why }))}</p><b>${esc(pend.test)}</b></div>` : `<p class="rtest">${esc(fmt(S.testMode, { code: pend.test }))}</p>`) : ''}
+      ${pend.test ? (pend.why ? `<div class="rkey"><small>${esc(S.yourCode)}</small><b>${esc(pend.test)}</b><p>${esc(pend.why === 'preview' ? S.fallbackPrev : S.fallback)}</p></div>` : `<p class="rtest">${esc(fmt(S.testMode, { code: pend.test }))}</p>`) : ''}
       <div class="rcode" id="rCodeBox">${[...Array(6)].map(() => '<i></i>').join('')}<input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="${esc(S.codeTitle)}"></div>
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rVer">${esc(S.verify)}</button>
@@ -496,7 +515,7 @@ ${P(`${esc(M.bye)}<br><b style="color:#7a0a10;">${esc(M.team)}</b> 锦鲤`)}</td
     let sig = '';
     if (u.birthDate) { const [y, m, d] = u.birthDate.split('-').map(Number), n = signNames(signsOf(y, m, d), l); sig = `<div class="rsigns pop"><div class="rsg"><span class="rgl">${n.glyph}</span><small>${esc(S.western)}</small><b>${esc(n.sign)}</b></div><div class="rsg"><span class="rgl cn">${n.hanzi}</span><small>${esc(S.chinese)}</small><b>${esc(n.animal)}</b><em>${esc(S.elem)}: ${esc(n.element)}</em></div></div>`; }
     const showNotif = 'Notification' in window && Notification.permission === 'default';
-    el.innerHTML = `<div class="rwrap rfade rwel"><div class="rseal big glow">锦鲤</div><p class="rok">✓ ${esc(S.verified)}</p><h1>${esc(fmt(S.welTitle, { name: u.first || u.name }))}</h1>
+    el.innerHTML = `<div class="rwrap rfade rwel"><div class="rseal big glow">锦鲤</div>${mailDown ? "" : `<p class="rok">✓ ${esc(S.verified)}</p>`}<h1>${esc(fmt(S.welTitle, { name: u.first || u.name }))}</h1>
       <p class="rlead">${mailDown ? esc(S.welNoMail) : fmt(esc(S.welText), { email: `<b>${esc(u.email)}</b>` })}</p>${sig}
       ${showNotif ? `<button class="btn ghost rghost" id="rNot">🔔 ${esc(S.notif)}</button>` : ''}
       <button class="btn rbtn" id="rGo">${esc(S.welBtn)} →</button></div>`;

@@ -1,6 +1,7 @@
 /* Koi Oracle — free-typing date and time fields.
    Date: ДД.ММ.ГГГГ, time: ЧЧ:ММ (24 h). The person types digits freely ("13", "1330", "13.30", "9:5"),
-   nothing changes while typing; separators are added when the field is left (1310 -> 13:10). */
+   nothing changes while typing; a complete value gets its separators when the field is left (1310 -> 13:10),
+   an unfinished one ("1", "13") is never touched. */
 (function () {
   const pad = n => String(n).padStart(2, '0');
 
@@ -73,7 +74,7 @@
     return el;
   }
   const date = el => bind(el, v => { const p = parseDate(v); return p ? `${pad(p.d)}.${pad(p.m)}.${p.y}` : null; });
-  const time = el => bind(el, v => { const p = parseTime(v); return p ? p.hhmm : null; });
+  const time = el => bind(el, v => { const p = String(v).replace(/\D/g, '').length > 2 ? parseTime(v) : null; return p ? p.hhmm : null; });
   const showDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; };
 
   const PH = {

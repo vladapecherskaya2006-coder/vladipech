@@ -91,3 +91,10 @@
 @media (max-width:360px){.rrow2:not(.rtime){grid-template-columns:1fr}#reg{padding-left:16px;padding-right:16px}.rcode i{height:54px}}
 @media (prefers-reduced-motion:reduce){#reg *{animation:none!important;transition:none!important}}
 .v13ver{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#3f7a2c;color:#fff;font-size:11px;vertical-align:1px;margin-left:4px}
+
+/* v22: the code shown on screen when a letter cannot be sent */
+.rkey{text-align:center;padding:22px 18px 20px;margin:4px 0 22px;border-top:1px solid rgba(243,215,166,.35);border-bottom:1px solid rgba(243,215,166,.35)}
+.rkey small{display:block;font-size:13px;color:#f3d7a6}
+.rkey b{display:block;margin:8px 0 10px .22em;font:500 44px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.22em;color:#fff3dc;font-variant-numeric:lining-nums;user-select:all;-webkit-user-select:all}
+.rkey p{margin:0 auto;max-width:300px;font-size:13.5px;line-height:1.5;color:rgba(247,237,223,.72)}
+.rver{opacity:.6;font-size:11px}

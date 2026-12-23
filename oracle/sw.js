@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v21';
+const V = 'koi-oracle-v22';
 const FILES = [
   './',
   'index.html',
@@ -105,6 +105,7 @@ const FILES = [
   'img/kohaku.webp',
   'img/kohaku_sh.webp',
   'img/mail-hero.jpg',
+  'img/mail-eclipse.jpg',
   'img/ogon.webp',
   'img/ogon_sh.webp',
   'img/sanke.webp',
@@ -116,11 +117,30 @@ const FILES = [
   'legal/terms.html'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const old = (await caches.keys()).filter(k => k !== V);
+    await Promise.all(old.map(k => caches.delete(k)));
+    await self.clients.claim();
+    /* pages of versions up to v20 could not refresh themselves: reload them once, so nobody stays on an old version */
+    if (old.some(k => +(/^koi-oracle-v(\d+)/.exec(k) || [])[1] < 21)) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => { }); /* not awaited: the page load itself waits for this worker */
+  })());
+});
+/* pages, scripts and styles: network first (always the newest version), cache when offline or slow.
+   pictures, fonts and sound: cache first. */
+const keep = (req, res) => { if (res.ok && new URL(req.url).origin === location.origin && res.status === 200) { const cp = res.clone(); caches.open(V).then(c => c.put(req, cp)); } return res; };
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
-    if ((res.ok || res.type === 'opaque') && (new URL(e.request.url).origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(new URL(e.request.url).hostname))) { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); }
-    return res;
-  }).catch(() => caches.match('./index.html'))));
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url), hit = () => caches.match(r, { ignoreSearch: true });
+  if (u.origin === location.origin && (r.mode === 'navigate' || /\.(js|css|html)$/.test(u.pathname))) {
+    e.respondWith((async () => {
+      const net = fetch(r.mode === 'navigate' ? r : new Request(r, { cache: 'no-cache' })).then(x => keep(r, x));
+      net.catch(() => { });
+      const c = await hit();
+      if (!c) return net.catch(() => caches.match('./index.html'));
+      return Promise.race([net.then(x => x.ok ? x : c), new Promise(ok => setTimeout(ok, 3500, c))]).catch(() => c);
+    })());
+    return;
+  }
+  e.respondWith(hit().then(c => c || fetch(r).then(x => keep(r, x)).catch(() => caches.match('./index.html'))));
 });
