@@ -153,6 +153,9 @@
         if (pointer.lastRipple > unit * 0.55) { pointer.lastRipple = 0; ripples.push({ x: pointer.x, y: pointer.y, r: 0, life: 0, max: 1.1, big: false }); }
       }
       pointer.px = pointer.x; pointer.py = pointer.y;
+      // fish lose interest in a cursor that just sits still, so they spread over the whole pond again
+      pointer.still = pd > 0.5 ? 0 : (pointer.still || 0) + dt;
+      const curious = pointer.still < 1.5 ? 1 : Math.max(0, 1 - (pointer.still - 1.5) / 1.5);
 
       for (const f of fish) {
         const h = f.pts[0];
@@ -174,13 +177,15 @@
         }
         // pointer curiosity
         let attract = 0;
-        if (pointer.active && !(f.fleeT > 0)) {
+        if (f.bored > 0) f.bored -= dt;
+        if (pointer.active && curious > 0 && !(f.bored > 0) && !(f.fleeT > 0)) {
           const dx = pointer.x - h.x, dy = pointer.y - h.y, d = Math.hypot(dx, dy);
           if (d < unit * 3.4) {
             const orbit = unit * 0.45 + f.id % 3 * unit * 0.18;
             let a = Math.atan2(dy, dx);
             if (d < orbit) a += Math.PI * 0.5 * (f.id % 2 ? 1 : -1);
-            desired = a; turn = 2.0; attract = 1 - d / (unit * 3.4);
+            desired = a; turn = 2.0 * curious; attract = (1 - d / (unit * 3.4)) * curious;
+            f.cur = (f.cur || 0) + dt; if (f.cur > 4 + f.id % 3) { f.cur = 0; f.bored = 5 + f.id % 4; f.wander = f.ang + Math.PI * (0.6 + 0.2 * (f.id % 3)); }
           }
         }
         // flee
@@ -404,7 +409,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.95)';
       ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.x + Math.cos(f.ang) * f.speed * 0.9, h.y + Math.sin(f.ang) * f.speed * 0.9); ctx.stroke();
       ctx.beginPath(); ctx.setLineDash([4, 5]); ctx.arc(h.x, h.y, f.L * 0.5, 0, TAU); ctx.strokeStyle = 'rgba(120,220,255,0.5)'; ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = `600 ${Math.round(unit * 0.075)}px Manrope, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      ctx.font = `600 ${Math.round(unit * 0.075)}px Jost, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.95)';
       ctx.fillText(`fish_${f.id}  v=${(f.speed / unit * 100).toFixed(0)}  spine:${f.N}`, h.x + 14, h.y - 14);
       ctx.restore();
     }

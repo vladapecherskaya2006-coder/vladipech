@@ -42,7 +42,7 @@
       s += `<text x="${x}" y="${y + (big ? 8 : 6)}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="${big ? 22 : main ? 18 : 15}" font-weight="600" fill="${big ? '#f7eddf' : '#221010'}">${M[k]}</text>`;
     }
     const lab = { A: [c - R, c + 38], B: [c, c - R - 28], C: [c + R, c + 38], D: [c, c + R + 38] };
-    for (const k in lab) s += `<text x="${lab[k][0]}" y="${lab[k][1]}" text-anchor="middle" font-family="Manrope,sans-serif" font-size="10" fill="#7a5a52">${k}</text>`;
+    for (const k in lab) s += `<text x="${lab[k][0]}" y="${lab[k][1]}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10" fill="#7a5a52">${k}</text>`;
     return s + '</svg>';
   }
   function renderMatrix() {
@@ -248,10 +248,37 @@
       <h6>${esc(T.err)}</h6><ul>${p.err.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <div class="tsex"><b>${esc(T.ex)}:</b> ${esc(p.ex)}</div></div></details>`;
   }
+  /* Transurfing chapters grouped and ordered by the book's stages (Ступени I–V), every label with the stage title */
+  function tsByStage(deep) {
+    const ru = /[а-я]/i.test(deep[0].src);
+    const NAMES = ru ? ['Пространство вариантов', 'Шелест утренних звёзд', 'Вперёд в прошлое', 'Управление реальностью', 'Яблоки падают в небо']
+      : ['The Space of Variations', 'The Rustle of Morning Stars', 'Forward to the Past', 'Ruling Reality', 'Apples Fall to the Sky'];
+    const W1 = ru ? 'Ступень' : 'Step', WN = ru ? 'Ступени' : 'Steps';
+    const OTHER = ru ? 'Тафти и практики всех ступеней' : 'Tufti and practices across all steps';
+    const R = { I: 1, II: 2, III: 3, IV: 4, V: 5 }, RN = ['', 'I', 'II', 'III', 'IV', 'V'];
+    const items = deep.map((p, i) => {
+      const m = p.src.match(/^(?:Ступен[ьи]|Steps?)\s+(IV|V|III|II|I)(?:\s*[–-]\s*(IV|V|III|II|I))?/);
+      let a = m ? R[m[1]] : 9, b = m && m[2] ? R[m[2]] : a;
+      if (a === 1 && b === 5) a = b = 9; // "I–V" = across the whole series → own group
+      const extra = (p.src.split(';')[1] || '').trim();
+      let label = p.src.replace(/;\s*/g, ' · ');
+      if (a < 9) {
+        const nums = []; for (let k = a; k <= b; k++) nums.push(k);
+        label = (a === b ? `${W1} ${RN[a]}` : `${WN} ${RN[a]}–${RN[b]}`) + '. ' + nums.map(k => NAMES[k - 1]).join(' · ') + (extra ? ' · ' + extra : '');
+      }
+      return { p: { ...p, src: label }, a, b, i };
+    }).sort((x, y) => x.a - y.a || x.b - y.b || x.i - y.i);
+    let out = '', cur = 0, n = 0;
+    items.forEach(it => {
+      if (it.a !== cur) { cur = it.a; out += `<div class="tsstage"><span>${cur < 9 ? RN[cur] : '∞'}</span><div><small>${cur < 9 ? W1 + ' ' + RN[cur] : ''}</small><b>${esc(cur < 9 ? NAMES[cur - 1] : OTHER)}</b></div></div>`; }
+      out += tsDeepCard(it.p, n++);
+    });
+    return out;
+  }
   function renderTs() {
     const h = host('ts'), C = A.C;
     const deep = C.tsDeep || CONTENT.en.tsDeep;
-    h.innerHTML = sheet('ts', '道', `<p class="note">${esc(C.tsIntro)}</p>${deep ? deep.map(tsDeepCard).join('') : C.ts.map((p, i) => tsCard(p, i === 0)).join('')}${srcBlock([0])}`);
+    h.innerHTML = sheet('ts', '道', `<p class="note">${esc(C.tsIntro)}</p>${deep ? tsByStage(deep) : C.ts.map((p, i) => tsCard(p, i === 0)).join('')}${srcBlock([0])}`);
   }
 
   /* ================= MEDITATION ================= */

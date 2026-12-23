@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v25';
+const V = 'koi-oracle-v26';
 const FILES = [
   './',
   'index.html',
@@ -71,30 +71,8 @@ const FILES = [
   'fonts/cormorant-garamond-latin-600-normal.woff2',
   'fonts/cormorant-garamond-latin-700-italic.woff2',
   'fonts/cormorant-garamond-latin-700-normal.woff2',
-  'fonts/manrope-cyrillic-400-normal.woff2',
-  'fonts/manrope-cyrillic-500-normal.woff2',
-  'fonts/manrope-cyrillic-600-normal.woff2',
-  'fonts/manrope-cyrillic-700-normal.woff2',
-  'fonts/manrope-latin-400-normal.woff2',
-  'fonts/manrope-latin-500-normal.woff2',
-  'fonts/manrope-latin-600-normal.woff2',
-  'fonts/manrope-latin-700-normal.woff2',
   'fonts/noto-serif-sc-koi-600.woff2',
   'fonts/noto-serif-sc-koi-700.woff2',
-  'fonts/onest-cyrillic-400-normal.woff2',
-  'fonts/onest-cyrillic-500-normal.woff2',
-  'fonts/onest-cyrillic-600-normal.woff2',
-  'fonts/onest-cyrillic-700-normal.woff2',
-  'fonts/onest-latin-400-normal.woff2',
-  'fonts/onest-latin-500-normal.woff2',
-  'fonts/onest-latin-600-normal.woff2',
-  'fonts/onest-latin-700-normal.woff2',
-  'fonts/playfair-display-cyrillic-600-italic.woff2',
-  'fonts/playfair-display-cyrillic-600-normal.woff2',
-  'fonts/playfair-display-cyrillic-700-normal.woff2',
-  'fonts/playfair-display-latin-600-italic.woff2',
-  'fonts/playfair-display-latin-600-normal.woff2',
-  'fonts/playfair-display-latin-700-normal.woff2',
   'icons/apple-touch-icon.png',
   'icons/favicon.png',
   'icons/icon-192.png',
@@ -114,7 +92,19 @@ const FILES = [
   'legal/legal.css',
   'legal/legal.js',
   'legal/privacy.html',
-  'legal/terms.html'
+  'legal/terms.html',
+  'css/glass.css',
+  'css/shop.css',
+  'js/shop.js',
+  'fonts/jost-cyrillic-400-normal.woff2',
+  'fonts/jost-cyrillic-500-normal.woff2',
+  'fonts/jost-cyrillic-600-normal.woff2',
+  'fonts/jost-latin-400-normal.woff2',
+  'fonts/jost-latin-500-normal.woff2',
+  'fonts/jost-latin-600-normal.woff2',
+  'fonts/jost-latin-ext-400-normal.woff2',
+  'fonts/jost-latin-ext-500-normal.woff2',
+  'fonts/jost-latin-ext-600-normal.woff2'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

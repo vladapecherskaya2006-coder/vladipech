@@ -50,7 +50,7 @@
   addEventListener('pointermove', e => scene && scene.pointerMove(e.clientX, e.clientY), { passive: true });
   addEventListener('pointerdown', e => {
     if (!scene) return;
-    if (e.target.closest('.sheet,.gcard,nav,header,aside,.today,.lines,.oracle-ui button,input,select,button,textarea,.modal')) return;
+    if (e.target.closest('.sheet,.gcard,nav,header,aside,.today,.oracle-ui button,input,select,button,textarea,.modal,.v13m,#reg')) return;
     scene.pointerDown(e.clientX, e.clientY);
     if (view === 'oracle') castLine();
   });
@@ -290,9 +290,9 @@
         const [x1, y1] = P(cu, R2), [x2, y2] = P(cu, R4), main = i % 3 === 0;
         s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? '#221010' : 'rgba(34,16,16,.3)'}" stroke-width="${main ? 1.6 : 1}"/>`;
         const nx = ch.houses.cusps[(i + 1) % 12], mid = cu + (((nx - cu) + 360) % 360) / 2;
-        const [hx, hy] = P(mid, R4 + 10); s += `<text x="${hx}" y="${hy + 4}" text-anchor="middle" font-size="10" fill="#7a5a52" font-family="Manrope,sans-serif">${i + 1}</text>`;
+        const [hx, hy] = P(mid, R4 + 10); s += `<text x="${hx}" y="${hy + 4}" text-anchor="middle" font-size="10" fill="#7a5a52" font-family="Jost,sans-serif">${i + 1}</text>`;
       });
-      const [ax, ay] = P(asc, R1 + 2); s += `<text x="${ax - 4}" y="${ay - 6}" text-anchor="end" font-size="12" fill="#f7eddf" font-family="Manrope,sans-serif" font-weight="700">AC</text>`;
+      const [ax, ay] = P(asc, R1 + 2); s += `<text x="${ax - 4}" y="${ay - 6}" text-anchor="end" font-size="12" fill="#f7eddf" font-family="Jost,sans-serif" font-weight="700">AC</text>`;
     }
     // aspects
     for (const a of ch.aspects) {
@@ -601,7 +601,14 @@
     for (let k = 0; k < n; k++) { const j = Math.floor(r() * pool.length); out.push({ idx: pool.splice(j, 1)[0], rev: r() < 0.3 }); }
     return out;
   }
-  let tSpread = 'day', tQ = '', tarotDraw = null, opened = new Set(), clar = [], dailyFor = null;
+  let tSpread = 'day', tQ = '', tarotDraw = null, opened = new Set(), clar = [], dailyFor = null, picking = null;
+  const PK = {
+    ru: { pick: n => `Выбери ${n} ${n === 1 ? 'карту' : n < 5 ? 'карты' : 'карт'} — тяни ту, что зовёт`, got: (k, n) => `выбрано ${k} из ${n}`, shuf: 'Перемешать', auto: 'Выбрать за меня', back: 'Рубашка карт', names: { name: 'Koi Oracle', pond: 'Пруд', night: 'Луна', classic: 'Классика' } },
+    uk: { pick: n => `Обери ${n} ${n === 1 ? 'карту' : n < 5 ? 'карти' : 'карт'} — тягни ту, що кличе`, got: (k, n) => `обрано ${k} з ${n}`, shuf: 'Перемішати', auto: 'Обрати за мене', back: 'Сорочка карт', names: { name: 'Koi Oracle', pond: 'Ставок', night: 'Місяць', classic: 'Класика' } },
+    de: { pick: n => `Wähle ${n} ${n === 1 ? 'Karte' : 'Karten'} — zieh die, die dich ruft`, got: (k, n) => `${k} von ${n} gewählt`, shuf: 'Mischen', auto: 'Für mich wählen', back: 'Kartenrücken', names: { name: 'Koi Oracle', pond: 'Teich', night: 'Mond', classic: 'Klassisch' } },
+    en: { pick: n => `Choose ${n} ${n === 1 ? 'card' : 'cards'} — draw the one that calls you`, got: (k, n) => `${k} of ${n} chosen`, shuf: 'Shuffle', auto: 'Choose for me', back: 'Card back', names: { name: 'Koi Oracle', pond: 'Pond', night: 'Moon', classic: 'Classic' } }
+  };
+  const newPick = n => ({ n, pool: drawCards(22), chosen: [] });
   function dailyDraw() {
     const today = new Date().toISOString().slice(0, 10);
     let salt = store.get('salt', null); if (!salt) { salt = Math.floor(Math.random() * 1e9); store.set('salt', salt); }
@@ -649,14 +656,23 @@
     const host = $('[data-v=tarot]'), X = C;
     const sp = X.spreads.find(s => s[0] === tSpread) || X.spreads[0], labels = sp[2];
     const today = new Date().toISOString().slice(0, 10);
-    if (tSpread === 'day' && (!tarotDraw || dailyFor !== today)) { tarotDraw = dailyDraw(); dailyFor = today; opened = new Set(); clar = []; }
+    if (tSpread === 'day' && dailyFor !== today) { dailyFor = today; tarotDraw = null; picking = null; opened = new Set(); clar = []; }
+    if (tSpread === 'day' && !tarotDraw && !picking) { const dp = store.get('dayPick', null); if (dp && dp.date === today && dp.d) tarotDraw = [dp.d]; else picking = newPick(1); }
+    const P = PK[lang] || PK.en, curB = Cards.curBack();
+    const pickHTML = () => { const ch = new Set(picking.chosen.map(c => c.pi)), N = picking.pool.length;
+      return `<div class="pickwrap"><div class="pslots n${picking.n}">${Array.from({ length: picking.n }, (_, i) => `<div class="pslot ${picking.chosen[i] ? 'full' : ''}">${picking.chosen[i] ? Cards.backSVG() : '<i></i>'}<small>${esc(labels[i] || '')}</small></div>`).join('')}</div>
+        <p class="phint">${esc(P.pick(picking.n))}<span>${esc(P.got(picking.chosen.length, picking.n))}</span></p>
+        <div class="fan">${picking.pool.map((d, i) => `<button type="button" class="fc ${ch.has(i) ? 'gone' : ''}" data-pk="${i}" style="--a:${(-32 + i * 64 / (N - 1)).toFixed(2)}deg" aria-label="card ${i + 1}">${Cards.backSVG()}</button>`).join('')}</div>
+        <p class="pbtns"><button class="link" id="pShuf">↻ ${esc(P.shuf)}</button><button class="link" id="pAuto">${esc(P.auto)}</button></p></div>`; };
+    const backHTML = `<div class="backpick"><small>${esc(P.back)}</small><div>${Cards.BACKS.map(b => `<button type="button" data-back="${b}" class="${curB === b ? 'on' : ''}" title="${esc(P.names[b])}">${Cards.backSVG(b)}<span>${esc(P.names[b])}</span></button>`).join('')}</div></div>`;
     const n = tarotDraw ? tarotDraw.length : 0;
     const flip = (d, i, cls) => { const c = DECK[d.idx]; return `<div class="flip ${cls} ${opened.has(i) ? 'open' : ''}" data-i="${i}"><div class="in"><div class="bk">${Cards.backSVG()}</div><div class="f ${d.rev ? 'rev' : ''}">${Cards.cardSVG(c, cardName(c))}</div></div><small class="fl">${esc(labels[i] || '')}</small></div>`; };
     const allOpen = tarotDraw && opened.size >= n;
     const used = new Set([...(tarotDraw || []), ...clar.flatMap(x => x.cards)].map(d => d.idx));
     host.innerHTML = `<div class="sheet"><h2>${t('tarotTitle')} · 牌</h2><p class="lead">${t('tarotLead')}</p>${U.contentNote ? `<p class="cnote">${esc(U.contentNote)}</p>` : ''}
-      <div class="chips">${X.spreads.map(s => `<button data-sp="${s[0]}" class="${tSpread === s[0] ? 'on' : ''}">${esc(s[1])}</button>`).join('')}</div>
+      <div class="chips">${X.spreads.map(s => `<button data-sp="${s[0]}" class="${tSpread === s[0] ? 'on' : ''}">${esc(s[1])}</button>`).join('')}</div>${backHTML}
       ${tSpread !== 'day' ? `<div class="qrow"><label class="ql">${esc(X.askQ)}</label><input class="search" id="tQ" placeholder="${esc(X.askPh)}" value="${esc(tQ)}"><button class="btn" id="tDraw">${esc(tarotDraw ? t('again') : X.drawBtn)}</button></div>` : ''}
+      ${picking ? pickHTML() : ''}
       ${tarotDraw ? `${tQ && tSpread !== 'day' ? `<p class="yq"><b>${esc(X.yourQ)}:</b> «${esc(tQ)}»</p>` : ''}
       <div class="deck n${n}">${tarotDraw.map((d, i) => flip(d, i, n === 1 ? 'one' : '')).join('')}</div>
       <p class="note" style="text-align:center">${!allOpen ? t('tapReveal') + (n > 1 ? ` · <button class="link" id="tAll">${esc(X.openAll)}</button>` : '') : ''}</p>
@@ -666,9 +682,17 @@
       ${allOpen ? `<div class="card clar"><h5>${esc(X.clarify)}</h5><input class="search" id="tCq" placeholder="${esc(X.clarifyPh)}"><div class="affbtns">${[1, 2, 3].map(k => `<button class="btn ghost" data-add="${k}">${esc(X['add' + k])}</button>`).join('')}</div>
         <button class="link" id="tGuide">明 ${esc(X.askGuide)} →</button></div>` : ''}` : ''}
       <p class="note">${t('disclaimer')}</p></div>`;
-    $$('[data-sp]', host).forEach(b => b.onclick = () => { tSpread = b.dataset.sp; tarotDraw = null; opened = new Set(); clar = []; renderTarot(); });
+    $$('[data-sp]', host).forEach(b => b.onclick = () => { tSpread = b.dataset.sp; tarotDraw = null; picking = null; opened = new Set(); clar = []; renderTarot(); });
+    $$('[data-back]', host).forEach(b => b.onclick = () => { store.set('cardBack', b.dataset.back); renderTarot(); });
+    const finishPick = () => { tarotDraw = picking.chosen.map(c => ({ idx: c.idx, rev: c.rev })); if (tSpread === 'day') store.set('dayPick', { date: today, d: tarotDraw[0] }); picking = null; opened = new Set(); clar = []; renderTarot();
+      setTimeout(() => { const dk = $('.deck', host); dk && dk.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
+    $$('.fc', host).forEach(b => b.onclick = () => { if (!picking || picking.chosen.length >= picking.n) return; const pi = +b.dataset.pk; if (picking.chosen.some(c => c.pi === pi)) return;
+      picking.chosen.push({ ...picking.pool[pi], pi }); b.classList.add('gone');
+      const done = picking.chosen.length >= picking.n; setTimeout(() => done ? finishPick() : renderTarot(), done ? 650 : 280); });
+    const ps = $('#pShuf', host); if (ps) ps.onclick = () => { picking = newPick(picking.n); renderTarot(); };
+    const pa = $('#pAuto', host); if (pa) pa.onclick = () => { const left = picking.pool.map((d, i) => ({ ...d, pi: i })).filter(d => !picking.chosen.some(c => c.pi === d.pi)); while (picking.chosen.length < picking.n && left.length) picking.chosen.push(left.splice(Math.floor(Math.random() * left.length), 1)[0]); finishPick(); };
     const qi = $('#tQ', host); if (qi) qi.oninput = e => tQ = e.target.value;
-    const dr = $('#tDraw', host); if (dr) dr.onclick = () => { tarotDraw = drawCards(labels.length); opened = new Set(); clar = []; renderTarot(); };
+    const dr = $('#tDraw', host); if (dr) dr.onclick = () => { tarotDraw = null; picking = newPick(labels.length); opened = new Set(); clar = []; renderTarot(); setTimeout(() => { const f = $('.pickwrap', host); f && f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); };
     $$('.flip', host).forEach(f => f.onclick = () => { const i = +f.dataset.i; if (opened.has(i)) return; opened.add(i); f.classList.add('open'); setTimeout(renderTarot, 750); });
     const ta = $('#tAll', host); if (ta) ta.onclick = () => { tarotDraw.forEach((_, i) => opened.add(i)); $$('.flip', host).forEach(f => f.classList.add('open')); setTimeout(renderTarot, 750); };
     $$('[data-add]', host).forEach(b => b.onclick = () => { clar.push({ q: ($('#tCq', host).value || '').trim(), cards: drawExcluding(+b.dataset.add, used) }); renderTarot(); setTimeout(() => { const h = $$('.reading ~ h3', host).pop(); h && h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); });
@@ -698,7 +722,8 @@
     const ui = $('#oracleUI');
     const ls = Array.from({ length: 6 }, (_, i) => i < lines.length ? lnHTML(lines[i] % 2 === 1, lines[i] === 6 || lines[i] === 9) : '<div class="ln empty"><i></i></div>').join('');
     ui.innerHTML = (lines.length < 6 ? `<div class="coins">${lastCoins ? lastCoins.map(c => `<div class="coin ${c === 3 ? 'y' : ''}"></div>`).join('') : ''}</div>` : '') +
-      `<div class="lines">${ls}</div>` + (lines.length < 6 ? `<div class="hint">${t('cast')} · ${t('lineOf')} ${lines.length + 1} ${t('of')} 6</div>` : '');
+      `<div class="lines">${ls}</div>` + (lines.length < 6 ? `<button type="button" class="hint ocast">${t('cast')} · ${t('lineOf')} ${lines.length + 1} ${t('of')} 6</button>` : '');
+    const cb = ui.querySelector('.ocast'); if (cb) cb.onclick = () => { if (scene) { const r = cb.getBoundingClientRect(); scene.pointerDown(r.left + r.width / 2, r.top - 120); } castLine(); };
   }
   function renderOracle() {
     const host = $('[data-v=oracle]');
@@ -748,7 +773,8 @@
     const host = $('[data-v=home]');
     const m = moonNow();
     const today = new Date().toISOString().slice(0, 10);
-    const dd = dailyDraw()[0], dc = DECK[dd.idx];
+    const dpk = store.get('dayPick', null), dd = dpk && dpk.date === today && dpk.d ? dpk.d : null, dc = dd ? DECK[dd.idx] : null;
+    const NP = ({ ru: ['Вытяни свою карту', 'Выбери её сам(а) из колоды — карта дня ждёт тебя.'], uk: ['Витягни свою карту', 'Обери її сам(а) з колоди — карта дня чекає на тебе.'], de: ['Zieh deine Karte', 'Wähle sie selbst aus dem Deck — deine Tageskarte wartet.'] })[lang] || ['Draw your card', 'Pick it yourself from the deck — your card of the day is waiting.'];
     const r = rng(hashStr('rune' + today + store.get('salt', 1)));
     const ri = Math.floor(r() * 24);
     const cats = Object.keys(C.affirmations), cat = cats[Math.floor(r() * cats.length)];
@@ -758,7 +784,7 @@
       <div class="today">${(() => {
         const W = {
           moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${lang === 'de' ? C.signsIn[m.sign] : U.moonIn + ' ' + L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
-          card: `<button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${esc(cardName(dc))}${dd.rev ? ' ↺' : ''}</b><span>${esc(cardMeaning(dc, dd.rev)).slice(0, 110)}…</span></div></button>`,
+          card: `<button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${dc ? esc(cardName(dc)) + (dd.rev ? ' ↺' : '') : esc(NP[0])}</b><span>${dc ? esc(cardMeaning(dc, dd.rev)).slice(0, 110) + '…' : esc(NP[1])}</span></div></button>`,
           rune: `<button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>`,
           aff: `<button class="tcard" data-go2="aff"><div class="ic">願</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>`
         };

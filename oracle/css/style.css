@@ -1,7 +1,7 @@
-:root{--red:#b3111b;--deep:#160607;--cream:#f7eddf;--paper:#fbf4ea;--ink:#221010;--gold:#c8922e;--muted:#7a5a52;--line:rgba(34,16,16,.12);
+:root{--red:#b0281f;--deep:#160607;--cream:#f7eddf;--paper:#fbf4ea;--ink:#221010;--gold:#bfa27c;--muted:#7a5a52;--line:rgba(34,16,16,.12);
   --wood:#4f8a3c;--fire:#d23b1f;--earth:#b9863b;--metal:#8f9aa3;--water:#2f5f8a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font-family:Manrope,system-ui,sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font-family:Jost,system-ui,sans-serif;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 #pond{position:fixed;inset:0;z-index:0}
 #pond canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -123,7 +123,7 @@ nav.tabs button .lb{white-space:nowrap}
   .rail .rg{margin-bottom:6px}
   .rail small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:8px 10px 4px}
   .rail button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:12px;padding:7px 10px;cursor:pointer;text-align:left}
-  .rail button:hover{background:rgba(179,17,27,.07)}
+  .rail button:hover{background:rgba(176,40,31,.07)}
   .rail button .ch{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:8px;border:1.5px solid var(--red);color:var(--red);font:600 17px/1 "Noto Serif SC","Songti SC","Noto Serif CJK SC",serif}
   .rail button b{display:block;font-family:"Cormorant Garamond",serif;font-size:17px;font-weight:600;line-height:1.1}
   .rail button i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);line-height:1.2}
@@ -173,7 +173,7 @@ details.prac summary,details.mcard summary{list-style:none;cursor:pointer;displa
 details.prac summary::-webkit-details-marker,details.mcard summary::-webkit-details-marker{display:none}
 details.prac summary small{color:var(--muted);font-size:12.5px}
 details.prac summary h5{display:flex;justify-content:space-between}
-details.prac summary h5::after{content:"+";color:var(--red);font-family:Manrope;font-weight:400}
+details.prac summary h5::after{content:"+";color:var(--red);font-family:Jost;font-weight:400}
 details.prac[open] summary h5::after{content:"–"}
 details.prac ol{padding-left:20px;margin:6px 0}details.prac li{margin:5px 0;line-height:1.45}
 textarea,.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:#fff;resize:vertical}
@@ -207,7 +207,7 @@ textarea,.search{width:100%;border:1px solid var(--line);border-radius:12px;padd
 /* meditation */
 .medi{display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer}
 .mm{width:54px;height:54px;flex:none;border-radius:50%;background:#f1e7d8;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 20px/1 "Cormorant Garamond",serif;color:var(--red)}
-.mm small{font:400 10px Manrope;color:var(--muted)}
+.mm small{font:400 10px Jost;color:var(--muted)}
 .medplay{text-align:center}.medplay .link{float:left}
 .breath{position:relative;width:240px;height:240px;margin:20px auto}
 .orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd9c2,#e4573f 45%,#8f1018 80%);box-shadow:0 0 60px rgba(228,87,63,.45),inset 0 0 40px rgba(255,255,255,.25);transform:scale(.55);transition:transform .12s linear}
@@ -218,7 +218,7 @@ textarea,.search{width:100%;border:1px solid var(--line);border-radius:12px;padd
 .mtime{color:var(--muted);font-variant-numeric:tabular-nums;margin:8px 0}
 
 /* affirmations */
-.affcard{position:relative;margin:16px 0;padding:36px 26px 26px;border-radius:18px;background:linear-gradient(160deg,#b3111b,#7a0a10);color:var(--cream);text-align:center;box-shadow:0 14px 40px rgba(122,10,16,.35)}
+.affcard{position:relative;margin:16px 0;padding:36px 26px 26px;border-radius:18px;background:linear-gradient(160deg,#b0281f,#7a0a10);color:var(--cream);text-align:center;box-shadow:0 14px 40px rgba(122,10,16,.35)}
 .affcard p{font-family:"Cormorant Garamond",serif;font-style:italic;font-style:italic;font-size:clamp(24px,5vw,32px);line-height:1.25;margin:10px 0}
 .affcard small{opacity:.75}
 .seal2{position:absolute;top:-18px;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:8px;background:var(--cream);color:var(--red);display:grid;place-items:center;font:700 20px/1 "Noto Serif SC",serif;border:2px solid var(--red)}
@@ -272,8 +272,8 @@ body[data-view="chat"] .sheet.chat{min-height:0;height:calc(100dvh - 74px - 92px
 body[data-view="chat"] .msgs{max-height:none;min-height:0}
 @media(min-width:980px){body[data-view="chat"] .sheet.chat{height:calc(100vh - 100px)}}
 
-/* ===== typography v3: Cormorant Garamond + Manrope ===== */
-body{font-family:Manrope,system-ui,sans-serif;font-size:15.5px;-webkit-font-smoothing:antialiased}
+/* ===== typography v3: Cormorant Garamond + Jost ===== */
+body{font-family:Jost,system-ui,sans-serif;font-size:15.5px;-webkit-font-smoothing:antialiased}
 .brand{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:23px;letter-spacing:.04em}
 .hero h1{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(58px,15vw,116px);letter-spacing:-.01em;line-height:.9}
 .hero h1 i{font-style:italic;font-weight:500}
@@ -294,7 +294,7 @@ body{font-family:Manrope,system-ui,sans-serif;font-size:15.5px;-webkit-font-smoo
 .rail button b{font-size:19px}
 .msg .bb{font-size:15px}
 .nowh{display:flex;align-items:center;gap:8px}
-.nowh .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(179,17,27,.15)}
+.nowh .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(176,40,31,.15)}
 .moonb svg{flex:none}.moonb .nx{font-size:12.5px;opacity:.7;margin-top:6px}
 details.other h4{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--ink);margin:16px 0 4px}
 .hero .ask{color:#ffe2b8;text-shadow:0 1px 12px rgba(0,0,0,.35)}
@@ -314,7 +314,7 @@ details.howto summary h5::after{content:none}
 .dg-dom,.dg-exa{background:#e1efdc;color:#2f6a3a}.dg-det,.dg-fal{background:#f6dcdc;color:#8f1018}
 .pstr.weak{border-left:4px solid var(--red)}.pstr.strong{border-left:4px solid #4f8a3c}
 details.prac ul{padding-left:20px;margin:6px 0}details.prac ul li{margin:4px 0;line-height:1.45}
-.hn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--cream);font:600 15px/1 Manrope,sans-serif;margin-right:6px;vertical-align:2px}
+.hn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--cream);font:600 15px/1 Jost,sans-serif;margin-right:6px;vertical-align:2px}
 details.mxrow{display:block}
 details.mxrow summary{flex-direction:row!important;gap:14px;align-items:center}
 details.mxrow summary h5::after{content:none}
@@ -330,7 +330,7 @@ details.mxrow summary h5::after{content:none}
 .deck.small{gap:8px}.mini{width:74px;border-radius:8px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.2)}.mini svg{display:block;width:100%;height:auto}.mini.rev svg{transform:rotate(180deg)}
 .tread .pos{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .tread.maj{border-left:4px solid var(--gold)}.tread.s-wands{border-left:4px solid var(--fire)}.tread.s-cups{border-left:4px solid var(--water)}.tread.s-swords{border-left:4px solid #8f9aa3}.tread.s-coins{border-left:4px solid var(--earth)}
-.rv{font-family:Manrope,sans-serif;font-size:12px;color:var(--red);font-weight:500}
+.rv{font-family:Jost,sans-serif;font-size:12px;color:var(--red);font-weight:500}
 .card.clar{background:#fbf4ea}.card.clar .affbtns{justify-content:flex-start;margin:10px 0}
 details.howto summary{list-style:none;cursor:pointer}details.howto summary::-webkit-details-marker{display:none}
 details.prac summary h5{justify-content:flex-start!important;gap:6px;align-items:center}
@@ -356,11 +356,11 @@ main{contain:layout paint}
 .you{background:#fff6e0;border-radius:10px;padding:8px 12px;font-size:14px}
 .qday{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:19px;color:#5a2a20}
 .tsd summary h5{align-items:center}
-.tsn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#fbf4ea;border:1.5px solid var(--red);color:var(--red);font:600 13px/1 Manrope,sans-serif}
-.tsb h6{margin:16px 0 4px;font:600 11.5px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.tsn{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#fbf4ea;border:1.5px solid var(--red);color:var(--red);font:600 13px/1 Jost,sans-serif}
+.tsb h6{margin:16px 0 4px;font:600 11.5px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
 .tsb p{margin:4px 0;line-height:1.55}
 .tsex{margin-top:14px;background:#fbf4ea;border-left:3px solid var(--gold);padding:10px 12px;border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.5}
-.rread h5 .pos{display:block;font:500 11px Manrope,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rread h5 .pos{display:block;font:500 11px Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rg.big{font-size:28px;vertical-align:-4px}
 .combo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .combo span{background:#fbf4ea;border:1px solid #e7d6bf;border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
@@ -413,15 +413,15 @@ main{contain:layout paint}
 .ysugg button.fut{border-style:dashed}
 .seg4 button{font-size:12.5px;padding:9px 4px}
 .ftile b{font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600}
-.ftile .si{font:600 15px/1 Manrope,sans-serif!important}
+.ftile .si{font:600 15px/1 Jost,sans-serif!important}
 .ftile .fd{font-size:12px;color:var(--muted);text-align:center;line-height:1.3}
 .ftile.on .fd{color:rgba(247,237,223,.85)}
-.hp{font:500 12px Manrope,sans-serif;color:var(--muted);margin-left:6px}
+.hp{font:500 12px Jost,sans-serif;color:var(--muted);margin-left:6px}
 
 /* ===== v9: onboarding, profile, ask box, personal readings ===== */
-.profbtn{width:38px;height:38px;border-radius:50%;border:0;background:var(--cream);color:var(--red);font:700 16px/1 Manrope,sans-serif;cursor:pointer;margin-right:8px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.profbtn{width:38px;height:38px;border-radius:50%;border:0;background:var(--cream);color:var(--red);font:700 16px/1 Jost,sans-serif;cursor:pointer;margin-right:8px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 body.onb-open{overflow:hidden}
-#onb{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 22px calc(28px + env(safe-area-inset-bottom));text-align:center;color:var(--cream);background:radial-gradient(120% 80% at 50% 0%,rgba(179,17,27,.82),rgba(22,6,7,.96) 70%);overflow-y:auto}
+#onb{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 22px calc(28px + env(safe-area-inset-bottom));text-align:center;color:var(--cream);background:radial-gradient(120% 80% at 50% 0%,rgba(176,40,31,.82),rgba(22,6,7,.96) 70%);overflow-y:auto}
 #onb[hidden]{display:none}
 .otopbar{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
 .olang{background:rgba(247,237,223,.15);color:var(--cream);border:1px solid rgba(247,237,223,.35);border-radius:999px;padding:6px 10px;font-size:13px}
@@ -444,7 +444,7 @@ body.onb-open{overflow:hidden}
 .opriv{font-size:12.5px!important;opacity:.75;text-align:center;margin-top:12px!important}
 .pmodal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:20px}
 .pcard{background:var(--paper);border-radius:20px;padding:22px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.pav{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:var(--red);color:var(--cream);display:grid;place-items:center;font:700 26px/1 Manrope,sans-serif}
+.pav{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:var(--red);color:var(--cream);display:grid;place-items:center;font:700 26px/1 Jost,sans-serif}
 .pcard h3{margin:0 0 6px}.pcard label{display:flex;flex-direction:column;gap:4px;text-align:left;font-size:12px;color:var(--muted);margin:10px 0}
 .pcard input{border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px}
 .pbtns{display:flex;gap:8px;justify-content:center;margin:12px 0}.pbtns .btn{margin:0}

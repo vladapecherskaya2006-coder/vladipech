@@ -126,7 +126,7 @@
     const row = (go, thumb, title, sub, cls = '') => `<button class="g-item ${cls}" ${go}><span class="g-th">${thumb}</span><span class="g-tx"><b>${title}</b><i>${sub}</i></span><span class="g-play">${ICO.play}</span></button>`;
 
     let rec = '';
-    if (has('card')) rec = `<button class="glass g-rec" data-go2="tarot"><span class="g-top"><span>${ICO.star} ${esc(U.cardToday)}</span>${ICO.arr}</span>
+    if (has('card') && x && x.dc) rec = `<button class="glass g-rec" data-go2="tarot"><span class="g-top"><span>${ICO.star} ${esc(U.cardToday)}</span>${ICO.arr}</span>
       <b class="g-big">${esc(A.cardName(x.dc))}${x.dd.rev ? ' ↺' : ''}</b><span class="g-mean">${esc(A.cardMeaning(x.dc, x.dd.rev).split(/[,.;]/).slice(0, 2).join(','))}</span>
       <span class="g-pill">${ICO.play} ${esc(g.openSpread)}</span></button>`;
 

@@ -345,16 +345,16 @@
     g.strokeStyle = 'rgba(243,215,166,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, 330, 150, 0, Math.PI * 2); g.stroke();
     g.fillStyle = '#f7eddf'; g.fillRect(W / 2 - 62, 268, 124, 124); g.strokeStyle = '#b3111b'; g.lineWidth = 6; g.strokeRect(W / 2 - 56, 274, 112, 112);
     g.fillStyle = '#b3111b'; g.font = '700 44px "Noto Serif SC", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('锦鲤', W / 2, 332);
-    g.fillStyle = '#f3c58a'; g.font = '700 30px Manrope, sans-serif'; g.fillText(({ es: 'MI RESUMEN CÓSMICO 2026', it: 'IL MIO 2026 COSMICO', de: 'MEIN KOSMISCHES 2026', uk: 'МОЇ КОСМІЧНІ ПІДСУМКИ 2026', ru: 'МОИ КОСМИЧЕСКИЕ ИТОГИ 2026' })[lang()] || 'COSMIC 2026 WRAPPED', W / 2, 560);
+    g.fillStyle = '#f3c58a'; g.font = '700 30px Jost, sans-serif'; g.fillText(({ es: 'MI RESUMEN CÓSMICO 2026', it: 'IL MIO 2026 COSMICO', de: 'MEIN KOSMISCHES 2026', uk: 'МОЇ КОСМІЧНІ ПІДСУМКИ 2026', ru: 'МОИ КОСМИЧЕСКИЕ ИТОГИ 2026' })[lang()] || 'COSMIC 2026 WRAPPED', W / 2, 560);
     g.fillStyle = '#f7eddf'; g.font = '600 92px "Cormorant Garamond", Georgia, serif'; g.fillText(D.name || 'Koi Oracle', W / 2, 660);
     const rows = [[w.arcK, `${ROMAN[D.arc]} · ${D.arcName}`], [w.moonK, D.phaseName], [w.horseK, D.animal], [w.cardK, D.cardName], [w.wordK, D.word], [w.goatT, '★'.repeat(D.gs) + '☆'.repeat(5 - D.gs)]];
     rows.forEach(([k, v], j) => {
       const y = 800 + j * 155;
       g.fillStyle = 'rgba(247,237,223,.08)'; g.beginPath(); (g.roundRect ? g.roundRect(120, y - 62, W - 240, 128, 26) : g.rect(120, y - 62, W - 240, 128)); g.fill();
-      g.fillStyle = 'rgba(243,197,138,.9)'; g.font = '700 24px Manrope, sans-serif'; g.fillText(String(k).toUpperCase(), W / 2, y - 22);
+      g.fillStyle = 'rgba(243,197,138,.9)'; g.font = '700 24px Jost, sans-serif'; g.fillText(String(k).toUpperCase(), W / 2, y - 22);
       g.fillStyle = '#f7eddf'; g.font = '600 50px "Cormorant Garamond", Georgia, serif'; g.fillText(v, W / 2, y + 26);
     });
-    g.fillStyle = 'rgba(247,237,223,.8)'; g.font = '500 30px Manrope, sans-serif'; g.fillText('Koi Oracle · @vladipech.ai', W / 2, H - 120);
+    g.fillStyle = 'rgba(247,237,223,.8)'; g.font = '500 30px Jost, sans-serif'; g.fillText('Koi Oracle · @vladipech.ai', W / 2, H - 120);
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     const file = new File([blob], 'koi-wrapped-2026.png', { type: 'image/png' });
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Koi Oracle', text: s.shareText + ' ' + K.appUrl }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }

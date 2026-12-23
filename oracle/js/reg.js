@@ -259,9 +259,9 @@
   const shopUrl = l => SHOP.open ? SHOP.url + 'discount/' + SHOP.code + '?redirect=/' + (SHOPLANG[l] || '') : SHOP.url;
   function giftCard() {
     const l = lang(), g = GIFT[l];
-    return `<div class="rgift"><small>${esc(g.h)}</small><strong>−10${l === 'en' || l === 'it' ? '' : ' '}%</strong><p>${esc(g.p)}</p>
+    return `<div class="rgift"><div class="rgsun"><strong>−10${l === 'en' || l === 'it' ? '' : ' '}%</strong></div><div class="rgtx"><small>${esc(g.h)}</small><p>${esc(g.p)}</p>
       <button type="button" class="rgcode" data-gcopy><b>${esc(SHOP.code)}</b><span>${esc(g.copy)}</span></button>
-      <p class="rgn">${esc(SHOP.open ? g.open : g.soon)}</p><a class="rgshop" href="${shopUrl(l)}" target="_blank" rel="noopener">${esc(g.shop)} →</a></div>`;
+      <a class="rgshop" href="${shopUrl(l)}" target="_blank" rel="noopener">${esc(g.shop)}</a><p class="rgn">${esc(SHOP.open ? g.open : g.soon)}</p></div></div>`;
   }
   function bindGift(host) {
     const b = host.querySelector('[data-gcopy]'); if (!b) return;
@@ -277,7 +277,7 @@
   /* ---------- e-mail HTML ---------- */
   const mailConfigured = () => { const C = window.KOI_EMAIL; return !!(C && C.service && C.template && C.publicKey); };
   /* one quiet lacquer card: eclipse picture, hairlines, one thought, one action. Tables + inline styles only (Gmail, Outlook, Apple Mail) */
-  const SERIF = "'Playfair Display',Georgia,'Times New Roman',serif", SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+  const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif", SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
   const LBL = `font:400 11px/1.5 ${SANS};letter-spacing:3px;text-transform:uppercase;color:#c9a574;`;
   const RULE = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="1" style="height:1px;line-height:1px;font-size:1px;background-color:#4a2320;">&nbsp;</td></tr></table>`;
   function shell(l, pre, inner) {
@@ -446,7 +446,7 @@ ${inner}
       ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
-      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v25</span></p></form>`;
+      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v26</span></p></form>`;
     const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = cleanMail(inp.value), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };
@@ -461,20 +461,23 @@ ${inner}
       const btn = $('#rSend', el); btn.disabled = true; btn.textContent = S.sending;
       const res = await sendCode(v);
       if (!res.ok) { btn.disabled = false; btn.textContent = (mode === 'login' ? S.loginBtn : S.sendCode) + ' →'; err.textContent = S.sendFail; return; }
+      if (res.skip) return finish(v);
       step = 'code'; render();
     };
   }
 
   async function sendCode(email) {
     const code = newCode(), l = lang(), name = draft.first || (get('user', {}) || {}).first || (get('user', {}) || {}).name || '';
-    pend = { email, hash: await sha(code + '|' + email), exp: Date.now() + 10 * 60e3, tries: 5, sentAt: Date.now(), test: !mailConfigured() ? code : null };
-    if (!mailConfigured()) return { ok: true };
+    pend = { email, hash: await sha(code + '|' + email), exp: Date.now() + 10 * 60e3, tries: 5, sentAt: Date.now()};
+    mailDown = false;
+    if (!mailConfigured()) { mailDown = true; return { ok: true, skip: true }; }
     try { await send(codeMail(l, name, code), email, name); return { ok: true }; }
     catch (e) {
-      /* the person must never get stuck: show the code on screen and say why the letter did not arrive */
-      pend.test = code; pend.why = e && e.status ? 'http' : (/claude/i.test(location.hostname) || window.top !== window ? 'preview' : 'net');
+      /* no letter possible (preview, no network, mail service down): let the person in without a code, never show one on screen.
+         The profile lives only on this device; the address stays marked as not confirmed. */
+      mailDown = true; pend = null;
       try { console.warn('[Koi Oracle] e-mail not sent:', e && e.message); } catch (x) { }
-      return { ok: true, fallback: true };
+      return { ok: true, skip: true };
     }
   }
 
@@ -482,8 +485,7 @@ ${inner}
     const S = T();
     if (!pend) { step = 'email'; return render(); }
     el.innerHTML = `${topbar(true)}<form class="rwrap rfade rform" novalidate>
-      <div class="rseal">印</div><h1>${esc(S.codeTitle)}</h1><p class="rlead">${pend.why ? `<b>${esc(pend.email)}</b>` : fmt(esc(S.codeLead), { email: `<b>${esc(pend.email)}</b>` })}</p>
-      ${pend.test ? (pend.why ? `<div class="rkey"><small>${esc(S.yourCode)}</small><b>${esc(pend.test)}</b><p>${esc(pend.why === 'preview' ? S.fallbackPrev : S.fallback)}</p></div>` : `<p class="rtest">${esc(fmt(S.testMode, { code: pend.test }))}</p>`) : ''}
+      <div class="rseal">印</div><h1>${esc(S.codeTitle)}</h1><p class="rlead">${fmt(esc(S.codeLead), { email: `<b>${esc(pend.email)}</b>` })}</p>
       <div class="rcode" id="rCodeBox">${[...Array(6)].map(() => '<i></i>').join('')}<input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="${esc(S.codeTitle)}"></div>
       <div class="rerr" id="rErr" role="alert"></div>
       <button class="btn rbtn" type="submit" id="rVer">${esc(S.verify)}</button>
@@ -495,7 +497,7 @@ ${inner}
     setTimeout(() => inp.focus(), 250); paintCells();
     const tick = () => { if (!pend) return clearInterval(timer); const left = Math.ceil((pend.sentAt + 45e3 - Date.now()) / 1000); if (left > 0) { re.disabled = true; re.textContent = fmt(S.resendIn, { s: left }); } else { re.disabled = false; re.textContent = S.resend; clearInterval(timer); } };
     tick(); timer = setInterval(tick, 1000);
-    re.onclick = async () => { re.disabled = true; re.textContent = S.sending; const r = await sendCode(pend.email); if (!r.ok) { err.textContent = S.sendFail; re.disabled = false; return; } render(); };
+    re.onclick = async () => { const em = pend.email; re.disabled = true; re.textContent = S.sending; const r = await sendCode(em); if (!r.ok) { err.textContent = S.sendFail; re.disabled = false; return; } if (r.skip) return finish(em); render(); };
     $('#rChg', el).onclick = () => { step = 'email'; render(); };
     $('[data-back]', el).onclick = () => { step = 'email'; render(); };
     $('form', el).onsubmit = async e => {
@@ -507,7 +509,7 @@ ${inner}
       const h = await sha(inp.value + '|' + pend.email);
       if (h !== pend.hash) { pend.tries--; return bad(pend.tries > 0 ? fmt(S.errCode, { n: pend.tries }) : S.errTries); }
       box.classList.add('good'); clearInterval(timer);
-      const email = pend.email; mailDown = !!pend.why; pend = null;
+      const email = pend.email; pend = null;
       setTimeout(() => finish(email), 450);
     };
   }
@@ -518,7 +520,7 @@ ${inner}
       const cur = get('user', null), arc = get(acctKey(email), null);
       const found = cur && (cur.email || '').toLowerCase() === email ? { user: cur, birth: get('birth', null) } : arc;
       if (found && found.user) {
-        set('user', { ...found.user, email, verified: true });
+        set('user', { ...found.user, email, verified: !mailDown });
         if (found.birth && window.__koi && window.__koi.setBirth) window.__koi.setBirth(found.birth); else if (found.birth) set('birth', found.birth);
         if (found.user.lang && found.user.lang !== l) setAppLang(found.user.lang);
         close(); window.dispatchEvent(new Event('koi:user'));
@@ -529,11 +531,11 @@ ${inner}
       mode = 'signup'; draft.email = email; draft.verifiedEmail = email; draft.note = T().noProfile; step = 'about'; render(); return;
     }
     if (mode === 'change') {
-      const u = get('user', {}) || {}; set('user', { ...u, email, verified: true });
+      const u = get('user', {}) || {}; set('user', { ...u, email, verified: !mailDown });
       close(); window.dispatchEvent(new Event('koi:user')); if (onDone) onDone(); return;
     }
     const b = draft, birthDate = `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).padStart(2, '0')}`;
-    const u = { name: b.first, first: b.first, last: b.last || '', email, verified: true, birthDate, birthTime: b.noTime ? null : (b.time || null), birthPlace: b.place || null, region: b.region || '', lang: l, created: new Date().toISOString() };
+    const u = { name: b.first, first: b.first, last: b.last || '', email, verified: !mailDown, birthDate, birthTime: b.noTime ? null : (b.time || null), birthPlace: b.place || null, region: b.region || '', lang: l, created: new Date().toISOString() };
     set('user', u); draft.verifiedEmail = null; draft.note = null;
     if (b.place && window.__koi && window.__koi.setBirth) window.__koi.setBirth({ date: birthDate, time: u.birthTime, place: b.place });
     saveAcct(u);
@@ -577,7 +579,7 @@ ${inner}
   }
   function changeEmail(email, cb) {
     mode = 'change'; onDone = cb || null; ensure(); draft = { email };
-    if (email) { step = 'code'; el.innerHTML = '<div class="rwrap"><p class="rlead">…</p></div>'; sendCode(email).then(r => { if (!r.ok) { step = 'email'; } render(); if (!r.ok) { const e = $('#rErr', el); if (e) e.textContent = T().sendFail; } }); }
+    if (email) { step = 'code'; el.innerHTML = '<div class="rwrap"><p class="rlead">…</p></div>'; sendCode(email).then(r => { if (r.skip) return finish(email); if (!r.ok) { step = 'email'; } render(); if (!r.ok) { const e = $('#rErr', el); if (e) e.textContent = T().sendFail; } }); }
     else { step = 'email'; render(); }
   }
   function close() { clearInterval(timer); if (el) el.hidden = true; document.body.classList.remove('onb-open'); }
