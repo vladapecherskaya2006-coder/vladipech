@@ -1,0 +1,93 @@
+=lupo;=lupi;=lupa|Lupo|Una parte selvaggia e indipendente di te, o qualcuno di cui non ti fidi.|Il lupo vive in branco e anche da solo: il sogno chiede a chi appartieni.|Dove mi servono i denti e dove il branco?|Attaccava: senti pressione; camminava con te: la tua forza si sveglia; ululava: ti mancano i tuoi.
+=orso;=orsi;=orsa|Orso|Una grande forza che rispetti e temi un po': il potere altrui o la tua rabbia.|L'orso dorme d'inverno e si sveglia in primavera, come i sentimenti che aspettano la loro ora.|Quale forza tengo nella tana?|Ti inseguiva: eviti una persona forte o un discorso; era calmo: c'è una protezione vicina.
+=topo;=topi;=ratto;=ratti|Topo, ratto|Piccole preoccupazioni che rodono dentro, o diffidenza verso qualcuno vicino.|Il topo quasi non si vede, ma di notte si sente, come un pensiero inquieto.|Quale dettaglio non mi dà pace?|Tanti: si sono accumulate cose da fare; preso: ce la fai; un ratto morde: ti ha ferito la disonestà di qualcuno.
+insett;scarafagg;formic;=ape;=api;vesp;pidocch;mosca;mosche;cimic|Insetti|Irritazione, piccole faccende o troppi pensieri.|Un insetto è una sciocchezza, uno sciame è un problema: così si accumula ciò che non si dice.|Che cosa sopporto anche se dovrebbe sparire da tempo?|Api e formiche: lavoro e ordine; scarafaggi e pidocchi: vergogna o influenza altrui; sciame: sovraccarico.
+=leone;=leoni;leonessa;tigre;tigri;panter|Leone, tigre|Coraggio, orgoglio e diritto di occupare il tuo posto.|I grandi felini non chiedono permesso: il sogno ti ricorda la tua dignità.|Dove nascondo la mia forza per non disturbare?|Attacca: ti pesa la superiorità di qualcuno; lo accarezzi: hai fatto amicizia con la tua forza.
+=mucca;=mucche;=toro;=tori;vitell|Mucca, toro|La mucca è abbondanza e cura; il toro, testardaggine e forza.|La mucca nutre, il toro ara: parla di ciò che ti nutre e di ciò che trascini.|Ricevo quanto do?|Mucca grassa: abbondanza; magra: stanchezza e mancanza; toro infuriato: un conflitto maturo.
+=uovo;=uova;gallin;=gallo;pulcin|Uovo, gallina|Un'idea ancora nel guscio che chiede calore.|L'uovo è fragile fuori e vivo dentro, come un'idea nuova.|Che cosa in me è pronto a schiudersi?|Intere: i progetti reggono; rotte: paura che non riesca; pulcini: primi risultati.
+farfall;falen|Farfalla|Trasformazione e leggerezza dopo un periodo difficile.|Il bruco non sa che sarà farfalla: il cambiamento si vede solo dopo.|Chi sto diventando?|Presa: vuoi trattenere la gioia; volata via: lasci andare il passato; tante: innamoramento.
+defunt;=morta;scompars;cadaver|Persona cara scomparsa|Memoria, amore e ciò che non hai fatto in tempo a dire.|La mente riporta l'immagine per finire il discorso; non annuncia disgrazie.|Che cosa voglio dire a questa persona?|Taceva: il lutto è ancora vivo; sorrideva: arriva la pace; ti chiamava con sé: ti manca o hai molta stanchezza.
+funeral;cimiter;=bara;tomb;sepol|Funerale, cimitero|Addio a una fase, a un ruolo o a un'abitudine.|Si seppellisce ciò che è finito, per fare posto al nuovo.|Che cosa posso finalmente lasciare andare?|Funerale altrui: lasci una storia non tua; il tuo: comincia un'altra vita; tomba antica: un vecchio tema chiede di chiudersi.
+=bacio;=baci;baciar;baciav;baciat|Bacio|Desiderio di vicinanza, di accordo o di pace con una parte di te.|Un bacio è un contratto senza parole: il sogno mostra a che cosa dici «sì».|A chi o a che cosa voglio avvicinarmi?|Con uno sconosciuto: scopri un lato nuovo di te; con l'ex: ti manca il sentimento, non sempre la persona.
+tradiment;tradit;tradiv;=amante;infedel|Tradimento|Paura di perdere la vicinanza o sensazione che l'attenzione vada altrove.|Lo sogna più chi si sente insicuro che chi viene ingannato.|Dove tradisco me?|Ti tradiscono: cerchi prove d'amore; tradisci tu: nella relazione o nella vita manca qualcosa di vivo.
+litig;=lite;=rissa;picchi;=lotta;lottav|Litigio, rissa|Una disputa interiore fra due desideri, o rabbia senza sfogo.|Chi litiga con te in sogno parla spesso con la tua stessa voce.|Su che cosa discutono due parti di me?|Hai perso: cedi su qualcosa di importante; hai vinto: la decisione è quasi presa; litigavano altri: sei stanco dei conflitti altrui.
+gabinett;=wc;sporc;=fango;spazzatur|Gabinetto, sporcizia|Bisogno di liberarti del superfluo e di avere uno spazio tuo.|In sogno il corpo parla chiaro: è ora di pulirsi e chiudere la porta.|Che cosa trattengo da troppo tempo?|Senza porte: mancano confini; non lo trovi: non hai tempo per te; pulisci: metti ordine nei sentimenti.
+=ladro;=ladri;furto;rubar;rubat;rubav;rapin|Ladro, furto|La sensazione che ti portino via tempo, forze o un'idea.|In sogno rubano ciò che tu custodisci poco.|A chi o a che cosa do più di quanto voglio?|La borsa: sostegno e identità; i soldi: il tuo valore; rubi tu: vuoi qualcosa che non ti concedi.
+coltell;=arma;=armi;pistol;sparav;sparat;=spada|Coltello, arma|Una parola tagliente, decisione o desiderio di difenderti.|Il coltello taglia il pane e ferisce: conta in quale mano sta.|Che cosa è ora di tagliare?|Lo tieni tu: vuoi agire; puntano su di te: senti la critica; non spara: non credi che ti ascoltino.
+polizi;arrest;tribunal;=giudice;process|Polizia, tribunale|Coscienza, regole e paura di essere giudicati.|Il poliziotto in sogno è il tuo ispettore interiore.|Quale regola ho infranto, ed è davvero mia?|Ti arrestano: pesa il senso di colpa; ti aiutano: cerchi giustizia; ti assolvono: è ora di perdonarti.
+=aereo;=aerei;aeroport;elicotter|Aereo|Grandi progetti e voglia di guardare la vita dall'alto.|Un aereo decolla solo quando ha preso velocità, proprio come un sogno.|Verso che cosa voglio decollare?|Decollo: un progetto prende forza; turbolenze: ti preoccupa il risultato; caduta: paura di un'asticella troppo alta.
+=treno;=treni;=stazione;metropolitan;binar|Treno, stazione|Un percorso con orario: tappe della vita che seguono il loro corso.|I binari sono già posati: il sogno chiede se questa è la tua linea.|Vado dove voglio o dove mi portano?|Perso: paura di perdere l'occasione; aspetti in stazione: una scelta; viaggi con calma: sei sulla tua strada.
+=barca;=barche;=nave;=navi;yacht;=vela;=vele|Barca, nave|Ciò che ti porta attraverso le emozioni: una relazione, il lavoro, la fede.|L'acqua è emozione, la barca è il tuo appoggio.|Che cosa mi tiene a galla?|Imbarca acqua: perdi forze; acqua calma: fiducia; tempesta: il cambiamento è duro, ma navighi ancora.
+alluvion;inondaz;tsunami;=onda;=onde;annegav;annegar;affogav|Alluvione, onda|Più emozioni di quante sei abituato a contenere.|L'acqua rompe dove la diga ha retto troppo a lungo.|Quale sentimento ho trattenuto troppo?|Sei fuggito: cerchi sicurezza; ti ha coperto: servono aiuto e riposo; sei riemerso: la tua forza supera l'onda.
+terremot;croll;esplosion;rovin;distrutt|Terremoto, distruzione|Trema un appoggio familiare: lavoro, relazione, convinzioni.|Di solito crolla ciò che aveva già una crepa.|Su che cosa mi appoggio davvero?|Resti in piedi: dentro c'è un asse saldo; cerchi qualcuno: contano prima i tuoi cari; rovine: spazio per ricostruire.
+=vento;uragan;=tempesta;=bufera;tornado|Vento, uragano|Cambiamenti che non puoi controllare, ma attraversare sì.|Il vento non si vede: si vede ciò che ha spostato.|Che cosa si è mosso nella mia vita?|A favore: aiuto; un tornado lontano: ansia in anticipo; sei al riparo: sai prenderti cura di te.
+arcobalen;=cielo;=nuvola;=nuvole;=nubi|Cielo, arcobaleno|Speranza, ampiezza e pace dopo un periodo duro.|L'arcobaleno appare quando il sole incontra la pioggia: gioia e tristezza insieme.|Dove vedo già uno spiraglio?|Cielo limpido: calma; nuvole pesanti: lacrime non piante; arcobaleno: il peggio è passato.
+=mela;=mele;=frutta;=frutto;=frutti;=uva;aranc;=pera;=pere;cilieg;fragol|Frutta, bacche|I frutti dei tuoi sforzi, la sensualità e il gusto di vivere.|Il frutto matura a suo tempo; prima è aspro.|Che cosa è già maturo e aspetta che lo colga?|Matura: goditi il risultato; acerba: aspetta; marcia: il tempo è passato, lascia andare.
+=pane;=torta;=torte;=dolci;=focaccia;=forno|Pane, dolci|Un sostegno semplice: casa, abbastanza, cura.|Il pane si fa con le mani e si divide con i propri cari.|Con che cosa nutro la mia vita?|Fresco: ce n'è abbastanza; raffermo: ti stanca la monotonia; lo prepari: crei qualcosa di tuo.
+=regalo;=regali;regalat;regalav;=dono;=doni;sorpres|Regalo|Riconoscimento, un talento o un'occasione che ti viene offerta.|Un regalo non va solo fatto, bisogna anche saperlo ricevere.|So ricevere?|Lo apri con gioia: ti apri al nuovo; scatola vuota: delusione; regali tu: vuoi contare per qualcuno.
+=lettera;=lettere;=libro;=libri;leggev;=leggere;bigliett|Lettera, libro|Un messaggio da te a te, un sapere da leggere.|In sogno le lettere si leggono male; il senso arriva come sensazione.|Che cosa so già e non voglio leggere?|Illeggibile: la risposta matura ancora; scrivi: hai bisogno di esprimerti; libro antico: esperienza di famiglia.
+=negozio;=negozi;=mercato;supermercat;comprar;comprav;=spesa|Negozio, acquisti|Scelta: che cosa portare nella tua vita e con che cosa pagarla.|La vetrina mostra possibilità, il prezzo dice quanto ti costano.|Che cosa voglio davvero?|Soldi insufficienti: dubiti di te; scaffali vuoti: nessuna scelta; cesto pieno: troppi desideri insieme.
+lavor;=capo;=ufficio;colleg|Lavoro, capo|Responsabilità, giudizio e il tuo posto tra gli altri.|Il capo in sogno è spesso la tua stessa voce severa.|Chi cerco di impressionare?|Non arrivi a tutto: sovraccarico; ti licenziano: paura di perdere un appoggio o voglia segreta di libertà; ti lodano: riconosci il tuo impegno.
+mi ero pers;mi sono pers;labirint;città sconosciuta;città straniera;citta sconosciuta|Perdersi, città sconosciuta|Sei di passaggio: la vecchia mappa non va più e la nuova non c'è ancora.|Può perdersi solo chi è uscito di casa.|Dove vado quando nessuno mi indica la strada?|Chiedi indicazioni: accetti aiuto; giri in tondo: ripeti uno schema; la città ti piace: il nuovo ti chiama già.
+famos;=attore;attrice;cantante;president|Persona famosa|Qualità che apprezzi negli altri e non riconosci ancora in te.|In sogno una persona nota è un ruolo che provi.|Che cosa ha che vorrei per me?|Siete amici: quella qualità è vicina; non ti nota: cerchi riconoscimento; sei sul palco: è ora di mostrarti.
+=ballo;ballar;ballav;danz;=musica;canzon;cantar;cantav;concert|Danza, musica|La gioia del corpo, il ritmo della vita e l'armonia con te.|Ballando non si pensa ai passi: lo si diventa.|Al suono di quale musica vivo?|Balli con facilità: sei nel tuo ritmo; inciampi: ritmo altrui; musica lontana: ti chiama un sogno dimenticato.
+=drago;=draghi|Drago|Enorme forza interiore, saggezza e fortuna.|In Oriente il drago porta pioggia e fortuna; la carpa koi diventa drago superando la cascata.|Quale porta sto attraversando?|Lo cavalchi: tempo di audacia; ti nascondi: temi la tua forza; dorato: arriva una grande fortuna.
+non riuscivo a muover;non riesco a muover;non riuscivo a correre;non riesco a correre;non riuscivo a gridare;non riuscivo a urlare;non riesco a urlare;paralizz;paralisi|Non riuscire a muoversi o gridare|Impotenza: vuoi rispondere e non ci riesci.|Nel sonno REM i muscoli sono davvero rilassati, e il cervello lo intreccia nella storia.|Dove taccio quando vorrei gridare?|Gambe molli: stanchezza; senza voce: un «no» non detto; qualcuno nel buio: immagine frequente della paralisi del sonno, non è pericolosa.
+=occhio;=occhi;sguard;=cieco;=cieca|Occhi|Attenzione, verità e il tuo modo di vedere la situazione.|In sogno gli occhi vedono ciò da cui di giorno distogli lo sguardo.|Che cosa non voglio guardare?|Vedi male: manca chiarezza; occhi altrui: ti senti giudicato; luminosi: ti capiscono.
+#
+Limpida e calma: emozioni in equilibrio; torbida: scopri che cosa ti turba; anneghi: hai bisogno di sostegno.
+Calmo: fiducia nella vita; in burrasca: emozioni agitate; riva: stai per decidere.
+Pescarlo: ottieni ciò che desideri; vivo in acqua limpida: fortuna; morto: un'occasione persa.
+Stanze nuove: capacità da scoprire; lavori: cambiamenti in te; casa altrui: non sei al tuo posto.
+Scendi di tua volontà: accetti la verità; chiusa: non ancora; trovi qualcosa: torna ciò che era dimenticato.
+In su: crescita; in giù: ritorno a te; ascensore bloccato: una pausa che non hai scelto.
+Ti svegli prima dell'urto: paura di perdere il controllo; atterri piano: ce la farai.
+Facile: libertà; fatichi a restare in quota: molti obblighi; sopra casa: vedi la famiglia in modo nuovo.
+Cadono senza dolore: il cambiamento è iniziato; dondolano: insicurezza; nuovi: rinnovamento e forza.
+La tua: comincia un'altra fase; di una persona cara: paura di perderla o cambiamenti tra voi.
+Allegro: un'idea nuova; piange: hai bisogno di cure; lo perdi: hai dimenticato qualcosa di importante.
+Gioia: un progetto matura; paura: non vuoi ancora quella responsabilità; di un'altra: qualcuno vicino cambia.
+Il tuo: un'unione dentro di te; altrui: ti confronti; scappi: quella promessa non fa per te.
+Parlate in pace: lasci andare; di nuovo insieme: ti manca il sentimento; litigate: resta una ferita.
+Ti morde: una verità dolorosa ma necessaria; cambia pelle: rinnovamento; calmo: saggezza ed energia.
+Affettuoso: un amico fedele è vicino; abbaia: un avviso; ti morde: dolore per una persona cara.
+Fa le fusa: casa e forza femminile; graffia: confini toccati; nero: la tua intuizione, non sfortuna.
+Tesse: fai progetti; sei nella tela: le cure di qualcuno soffocano; piccolo: una piccola paura.
+Sfuggi: hai rimandato un discorso; ti raggiungono: è ora di affrontarlo; ti volti: la paura si riduce.
+Impreparato: pretendi troppo da te; superato: riconosci la tua esperienza; non trovi l'aula: cerchi il tuo posto.
+In ritardo: vivi al ritmo degli altri; ce l'hai fatta: fidati di te; senza biglietto: ti senti un impostore.
+Guidi tu: conduci la tua vita; sei dietro: decidono altri; senza freni: ti serve riposo.
+Piana: chiarezza; bivio: una scelta; ponte: un passaggio che spaventa, ma si può fare.
+Li trovi: nuove forze; li perdi: dubiti del tuo valore; li conti: valuti una decisione.
+Vergogna: paura di essere visti; tranquillità: ti accetti; nessuno lo nota: la paura esagera.
+Scalda: amore e ispirazione; incendio: un sentimento fuori controllo; lo spegni: ti ricomponi.
+Il tuo: perdi forze; altrui: senso di colpa o cura per l'altro; la ferita guarisce: il dolore passa.
+Taglio: addio al passato; cadono: ansia per la forza e l'età; lunghi: cresce la fiducia in te.
+Rotto: cambia la tua immagine; non ti rifletti: ti cerchi; ti vedi bene: ti accetti.
+Luminoso: pace; buio: l'ignoto; trovi un sentiero: la decisione è vicina.
+Salita: uno sforzo che ripaga; vetta: una meta; discesa: tempo di riposare.
+Neve pulita: un inizio; freddo: manca calore; si scioglie: tornano i sentimenti.
+Pioggia: sollievo; temporale: un discorso in sospeso; ti ripari: ti proteggi.
+Alba: un inizio; tramonto: una conclusione; abbaglia: troppa attenzione.
+Piena: emozioni al culmine; falce: un inizio; stelle: speranza e una guida lontana.
+Trovi la chiave: c'è una soluzione; porta chiusa: non ancora; la apri: ti apri al nuovo.
+Senza campo: non ti ascoltano; squilla a lungo: aspetti notizie; rotto: ti serve silenzio.
+Ti abbraccia: hai bisogno di cure; litigate: separi il tuo dal suo; è malata: ti preoccupi per lei.
+Ti loda: riconosci la tua forza; rimprovera: il critico interiore; tace: manca sostegno.
+Gentile: un lato nuovo di te; fa paura: ciò che in te non accetti; senza volto: non è ancora chiaro chi sia.
+Allegria: hai bisogno della tua gente; tradimento: dubiti della fiducia; vecchio amico: torna una parte del passato.
+Fioriscono: un sentimento cresce; appassiscono: serve cura; li regali: vuoi mostrare tenerezza.
+Mangi con gusto: ti nutri; hai fame: manca qualcosa; non è buono: accetti ciò che non è tuo.
+Te lo donano: una promessa; lo perdi: paura per la relazione; oro che brilla: vedi il tuo valore.
+Trovi: recuperi qualcosa di importante; cerchi senza fine: non sai che cosa ti serve.
+Combatti: difendi i tuoi confini; ti nascondi: eviti un conflitto; pace: la disputa interiore è finita.
+Ti curano: accetti aiuto; vuoto: solitudine; ti dimettono: tornano le forze.
+Luce: speranza; chiuso: cerchi la tua fede; preghi: chiedi sostegno.
+Galoppi: energia e libertà; si imbizzarrisce: la passione supera la ragione; bianco: intenzione pura.
+Canta: buona notizia; in gabbia: ti trattieni; entra in casa: un'idea nuova o un cambiamento.
+Le trovi: l'essenziale che resta; rotte: un punto debole; scheletro: la verità senza fronzoli.
+Dentro ci sei tu: ti limiti; la porta è aperta: c'è un'uscita; c'è un altro: provi pena per lui o per te.
+Acqua calda: relax; sporca: la vergogna non molla; ti lavi bene: pagina nuova.
+Nuovi: un ruolo nuovo; stretti: il vecchio non ti sta più; perdi le scarpe: manca appoggio sotto i piedi.
+Facile: qualcosa nasce da sé; difficile: serve un aiuto paziente; di un'altra: gioisci per lei.
+In pace: riposo e chiarezza; fa paura: solitudine; senti un suono: arriva qualcosa di nuovo.

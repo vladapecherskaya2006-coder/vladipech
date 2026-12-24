@@ -25,8 +25,5 @@
   }
   /* some phones start a film only after a touch (battery saver): the first touch starts it */
   document.addEventListener('visibilitychange', play); document.addEventListener('pointerup', () => { if (film && film.paused) play(); });
-  /* the short film on top of the section */
-  const top = () => `<img src="img/m/top.jpg" alt="">${still.matches || saver() ? '' : '<video class="on" src="img/m/top.mp4" muted loop autoplay playsinline webkit-playsinline disablepictureinpicture preload="auto"></video>'}`;
-  new MutationObserver(() => { const v = document.querySelector('.xart.med video'); if (v && !v.__k) { v.__k = 1; v.muted = true; const p = v.play(); if (p) p.catch(() => { }); } }).observe(document.documentElement, { childList: true, subtree: true });
-  window.KoiScene = { start, stop, top, wide: (theme, id) => `img/m/${name(theme, id)}_w.jpg`, thumb: (theme, id) => `img/m/${name(theme, id)}_s.jpg` };
+  window.KoiScene = { start, stop, wide: (theme, id) => `img/m/${name(theme, id)}_w.jpg`, thumb: (theme, id) => `img/m/${name(theme, id)}_s.jpg` };
 })();

@@ -138,7 +138,7 @@
       const wd = d => fdate(d, { weekday: 'short' }).replace('.', '');
       const dm = d => d ? fdate(d, { day: 'numeric', month: 'short' }) : '—';
       moon = `<button class="glass g-moon" data-go2="witch"><span class="g-top"><span>${esc(U.moonNow)}</span>${ICO.arr}</span>
-        <span class="g-mrow"><span class="g-mbig">${A.moonSVG(x.m.elong, 52)}</span><span class="g-tx"><b>${esc(C.moonPhases[x.m.phase])}</b><i>${esc(A.lang === 'de' ? C.signsIn[x.m.sign] : U.moonIn + ' ' + L.signs[x.m.sign][0])} · ${x.m.illum}%</i></span></span>
+        <span class="g-mrow"><span class="g-mbig">${A.moonSVG(x.m.elong, 52)}</span><span class="g-tx"><b>${esc(C.moonPhases[x.m.phase])}</b><i>${esc(U.moonSigns ? U.moonSigns[x.m.sign] : A.lang === 'de' ? C.signsIn[x.m.sign] : U.moonIn + ' ' + L.signs[x.m.sign][0])} · ${x.m.illum}%</i></span></span>
         ${mw ? `<span class="g-week">${mw.days.map((d, i) => `<span class="${i === 0 ? 'td' : ''}">${A.moonSVG(mw.els[i], 22)}<i>${i === 0 ? esc(s.today) : esc(wd(d))}</i></span>`).join('')}</span>
         <span class="g-mnx"><span>${esc(s.full)} · <b>${esc(dm(mw.full))}</b></span><span>${esc(s.nw)} · <b>${esc(dm(mw.nw))}</b></span></span>` : ''}</button>`;
     }

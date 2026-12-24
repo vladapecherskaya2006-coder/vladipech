@@ -140,6 +140,9 @@
   }
 
   /* ================= RUNES ================= */
+  /* the agate stones of the Koi Oracle set, one picture per rune */
+  const STONE = 'fehu uruz thurisaz ansuz raidho kenaz gebo wunjo hagalaz nauthiz isa jera eihwaz perthro algiz sowilo tiwaz berkano ehwaz mannaz laguz ingwaz dagaz othala'.split(' ');
+  const stonePic = i => `<img src="img/r/${i < 0 ? 'back' : STONE[i]}.webp" alt="" width="115" height="115">`;
   const NOREV = new Set([6, 8, 9, 10, 11, 12, 15, 21, 22]);
   let runeDraw = null, runeMode = 'three';
   function castRunes(n) {
@@ -156,11 +159,11 @@
     const spreads = C.runeSpreads;
     const labels = { one: [spreads.one], three: spreads.three.split(': ')[1].split(' · '), five: spreads.five.split(': ')[1].split(' · ') };
     const n = { one: 1, three: 3, five: 5 }[runeMode];
-    const tiles = runeDraw ? runeDraw.map((r, k) => { const x = runeText(r, labels[runeMode][k]); return `<div class="rtile ${r.rev ? 'rev' : ''}" style="animation-delay:${k * 0.18}s"><span>${x.glyph}</span><small>${esc(x.name)}</small></div>`; }).join('') :
-      Array.from({ length: n }, () => '<div class="rtile back"><span>ᛟ</span></div>').join('');
+    const tiles = runeDraw ? runeDraw.map((r, k) => { const x = runeText(r, labels[runeMode][k]); return `<div class="rtile ${r.rev ? 'rev' : ''}" style="animation-delay:${k * 0.18}s"><span>${stonePic(r.i)}</span><small>${esc(x.name)}</small></div>`; }).join('') :
+      Array.from({ length: n }, () => `<div class="rtile back"><span>${stonePic(-1)}</span></div>`).join('');
     const reading = runeDraw ? runeDraw.map((r, k) => { const x = runeText(r, labels[runeMode][k]);
       const RD = (C.runeDeep || CONTENT.en.runeDeep)[r.i], RL = C.runeDeepL || CONTENT.en.runeDeepL;
-      return `<div class="card rread"><h5>${runeMode !== 'one' ? `<small class="pos">${esc(x.pos)}</small>` : ''}<span class="rg big">${x.glyph}</span> ${esc(x.name)} <span class="note">· ${esc(x.key)}${x.rev ? ' · ' + esc(U.reversed) : ''}${NOREV.has(r.i) ? ' · ' + esc(U.noRev) : ''}</span></h5>
+      return `<div class="card rread"><h5>${runeMode !== 'one' ? `<small class="pos">${esc(x.pos)}</small>` : ''}<span class="rstone ${x.rev ? 'rev' : ''}">${stonePic(r.i)}</span>${esc(x.name)} <i class="rg">${x.glyph}</i> <span class="note">· ${esc(x.key)}${x.rev ? ' · ' + esc(U.reversed) : ''}${NOREV.has(r.i) ? ' · ' + esc(U.noRev) : ''}</span></h5>
         <p>${esc(x.text)}</p>${RD ? `<p class="note"><b>${esc(RL.ctx)}:</b> ${esc(RD[0])}</p><div class="areas"><div><b>${esc(RL.work)}</b><span>${esc(RD[1])}</span></div><div><b>${esc(RL.love)}</b><span>${esc(RD[2])}</span></div><div><b>${esc(RL.inner)}</b><span>${esc(RD[3])}</span></div></div>` : ''}
         <p class="ask"><b>${esc(U.advice)}:</b> ${esc(x.advice)}</p></div>`; }).join('') : '';
     h.innerHTML = sheet('runes', '符', `<div class="seg">${['one', 'three', 'five'].map(k => `<button data-m="${k}" class="${runeMode === k ? 'on' : ''}">${esc(spreads[k].split(':')[0])}</button>`).join('')}</div>
@@ -177,7 +180,7 @@
   const wordLangs = text => (A.lang === 'ru' || A.lang === 'en' ? ['ru', 'en'] : A.lang === 'uk' && /[ыэёъ]/i.test(text || '') ? ['uk', 'ru'] : [CONTENT[A.lang] ? A.lang : 'en']).map(k => CONTENT[k]);
   function tokens(text) { return fold(A.lang === 'uk' ? String(text).replace(/['’ʼ]/g, '') : text).split(/[^a-zа-яіїєґäöüß'-]+/i).flatMap(w => /'/.test(w) && (A.lang === 'it') ? w.split("'") : [w]).filter(Boolean); }
   function matchStems(text, stems) {
-    const low = ' ' + fold(text) + ' ', toks = tokens(text);
+    text = String(text).replace(/[’‘ʼ]/g, "'"); const low = ' ' + fold(text) + ' ', toks = tokens(text);
     let first = Infinity;
     for (let st of stems) {
       st = fold(st);
@@ -195,13 +198,15 @@
     const emos = Object.keys(C.dreamEmotions).filter(k => langs.some(L => L.dreamEmotions[k] && matchStems(text, L.dreamEmotions[k][0]) < Infinity)).map(k => C.dreamEmotions[k][1]);
     return { found, emos, recurring };
   }
+  /* how the picture changes the meaning: “it bit you”, “it was calm” */
+  const dreamWay = d => { const C = A.C, i = C.dreams.indexOf(d); return (C.dreamWays && C.dreamWays[i]) || ''; };
   function dreamHTML(res) {
     const U = A.U, C = A.C;
     if (!res.found.length && !res.emos.length) return `<div class="card">${esc(C.dreamNoMatch)}</div>`;
     let s = '';
     if (res.found.length) s += `<div class="card sum"><h5>${esc(U.overall)}</h5><p>${esc(U.dreamSum.replace('{list}', res.found.map(d => A.lang === 'de' ? d[1] : d[1].toLowerCase()).join(', ')))}</p></div>`;
     if (res.emos.length) s += `<div class="card"><h5>${esc(U.feelKey)}</h5>${res.emos.map(e => `<p>${esc(e)}</p>`).join('')}</div>`;
-    if (res.found.length) s += `<h3>${esc(U.symbols)}</h3>` + res.found.map(d => `<div class="card dsym"><h5>${esc(d[1])}</h5><p>${esc(d[2])}</p><p><b>${esc(U.logic)}:</b> ${esc(d[3])}</p><p class="ask"><b>${esc(U.askYou)}:</b> ${esc(d[4])}</p></div>`).join('');
+    if (res.found.length) s += `<h3>${esc(U.symbols)}</h3>` + res.found.map(d => `<div class="card dsym"><h5>${esc(d[1])}</h5><p>${esc(d[2])}</p>${dreamWay(d) ? `<p><b>${esc(U.dreamHow)}:</b> ${esc(dreamWay(d))}</p>` : ''}<p><b>${esc(U.logic)}:</b> ${esc(d[3])}</p><p class="ask"><b>${esc(U.askYou)}:</b> ${esc(d[4])}</p></div>`).join('');
     s += `<div class="card act"><h5>${esc(U.action)}</h5>${res.recurring ? `<p><b>${esc(U.recurring)}.</b></p>` : ''}<p>${esc(U.dreamAction)}</p></div>`;
     return s;
   }
@@ -210,7 +215,7 @@
     if (!res.found.length && !res.emos.length) return C.dreamNoMatch;
     let s = res.found.length ? U.dreamSum.replace('{list}', res.found.map(d => A.lang === 'de' ? d[1] : d[1].toLowerCase()).join(', ')) + '\n\n' : '';
     res.emos.forEach(e => s += '**' + U.feelKey + '.** ' + e + '\n\n');
-    res.found.forEach(d => s += `**${d[1]}.** ${d[2]}\n${U.logic}: ${d[3]}\n${U.askYou}: ${d[4]}\n\n`);
+    res.found.forEach(d => s += `**${d[1]}.** ${d[2]}\n${dreamWay(d) ? U.dreamHow + ': ' + dreamWay(d) + '\n' : ''}${U.logic}: ${d[3]}\n${U.askYou}: ${d[4]}\n\n`);
     return s + '**' + U.action + '.** ' + U.dreamAction;
   }
   let lastDream = null;
@@ -573,18 +578,25 @@
 
   /* ================= WITCH ================= */
   let witchCat = 'all';
-  const phaseGroup = ph => ph === 0 ? 'new' : ph < 4 ? 'wax' : ph === 4 ? 'full' : 'wane';
   const GROUP_ORDER = ['new', 'wax', 'full', 'wane'];
-  function ritualsFor(group, cat) { return A.C.witch.filter(w => (w[6].includes(group) || w[6].includes('any')) && (!cat || cat === 'all' || w[0] === cat)); }
+  const PH_GROUP = [[0], [1, 2, 3], [4], [5, 6, 7]];
+  const lunation = t => Math.floor(((t || Date.now()) / 864e5 + 2440587.5 - 2451550.1) / 29.530588853);
+  /* rituals of one of the eight phases: four of its own, plus a share of the older ones; the order moves on with every new cycle */
+  function ritualsFor(ph, cat, t) {
+    const own = A.C.witch.filter(w => w[6][0] === String(ph)), gi = PH_GROUP.findIndex(x => x.includes(ph)), g = GROUP_ORDER[gi], n = PH_GROUP[gi].length, at = PH_GROUP[gi].indexOf(ph);
+    const old = A.C.witch.filter(w => w[6].includes(g)).filter((w, i) => i % n === at), any = A.C.witch.filter(w => w[6].includes('any'));
+    const turn = (x, k) => x.length ? x.slice(k % x.length).concat(x.slice(0, k % x.length)) : x, L = lunation(t);
+    return turn(own, L).concat(turn(old, L), any).filter(w => !cat || cat === 'all' || w[0] === cat);
+  }
   function nextPhaseChange() {
-    // step forward in 2-hour increments until the phase group changes
+    // step forward in 2-hour increments until the next of the eight phases begins
     const key = Math.floor(Date.now() / 3600e3);
     if (nextPhaseChange.c && nextPhaseChange.c.key === key) return nextPhaseChange.c.r;
     const elong = d => { const jd = d.getTime() / 864e5 + 2440587.5, T = (jd - 2451545) / 36525; return Astro.norm(Astro.moonLon(T) - Astro.sunLon(T)); };
-    const g0 = phaseGroup(Math.floor((elong(new Date()) + 22.5) / 45) % 8);
+    const g0 = Math.floor((elong(new Date()) + 22.5) / 45) % 8;
     let r = null;
     for (let h = 2; h < 24 * 16; h += 2) {
-      const d = new Date(Date.now() + h * 3600e3), g = phaseGroup(Math.floor((elong(d) + 22.5) / 45) % 8);
+      const d = new Date(Date.now() + h * 3600e3), g = Math.floor((elong(d) + 22.5) / 45) % 8;
       if (g !== g0) { r = { date: d, group: g }; break; }
     }
     nextPhaseChange.c = { key, r };
@@ -596,16 +608,17 @@
       <p><b>${esc(U.need)}:</b> ${w[3].map(esc).join(', ')}</p><p><b>${esc(U.steps)}:</b></p><ol>${w[4].map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note"><b>${esc(U.note)}:</b> ${esc(w[5])}</p></details>`;
   }
   function renderWitch() {
-    const h = host('witch'), C = A.C, U = A.U, m = A.moonNow(), g = phaseGroup(m.phase);
+    const h = host('witch'), C = A.C, U = A.U, m = A.moonNow(), g = m.phase;
     const now = ritualsFor(g, witchCat);
     const nx = nextPhaseChange();
     const fmt = d => d.toLocaleDateString({ ru: 'ru-RU', es: 'es-ES', it: 'it-IT', en: 'en-GB', de: 'de-DE', uk: 'uk-UA' }[A.lang], { day: 'numeric', month: 'long' });
-    h.innerHTML = sheet('witch', '巫', `<div class="card moonb">${A.moonSVG ? A.moonSVG(m.elong, 54) : ''}<div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(A.lang === 'de' ? A.C.signsIn[m.sign] : U.moonIn + ' ' + A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p>${nx ? `<p class="nx">${esc(U.nextPhase)}: ${esc(U.phaseG[nx.group])} · ${esc(fmt(nx.date))}</p>` : ''}</div></div>
+    h.innerHTML = sheet('witch', '巫', `<div class="card moonb">${A.moonSVG ? A.moonSVG(m.elong, 54) : ''}<div><small>${esc(U.moonNow)}</small><h5>${esc(C.moonPhases[m.phase])} · ${esc(U.moonSigns ? U.moonSigns[m.sign] : A.lang === 'de' ? A.C.signsIn[m.sign] : U.moonIn + ' ' + A.L.signs[m.sign][0])} · ${m.illum}%</h5><p>${esc(C.moonAdvice[m.phase])}</p>${nx ? `<p class="nx">${esc(U.nextPhase)}: ${esc(C.moonPhases[nx.group])} · ${esc(fmt(nx.date))}</p>` : ''}</div></div>
       <p class="note">${esc(C.witchIntro)}</p>
       <div class="chips"><button data-c="all" class="${witchCat === 'all' ? 'on' : ''}">${esc(U.all)}</button>${Object.keys(C.witchCats).map(k => `<button data-c="${k}" class="${witchCat === k ? 'on' : ''}">${esc(C.witchCats[k])}</button>`).join('')}</div>
-      <h3 class="nowh"><span class="dot"></span>${esc(U.nowFits)}: ${esc(U.phaseG[g])}</h3>
+      <h3 class="nowh"><span class="dot"></span>${esc(U.nowFits)}: ${esc(C.moonPhases[g])}</h3>
       ${now.map((w, i) => ritualCard(w, i === 0)).join('')}
-      <details class="src other"><summary>${esc(U.otherPhases)}</summary>${GROUP_ORDER.filter(x => x !== g).map(x => `<h4>${esc(U.phaseG[x])}</h4>${C.witch.filter(w => w[6].includes(x) && (witchCat === 'all' || w[0] === witchCat)).map(w => ritualCard(w)).join('')}`).join('')}</details>`);
+      ${nx ? `<div class="card nextr"><small>${esc(U.newFrom.replace('{d}', fmt(nx.date)))}</small><h5>${esc(C.moonPhases[nx.group])}</h5><p>${ritualsFor(nx.group, witchCat, +nx.date).slice(0, 4).map(w => esc(w[1])).join(' · ')}</p></div>` : ''}
+      <details class="src other"><summary>${esc(U.otherPhases)}</summary>${[1, 2, 3, 4, 5, 6, 7].map(i => (g + i) % 8).map(x => `<h4>${esc(C.moonPhases[x])}</h4>${ritualsFor(x, witchCat).filter(w => !w[6].includes('any')).map(w => ritualCard(w)).join('')}`).join('')}</details>`);
     $$('.chips button', h).forEach(b => b.onclick = () => { witchCat = b.dataset.c; renderWitch(); });
   }
 
@@ -699,10 +712,19 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
     if ((window.KoiCrisis && KoiCrisis(text)) || Object.values(CONTENT).some(L => L.chat.crisisWords.some(w => low.includes(w)))) return CH.crisis || CONTENT.en.chat.crisis;
     let topic = chatTopic;
     if (topic === 'general' && !hadImg && window.KoiTalk) { const talk = KoiTalk(text, A); if (talk) return talk; }
+    if (topic === 'general' && /(^|[^а-яё])(сон|сна|сне|снится|снил)|присни|сонник|dream|traum|träum|наснил|соння|уві сні|soñ|sueño|sogn/.test(low)) topic = 'dream';
+    if (!hadImg && window.KoiMind && ['general', 'love', 'money', 'tarot', 'runes'].includes(topic)) {
+      const K = window.KOI13 && (KOI13[A.lang] || KOI13.en);
+      const H = {
+        ritualsFor, runeText, castRunes, next: nextPhaseChange, when: tp => { try { return A.natalWhen(tp); } catch (e) { return ''; } },
+        fmt: d => d.toLocaleDateString({ ru: 'ru-RU', es: 'es-ES', it: 'it-IT', en: 'en-GB', de: 'de-DE', uk: 'uk-UA' }[A.lang], { day: 'numeric', month: 'long' }),
+        year: () => { if (!A.birth || !K || !K.goat) return ''; const c = A.birthCalc(), an = BaZi.bazi(c.local, c.utc).animal, g = K.goat[KOI13.animalIdx[an]]; return g ? `${K.goatTitle}. ${A.L.animals[an][0]}: ${g[0]}. ${g[1]}\n${K.wk}: ${g[2]}\n${K.lv}: ${g[3]}\n${K.tip}: ${g[4]}` : ''; }
+      };
+      const said = KoiMind(topic === 'general' ? text : text + ' ' + { love: 'love', money: 'money', tarot: 'tarot', runes: 'runes' }[topic], A, H); if (said) return said;
+    }
     if (topic === 'general') {
-      if (/сон|снил|сни|dream|traum|träum|сонн|наснил|снит|soñ|sueño|sogn/.test(low)) topic = 'dream';
-      else if (/деньг|денег|доход|заработ|финанс|богат|работ|money|income|job|career|geld|einkommen|verdien|arbeit|beruf|karriere|грош|робот|заробіт|зарпл|дохід|доход|карєр|кар.єр|dinero|trabaj|ingres|negocio|denaro|soldi|lavor|guadagn|affari/.test(low)) topic = 'money';
-      else if (/любов|любв|любим|отношен|парн|девуш|муж|жена|love|relationship|partner|boyfriend|girlfriend|liebe|verliebt|beziehung|ehemann|ehefrau|кохан|закоха|стосун|чоловік|дружин|хлопц|дівчин|\bamor|pareja|relaci[oó]n|novi[oa]|marido|esposa|innamor|relazion|fidanzat|marito|moglie/.test(low)) topic = 'love';
+      if (/и[- ]?цзин|і[- ]?цзін|книг[аіу] (перемен|змін)|i[- ]?ging|i[- ]?ching/.test(low)) topic = 'iching';
+      else if (/асценд|восходящ|натал|зодиа|зодіа|гороскоп|мо[яйюеё] |мій |моя |обо мне|про (меня|мене)|aszend|horosk|sternzei|über mich|ascend|rising|zodiac|my (sign|chart)|about me|signo|horósc|segno|orosc|su di me|sobre mí/.test(low) && !wordLangs(text).some(L => Object.values(L.chat.feelWords).some(v => v[0].some(w => low.includes(w))))) topic = 'chart';
       else if (wordLangs(text).some(L => Object.values(L.chat.feelWords).some(v => v[0].some(w => low.includes(w))))) topic = 'feel';
     }
     let out = hadImg ? (CH.photoOffline || CONTENT.en.chat.photoOffline) + '\n\n' : '';
@@ -714,8 +736,8 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
       case 'runes': { const rs = castRunes(3), lab = C.runeSpreads.three.split(': ')[1].split(' · ');
         return out + rs.map((r, i) => { const x = runeText(r); return `**${lab[i]} — ${x.glyph} ${x.name}${x.rev ? ' (' + U.reversed + ')' : ''}.** ${x.text}\n${U.advice}: ${x.advice}`; }).join('\n\n'); }
       case 'iching': { const r = ichingCast(); return out + `**${r.n1} · ${A.L.hex[r.n1 - 1][0]}.** ${A.L.hex[r.n1 - 1][1]}` + (r.n2 ? `\n\n${A.L.ui.moving}: ${r.mv.join(', ')}\n**${A.L.ui.becoming}: ${r.n2} · ${A.L.hex[r.n2 - 1][0]}.** ${A.L.hex[r.n2 - 1][1]}` : '\n\n' + A.L.ui.noMoving); }
-      case 'money': { const w = pick(ritualsFor(phaseGroup(m.phase), 'money')); return out + CH.money.replace('{aff}', pick(C.affirmations.money)).replace('{ritual}', w[1]).replace('{moon}', C.moonPhases[m.phase] + ': ' + C.moonAdvice[m.phase]); }
-      case 'love': { const w = pick(ritualsFor(phaseGroup(m.phase), 'love')); return out + CH.love.replace('{aff}', pick(C.affirmations.love)).replace('{ritual}', w[1]); }
+      case 'money': { const w = pick(ritualsFor(m.phase, 'money')); return out + CH.money.replace('{aff}', pick(C.affirmations.money)).replace('{ritual}', w[1]).replace('{moon}', C.moonPhases[m.phase] + ': ' + C.moonAdvice[m.phase]); }
+      case 'love': { const w = pick(ritualsFor(m.phase, 'love')); return out + CH.love.replace('{aff}', pick(C.affirmations.love)).replace('{ritual}', w[1]); }
       case 'feel': { const fw = CH.feelWords || CONTENT.en.chat.feelWords; const hk = Object.keys(fw).find(k => wordLangs(text).some(L => L.chat.feelWords[k][0].some(w => low.includes(w)))) || 'anxiety'; const hit = fw[hk];
         return out + hit[1] + '\n\n«' + pick(C.affirmations.calm) + '»'; }
       case 'chart': {
@@ -723,14 +745,14 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
         const c = A.birthCalc(), b = BaZi.bazi(c.local, c.utc), ch = Astro.chart({ ...c.utc, lat: c.noTime ? null : A.birth.place.lat, lon: A.birth.place.lon });
         const [y, mo, d] = A.birth.date.split('-').map(Number), M = matrixCalc(y, mo, d), sg = i => A.L.signs[i][0];
         return out + `**${A.L.planets.sun[0]}: ${sg(ch.pos.sun.sign)}** — ${A.L.signs[ch.pos.sun.sign][1]}\n**${A.L.planets.moon[0]}: ${sg(ch.pos.moon.sign)}** — ${A.L.signs[ch.pos.moon.sign][1]}` +
-          (ch.houses ? `\n**${A.L.ui.ascendant}: ${sg(Math.floor(ch.houses.asc / 30))}**` : '') +
+          (ch.houses ? `\n**${A.L.ui.ascendant}: ${sg(Math.floor(ch.houses.asc / 30))}** — ${A.L.signs[Math.floor(ch.houses.asc / 30)][1]}` : '') +
           `\n\n**${A.L.animals[b.animal][0]} · ${A.L.elements[b.yearElement][0]}.** ${A.L.animals[b.animal][1]}\n**${A.L.ui.dayMaster}: ${BaZi.STEMS[b.dayMaster]}.** ${A.L.stems[b.dayMaster]}` +
           `\n\n**${C.matrixPos.E[0]}: ${M.E} — ${arcName(M.E)}.** ${C.arcana[M.E][0]}\n**${C.matrixPos.personal[0]}: ${M.personal} — ${arcName(M.personal)}.** ${C.arcana[M.personal][0]}`;
       }
       case 'ts': { const keys = [['важн', 'важлив', 'import', 'wicht'], ['маятн', 'pendul', 'pendel'], ['слайд', 'slide', 'zieldia'], ['цел', 'ціль', 'мета', 'мету', 'goal', 'ziel'], ['неудач', 'невдач', 'fail', 'плох', 'scheiter'], ['фрейл', 'frail', 'freiling', 'люд', 'people'], ['зеркал', 'дзеркал', 'mirror', 'spiegel'], ['намерен', 'намір', 'intent', 'absicht'], ['сил', 'energ', 'устал', 'втом', 'tired', 'müde'], ['кос', 'braid', 'zopf', 'тафт', 'tufti'], ['автопилот', 'автопілот', 'autopilot', 'осознан', 'усвідом', 'aware', 'bewusst'], ['достоин', 'заслугов', 'deserve', 'verdien', 'позволя', 'дозвол', 'allow', 'erlaub']];
         let k = keys.findIndex(ks => ks.some(w => low.includes(w))); if (k < 0) k = Math.floor(Math.random() * C.ts.length);
         const p = C.ts[k]; return out + `**${p[0]}** (${p[1]})\n${p[2]}\n\n${p[3].map((s, i) => (i + 1) + ') ' + s).join('\n')}\n\n${U.when}: ${p[4]}`; }
-      default: { const d = A.drawCards(1)[0], c = A.DECK[d.idx];
+      default: { if (window.KoiMindCard) return out + KoiMindCard(A); const d = A.drawCards(1)[0], c = A.DECK[d.idx];
         return out + (CH.general || CONTENT.en.chat.general) + `\n\n**${A.cardName(c)}${d.rev ? ' (' + U.reversed + ')' : ''}.** ${A.cardMeaning(c, d.rev)}\n\n«${pick(C.affirmations.self)}»\n\n${CH.askNext || ''}`; }
     }
   }

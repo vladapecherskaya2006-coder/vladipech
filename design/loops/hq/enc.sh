@@ -1,0 +1,1 @@
+n=$1; ffmpeg -y -v error -stream_loop 1 -i out/$n.mp4 -vf "hqdn3d=0:0:2.5:2.5,trim=start_frame=360:end_frame=720,setpts=PTS-STARTPTS" -an -c:v libx264 -preset slow -crf ${2:-25} -profile:v high -level 5.0 -pix_fmt yuv420p -x264-params "aq-mode=3:keyint=600:scenecut=0:deblock=0,0" -movflags +faststart fin/$n.mp4

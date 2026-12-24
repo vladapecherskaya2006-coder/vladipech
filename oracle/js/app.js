@@ -116,37 +116,19 @@
     return `<div class="summary"><span>${esc(birth.date.split('-').reverse().join('.'))}${birth.time ? ', ' + esc(birth.time) : ''}, ${esc(p.name)}</span> <button class="link" data-act="edit">${t('edit')}</button></div>`;
   }
   /* ---------- full city database (lazy) ---------- */
-  const GEO = { ready: false, data: null, p: null };
+  const GEO = { ready: false, p: null };
   function normCity(x) { return String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ё/g, 'е').replace(/[’'`ʼ]/g, '').replace(/[-‐]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function loadGeo() {
     if (GEO.p) return GEO.p;
-    GEO.p = fetch('data/cities.json').then(r => r.json()).then(d => {
-      d.n = d.c.map(c => c[0].split('|').map(normCity));
-      GEO.data = d; GEO.ready = true;
-    }).catch(() => { GEO.p = null; });
+    GEO.p = KoiPlaces.load().then(() => { if (!KoiPlaces.ready) throw 0; GEO.ready = true; }).catch(() => { GEO.p = null; });
     return GEO.p;
   }
-  /* Spanish and Italian names of well-known cities that the city base lists only under other spellings */
-  const CITY_ALIAS = { viena: 'vienna', londres: 'london', londra: 'london', paris: 'paris', parigi: 'paris', berlino: 'berlin', moscu: 'moscow', mosca: 'moscow', 'nueva york': 'new york', praga: 'prague', varsovia: 'warsaw', varsavia: 'warsaw', atenas: 'athens', atene: 'athens', lisboa: 'lisbon', lisbona: 'lisbon', ginebra: 'geneva', ginevra: 'geneva', bruselas: 'brussels', munich: 'munich', 'monaco di baviera': 'munich', colonia: 'cologne', hamburgo: 'hamburg', amburgo: 'hamburg', francfort: 'frankfurt', francoforte: 'frankfurt', salisburgo: 'salzburg', salzburgo: 'salzburg', estambul: 'istanbul', copenhague: 'copenhagen', copenaghen: 'copenhagen', estocolmo: 'stockholm', stoccolma: 'stockholm', barcellona: 'barcelona', siviglia: 'sevilla', valenza: 'valencia', zurigo: 'zurich', kiev: 'kyiv', pekin: 'beijing', pechino: 'beijing', tokio: 'tokyo', 'ciudad de mexico': 'mexico city', 'citta del messico': 'mexico city', turin: 'turin', napoles: 'naples', florencia: 'florence', venecia: 'venice', milan: 'milan', genova: 'genoa' };
-  function searchCities(q) {
-    if ((lang === 'es' || lang === 'it') && CITY_ALIAS[q]) { const own = searchCities0(q), al = searchCities0(CITY_ALIAS[q]), k = c => c.label + c.cc + Math.round(c.lat); const seen = new Set(al.map(k)); return al.slice(0, 6).concat(own.filter(c => !seen.has(k(c)))).slice(0, 10); }
-    return searchCities0(q);
-  }
+  /* js/places.js knows all spellings and "city, country"; until it is loaded the short built-in list answers */
+  function searchCities(q) { return window.KoiPlaces && KoiPlaces.ready ? KoiPlaces.search(q, lang) : searchCities0(normCity(String(q).split(',')[0])); }
   function searchCities0(q) {
     const out = [], seen = new Set(), ru = lang === 'ru' || lang === 'uk';
     const push = (label, cc, sub, lat, lon, tz) => { const key = label + cc + Math.round(lat * 10) + Math.round(lon * 10); if (seen.has(key)) return; seen.add(key); out.push({ label, cc, sub, lat, lon, tz }); };
-    if (GEO.ready) {
-      const d = GEO.data, pick = names => { const all = names.split('|'); if (ru) { const cyr = all.find(n => /[а-яіїєґ]/i.test(n)); if (lang === 'uk' && all[2]) return all[2]; if (cyr) return cyr; } return all[0]; };
-      for (let i = 0; i < d.c.length && out.length < 10; i++) {
-        const ns = d.n[i]; let hit = false;
-        for (const n of ns) if (n.startsWith(q) || n.includes(' ' + q)) { hit = true; break; }
-        if (!hit) continue;
-        const c = d.c[i], reg = (d.r[c[6]] || '').split('|'), rg = ru && reg[1] ? reg[1] : reg[0];
-        push(pick(c[0]), c[1], [rg, c[1]].filter(Boolean).join(', '), c[2], c[3], d.tz[c[4]]);
-      }
-    } else {
-      CITIES.filter(c => c[0].split('|').map(normCity).some(n => n.startsWith(q) || n.includes(' ' + q))).slice(0, 8).forEach(c => push(c[0].split('|')[ru && c[0].split('|')[2] ? 2 : 0], c[1], c[1], c[2], c[3], c[4]));
-    }
+    CITIES.filter(c => c[0].split('|').map(normCity).some(n => n.startsWith(q) || n.includes(' ' + q))).slice(0, 8).forEach(c => push(c[0].split('|')[ru && c[0].split('|')[2] ? 2 : 0], c[1], c[1], c[2], c[3], c[4]));
     return out;
   }
   function koiSpin(sz) {
@@ -191,11 +173,12 @@
     let last = [];
     const showCities = () => {
       picked = null;
-      const q = normCity(city.value.trim());
-      if (q.length < 2) { sug.hidden = true; return; }
+      const q = city.value.trim();
+      if (normCity(q).length < 2) { sug.hidden = true; return; }
       const res = searchCities(q);
+      if (GEO.ready && !KoiPlaces.full && !res.some(c => c.exact)) KoiPlaces.loadSmall().then(() => { if (city.value.trim() === q && !picked) showCities(); });
       last = res;
-      if (!res.length && !GEO.ready) { sug.innerHTML = `<div class="sload">${koiSpin(28)} <span>${esc(U.loadingCities || '…')}</span></div>`; sug.hidden = false; }
+      if (!res.length && (!GEO.ready || !KoiPlaces.full)) { sug.innerHTML = `<div class="sload">${koiSpin(28)} <span>${esc(U.loadingCities || '…')}</span></div>`; sug.hidden = false; }
       else { sug.innerHTML = res.map((c, i) => `<div data-k="${i}">${esc(c.label)} <small>${esc(c.sub)}</small></div>`).join('') || `<div class="sload"><small>${esc(U.noCity || '')}</small></div>`; sug.hidden = false; }
     };
     city.oninput = () => { showCities(); if (!GEO.ready) loadGeo().then(() => { if (document.activeElement === city || city.value) showCities(); }); };
@@ -203,7 +186,7 @@
     sug.onclick = e => {
       const d = e.target.closest('[data-k]'); if (!d) return;
       const c = last[+d.dataset.k];
-      picked = { name: c.label + (c.cc ? ', ' + c.cc : ''), lat: c.lat, lon: c.lon, tz: c.tz };
+      picked = { name: c.label + ', ' + (c.country || c.cc), lat: c.lat, lon: c.lon, tz: c.tz };
       city.value = picked.name; sug.hidden = true;
     };
     $('#fGo', host).onclick = () => {
@@ -215,6 +198,7 @@
       const date = `${String(pd.y).padStart(4, '0')}-${pad(pd.mo)}-${pad(pd.d)}`;
       const time = !noT.checked && pt ? pt.hhmm : null;
       let place = picked;
+      if (!place && GEO.ready && !$('#fManual', host).checked) { const x = KoiPlaces.exact(city.value, lang); if (x) { place = KoiPlaces.place(x); city.value = place.name; sug.hidden = true; } }
       if ($('#fManual', host).checked) {
         const lat = parseFloat($('#fLat', host).value.replace(',', '.')), lon = parseFloat($('#fLon', host).value.replace(',', '.'));
         if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) { err.textContent = t('needPlace'); return; }
@@ -595,6 +579,14 @@
     return s2 + '\n\n' + X.qClose;
   }
 
+  /* the chart in two or three lines for one theme (Ming Xin uses it) */
+  function natalWhen(tp) {
+    if (!birth) return ''; const c = birthCalc(), X = C, M = X.qMap[tp]; if (!M) return '';
+    const ch = Astro.chart({ ...c.utc, lat: c.noTime ? null : birth.place.lat, lon: birth.place.lon }), n = { love: 7, money: 2, career: 10, travel: 9 }[tp] || M.houses[0]; let o = '';
+    if (ch.houses) { const sign = Math.floor(ch.houses.cusps[n - 1] / 30); o = X.qHouse.replace('{n}', n).replace('{title}', X.housesDeep[n - 1][0]).replace('{sign}', L.signs[sign][0]).replace('{cusp}', X.cuspTpl.replace('{area}', X.houseArea[n - 1]).replace('{how}', X.signHow[sign]).replace('{gift}', X.signGift[sign]).replace('{risk}', X.signRisk[sign])) + '\n'; }
+    const jp = transitPeriods('jupiter', M.houses, ch); return (o + (jp.length ? X.qWhen.replace('{h}', M.houses.join(', ')) + '\n' + jp.map(x => '• ' + x).join('\n') : X.qWhenNone)).trim();
+  }
+
   /* ---------- Tarot ---------- */
   const SUITS = ['wands', 'cups', 'swords', 'coins'];
   const DECK = [...Array.from({ length: 22 }, (_, i) => ({ major: true, i })), ...SUITS.flatMap(suit => Array.from({ length: 14 }, (_, rank) => ({ suit, rank })))];
@@ -790,7 +782,7 @@
     const user = window.KoiOnb ? KoiOnb.user() : null;
     const today_ = (() => {
         const W = {
-          moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${lang === 'de' ? C.signsIn[m.sign] : U.moonIn + ' ' + L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
+          moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${U.moonSigns ? U.moonSigns[m.sign] : lang === 'de' ? C.signsIn[m.sign] : U.moonIn + ' ' + L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
           card: `<button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${dc ? esc(cardName(dc)) + (dd.rev ? ' ↺' : '') : esc(NP[0])}</b><span>${dc ? esc(cardMeaning(dc, dd.rev)).slice(0, 110) + '…' : esc(NP[1])}</span></div></button>`,
           rune: `<button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>`,
           aff: `<button class="tcard" data-go2="aff"><div class="ic">愿</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>`
@@ -810,7 +802,7 @@
   const API = {
     $, $$, esc, store, go, get lang() { return lang; }, get L() { return L; }, get C() { return C; }, get U() { return U; }, t,
     get birth() { return birth; }, birthCalc, birthForm, birthSummary, bindEdit, renderAll: () => renderAll(),
-    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, askBoxHTML, bindAsk, detectTopic, moonNow, moonSVG, RUNE_GLYPHS, get view() { return view; }
+    DECK, cardName, cardMeaning, drawCards, rng, hashStr, hexNum, askBoxHTML, bindAsk, detectTopic, natalWhen, moonNow, moonSVG, RUNE_GLYPHS, get view() { return view; }
   };
   const RENDER = { home: renderHome, chinese: renderChinese, natal: renderNatal, tarot: renderTarot, oracle: renderOracle };
   const dirty = new Set();

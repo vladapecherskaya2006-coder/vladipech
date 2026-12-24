@@ -134,11 +134,11 @@ nav.tabs button.on:after{display:none}
 .sheet:not(.mplay){width:calc(100% - 24px);max-width:760px;min-height:0;margin:148px auto 40px!important;padding:14px 24px 34px!important;border:0;border-radius:0;box-shadow:none;color:var(--ik);background:none}
 .sheet:not(.mplay):before{left:8px;right:8px;top:8px;height:auto;opacity:1;background:none}
 .xhero{display:block;margin:0 -10px;padding:0 10px;text-align:left}
-.xart{height:182px;margin:0 -10px 18px;overflow:hidden;background:#6b1b15}.xart.med{height:206px}.xart.runes{height:240px}
+.xart{height:190px;margin:0 -10px 18px;overflow:hidden;background:#6b1b15}
 .xorn{display:none}
 .sheet h2,.sheet .xhero h2,.sheet.chat h2{margin:0;font:600 36px/40px var(--ser);letter-spacing:0;color:var(--ik);text-align:left;text-wrap:balance}
 .xhero .lead,.sheet>.lead{max-width:none;margin:4px 0 14px;font-size:18px;line-height:23px;color:var(--sf);text-align:left}
-@media(min-width:760px){.sheet:not(.mplay){margin-top:120px!important;padding:18px 56px 48px!important}.xhero{margin:0 -38px;padding:0 38px}.xart,.xart.med,.xart.runes{height:330px;margin:0 -38px 26px}.sheet h2,.sheet .xhero h2{font-size:46px;line-height:50px}}
+@media(min-width:760px){.sheet:not(.mplay){margin-top:120px!important;padding:18px 56px 48px!important}.xhero{margin:0 -38px;padding:0 38px}.xart{height:320px;margin:0 -38px 26px}.sheet h2,.sheet .xhero h2{font-size:46px;line-height:50px}}
 .sheet h3{display:block;margin:30px 0 12px;font:600 27px/32px var(--ser);color:var(--ik)}.sheet h3:before{display:none}
 .sheet h4,.big h4,.gcard2 h4{font:600 25px/30px var(--ser);color:var(--ik)}
 .sheet h5,.card h5,.reading .card h5,.pl h5,.repch summary h5,details.prac summary h5{font:600 23px/27px var(--ser);color:var(--ik)}
@@ -382,3 +382,11 @@ svg.tcard{display:block;padding:0;border-radius:6px;background:none;box-shadow:n
 .mplay .mpdl{flex-direction:column;align-items:center;gap:6px;text-align:center}
 @media(min-aspect-ratio:3/4){.mplay:before{height:62%!important}}
 .mplay .lk{font:400 16.5px/20px var(--txt)!important;color:#f3dcae!important;text-shadow:0 1px 6px rgba(30,10,6,.8)}
+/* what opens with the next phase of the Moon */
+.nextr{margin-top:14px}.nextr h5{margin:2px 0 4px}.nextr p{margin:0;opacity:.85}
+/* runes: real agate stones from the shop set */
+.rtile{width:94px!important;height:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+.rtile span{display:block;line-height:0;filter:drop-shadow(0 9px 8px rgba(40,14,8,.42))}.rtile img{width:94px;height:94px;display:block}.rtile small{font-size:14px!important;color:var(--ik)!important;margin-top:8px!important}
+.rtile.back{background:none!important}.rtile.back span{opacity:1!important}.rbag{gap:14px 12px!important}.rread h5{display:flow-root}
+.rread h5 .rstone{float:left;margin:2px 12px 6px -4px;line-height:0}.rread h5 .rstone img{width:64px;height:64px}.rstone.rev img{transform:rotate(180deg)}.rread h5 .rg{font-style:normal;color:var(--rd,#9a2c22)}
+@media(max-width:359px){.rtile{width:88px!important}.rtile img{width:88px;height:88px}}

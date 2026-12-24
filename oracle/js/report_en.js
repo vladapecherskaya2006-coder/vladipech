@@ -29,7 +29,7 @@ rep: {
  loveIn: 'In your 7th house you have {list}: {texts}',
  loveWhen: 'When: the most favourable periods for new relationships are when Jupiter passes through your 5th and 7th houses:',
  loveWhenNone: 'Over the next 3 years Jupiter doesn\'t pass through your 5th and 7th houses — relationships come through your own initiative. Use the hints above about where to look.',
- strong: 'Strengths (planets in their own signs): {list}.',
+ strong: 'Strengths (planets in their own signs): {list}',
  weak: 'Areas of growth (weakened planets): {list}. This isn\'t "bad" — it\'s what to develop consciously; tips are in "Planetary strength".',
  none: 'You have no planets in detriment or fall — the energies of your chart are balanced.',
  tlJup: 'Jupiter (growth and luck) will pass through your houses:',

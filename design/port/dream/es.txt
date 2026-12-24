@@ -1,0 +1,93 @@
+=lobo;=lobos;=loba|Lobo|Una parte salvaje e independiente de ti, o alguien en quien no confías.|El lobo vive en manada y también solo: el sueño pregunta a quién perteneces.|¿Dónde necesito dientes y dónde manada?|Atacó: sientes presión; caminaba a tu lado: despierta tu fuerza; aullaba: echas de menos a los tuyos.
+=oso;=osos;=osa|Oso|Una gran fuerza que respetas y temes un poco: el poder ajeno o tu propia rabia.|El oso duerme en invierno y despierta en primavera, igual que los sentimientos esperan su hora.|¿Qué fuerza guardo en la cueva?|Te perseguía: evitas a alguien fuerte o una conversación; estaba tranquilo: hay protección cerca.
+=ratón;=ratones;=raton;=rata;=ratas|Ratón, rata|Pequeñas preocupaciones que roen por dentro, o desconfianza hacia alguien cercano.|Al ratón apenas se le ve, pero se le oye de noche, como a un pensamiento inquieto.|¿Qué detalle no me deja en paz?|Muchos: se acumulan tareas; lo atrapaste: puedes con ello; una rata mordió: te hirió la falta de honestidad de alguien.
+insecto;cucaracha;hormiga;abeja;avispa;piojo;=mosca;=moscas;chinche|Insectos|Irritación, tareas menudas o demasiados pensamientos.|Un insecto es una tontería, un enjambre es un problema: así se acumula lo que no se dice.|¿Qué aguanto aunque hace tiempo que sobra?|Abejas y hormigas: trabajo y orden; cucarachas y piojos: vergüenza o influencia ajena; enjambre: sobrecarga.
+=león;=leon;=leones;leona;tigre;pantera|León, tigre|Valor, orgullo y derecho a ocupar tu sitio.|Los grandes felinos no piden permiso: el sueño te recuerda tu dignidad.|¿Dónde escondo mi fuerza para no molestar?|Ataca: te pesa la superioridad de alguien; lo acaricias: te has hecho amigo de tu fuerza.
+=vaca;=vacas;=toro;=toros;ternero|Vaca, toro|La vaca es abundancia y cuidado; el toro, terquedad y fuerza.|La vaca alimenta, el toro ara: habla de lo que te nutre y de lo que arrastras.|¿Recibo tanto como doy?|Vaca gorda: abundancia; flaca: cansancio y carencia; toro furioso: un conflicto maduro.
+=huevo;=huevos;gallina;=gallo;pollit|Huevo, gallina|Una idea aún en su cáscara que pide calor.|El huevo es frágil por fuera y vivo por dentro, como una idea nueva.|¿Qué hay en mí listo para salir?|Enteros: los planes siguen; rotos: miedo a que no salga; pollitos: primeros resultados.
+mariposa;polilla|Mariposa|Transformación y ligereza tras un tiempo difícil.|La oruga no sabe que será mariposa: el cambio se ve después.|¿En quién me estoy convirtiendo?|La atrapaste: quieres retener la alegría; se fue: sueltas el pasado; muchas: enamoramiento.
+difunt;fallecid;=muerta;cadáver;cadaver|Ser querido fallecido|Memoria, amor y lo que no llegaste a decir.|La mente trae la imagen para terminar la conversación; no anuncia desgracias.|¿Qué quiero decirle a esa persona?|Callaba: sigues en duelo; sonreía: llega la paz; te llamaba: la echas de menos o tienes mucho cansancio.
+funeral;entierro;cementerio;ataúd;ataud;tumba|Funeral, cementerio|Despedida de una etapa, un papel o una costumbre.|Se entierra lo que terminó, para hacer sitio a lo nuevo.|¿Qué puedo soltar por fin?|Funeral ajeno: sueltas una historia de otros; el tuyo: empieza otra vida; tumba antigua: un tema viejo pide cierre.
+=beso;=besos;besar;besab;besé;besan|Beso|Deseo de cercanía, acuerdo o paz con una parte de ti.|Un beso es un contrato sin palabras: el sueño muestra a qué dices «sí».|¿A quién o a qué quiero acercarme?|Con un desconocido: descubres un lado nuevo tuyo; con tu ex: añoras el sentimiento, no siempre a la persona.
+infiel;infidelidad;engañaba;engañó;engañad;=amante|Infidelidad|Miedo a perder la cercanía o sensación de que la atención va a otra parte.|Lo sueña más quien siente inseguridad que quien sufre un engaño.|¿Dónde me soy infiel a mí?|Te engañan: buscas pruebas de amor; engañas tú: falta algo vivo en la relación o en la vida.
+=pelea;=peleas;peleab;peleé;=pelear;discut;discus;golpe|Discusión, pelea|Una disputa interior entre dos deseos, o rabia sin salida.|Quien pelea contigo en sueños suele hablar con tu propia voz.|¿Sobre qué discuten dos partes de mí?|Perdiste: cedes en algo importante; ganaste: la decisión está casi tomada; peleaban otros: te cansan los conflictos ajenos.
+=baño público;inodoro;váter;=water;suciedad;=sucio;=sucia;basura;=barro|Inodoro, suciedad|Necesidad de soltar lo que sobra y tener un espacio propio.|En sueños el cuerpo habla claro: es hora de limpiarse y cerrar la puerta.|¿Qué llevo guardando demasiado tiempo?|Sin puertas: faltan límites; no lo encuentras: no tienes tiempo para ti; limpias: ordenas tus sentimientos.
+ladrón;ladron;=robo;=robar;robaron;robaba;robado|Ladrón, robo|Sensación de que te quitan tiempo, fuerzas o una idea.|En sueños roban lo que tú cuidas poco.|¿A quién o a qué doy más de lo que quiero?|Te roban el bolso: apoyo e identidad; dinero: tu valor; robas tú: quieres algo que no te permites.
+cuchill;=arma;=armas;pistola;dispar;espada|Cuchillo, arma|Una palabra afilada, decisión o deseo de defenderte.|El cuchillo corta pan y también hiere: importa en qué mano está.|¿Qué es hora de cortar?|Lo tienes tú: listo para actuar; te apuntan: sientes crítica; no dispara: no crees que te escuchen.
+policía;policia;arrest;=juez;=juicio;detuv|Policía, juicio|Conciencia, normas y miedo a que te juzguen.|El policía del sueño es tu inspector interior.|¿Qué norma he roto, y es realmente mía?|Te detienen: pesa la culpa; te ayudan: buscas justicia; te absuelven: es hora de perdonarte.
+=avión;=avion;aviones;aeropuerto;helicóptero|Avión|Grandes planes y ganas de ver la vida desde arriba.|Un avión solo despega cuando coge velocidad, igual que un sueño.|¿Hacia qué quiero despegar?|Despegue: un proyecto gana fuerza; turbulencias: te preocupa el resultado; caída: miedo a un listón demasiado alto.
+=tren;=trenes;=estación;=estacion;=metro|Tren, estación|Un camino con horario: etapas de la vida que siguen su curso.|Los raíles ya están puestos: el sueño pregunta si esta es tu ruta.|¿Voy a donde quiero o a donde me llevan?|Lo perdiste: miedo a perder la oportunidad; esperas en la estación: una elección; viajas en calma: vas por tu camino.
+=barco;=barcos;=barca;=bote;=yate;=vela;velero|Barco, barca|Lo que te lleva a través de las emociones: una relación, el trabajo, la fe.|El agua es emoción; el barco, tu apoyo sobre ella.|¿Qué me mantiene a flote?|Hace agua: pierdes fuerzas; aguas tranquilas: confianza; tormenta: el cambio cuesta, pero sigues navegando.
+inundac;tsunami;=ola;=olas;=ahogo;ahogab;ahogar|Inundación, ola|Más emoción de la que sueles contener.|El agua rompe donde la presa llevaba demasiado tiempo cerrada.|¿Qué sentimiento he contenido demasiado?|Escapaste: buscas seguridad; te cubrió: necesitas ayuda y descanso; saliste a flote: eres más fuerte que la ola.
+terremoto;derrumb;explosi;ruinas;destru|Terremoto, destrucción|Tiembla un apoyo conocido: trabajo, relación, creencias.|Suele caer lo que ya tenía una grieta.|¿En qué me apoyo de verdad?|Seguiste en pie: hay un eje dentro de ti; buscas a alguien: lo primero son los tuyos; ruinas: sitio para construir de nuevo.
+=viento;huracán;huracan;=tormenta;tornado|Viento, huracán|Cambios que no puedes controlar, pero sí atravesar.|El viento no se ve; se ve lo que ha movido.|¿Qué se ha movido en mi vida?|A favor: ayuda; un tornado lejano: preocupación anticipada; estás a cubierto: sabes cuidarte.
+arcoíris;arcoiris;=cielo;=nube;=nubes|Cielo, arcoíris|Esperanza, amplitud y paz después de lo difícil.|El arcoíris sale cuando el sol encuentra la lluvia: alegría y tristeza juntas.|¿Dónde veo ya un claro?|Cielo limpio: calma; nubes densas: lo que no has llorado; arcoíris: lo peor ha pasado.
+manzana;=fruta;=frutas;=uva;=uvas;naranja;=pera;=peras;cereza;fresa|Fruta, bayas|Los frutos de tu esfuerzo, la sensualidad y el gusto por vivir.|La fruta madura a su tiempo; antes está ácida.|¿Qué está ya maduro esperando a que lo recoja?|Madura: disfruta del resultado; verde: espera; podrida: ya pasó, suéltalo.
+=pan;=panes;pastel;=tarta;=bollo;hornea|Pan, repostería|Un apoyo sencillo: hogar, lo suficiente, cuidado.|El pan se hace con las manos y se comparte con los tuyos.|¿Con qué alimento mi vida?|Tierno: hay suficiente; duro: te cansa la rutina; horneas: creas algo tuyo.
+regal;sorpresa|Regalo|Reconocimiento, un talento o una oportunidad que se te ofrece.|Un regalo no solo hay que darlo, también saber recibirlo.|¿Sé recibir?|Lo abres con alegría: te abres a lo nuevo; caja vacía: decepción; regalas tú: quieres ser importante para alguien.
+=cartas;=libro;=libros;=leer;leyendo;=leía;=nota|Carta, libro|Un mensaje de ti para ti, un saber que toca leer.|En sueños cuesta leer las letras; el sentido llega como sensación.|¿Qué sé ya y no quiero leer?|No puedes leerlo: la respuesta madura; escribes: necesitas expresarte; libro antiguo: experiencia familiar.
+=tienda;=tiendas;mercado;=compras;=comprar;compraba;supermercado|Tienda, compras|Elección: qué traer a tu vida y con qué pagarlo.|El escaparate muestra opciones; el precio, lo que te cuestan.|¿Qué quiero de verdad?|No llega el dinero: dudas de ti; estantes vacíos: sin opciones; cesta llena: demasiados deseos a la vez.
+trabaj;=jefe;=jefa;oficina;=colega;=colegas|Trabajo, jefe|Responsabilidad, evaluación y tu lugar entre la gente.|El jefe del sueño suele ser tu propia voz severa.|¿A quién intento impresionar?|No llegas a todo: sobrecarga; te despiden: miedo a perder apoyo o deseo secreto de libertad; te elogian: reconoce tu esfuerzo.
+me perdí;me perdia;me perdía;perdido en;perdida en;laberinto;ciudad extraña;ciudad desconocida|Perderse, ciudad extraña|Estás de paso: el mapa viejo ya no sirve y el nuevo aún no existe.|Solo puede perderse quien ha salido de casa.|¿Adónde voy cuando nadie me lo indica?|Preguntas el camino: aceptas ayuda; das vueltas: repites un patrón; te gusta la ciudad: lo nuevo ya te llama.
+famos;=actor;actriz;cantante;presidente|Persona famosa|Cualidades que valoras en otros y aún no reconoces en ti.|En sueños, alguien conocido es un papel que te pruebas.|¿Qué tiene esa persona que quiero para mí?|Sois amigos: esa cualidad está cerca; no te ve: buscas reconocimiento; estás en el escenario: es hora de mostrarte.
+=baile;bailar;bailab;bailando;=música;=musica;canción;=cantar;cantaba;concierto|Baile, música|La alegría del cuerpo, el ritmo de la vida y la armonía contigo.|Al bailar no se piensa en los pasos: uno se vuelve paso.|¿Al son de qué música vivo?|Bailas con soltura: vas a tu ritmo; tropiezas: ritmo ajeno; música lejana: te llama un sueño olvidado.
+dragón;dragon|Dragón|Enorme fuerza interior, sabiduría y suerte.|En Oriente el dragón trae lluvia y fortuna; la carpa koi se vuelve dragón al superar la cascada.|¿Qué puerta estoy cruzando?|Vuelas en él: tiempo de audacia; te escondes: temes tu fuerza; dorado: viene una gran suerte.
+no podía moverme;no puedo moverme;no podía correr;no puedo correr;no podía gritar;no puedo gritar;paraliz;parálisis|No poder moverse ni gritar|Impotencia: quieres responder y no puedes.|En el sueño REM los músculos están relajados de verdad, y el cerebro lo teje en la historia.|¿Dónde callo cuando quiero gritar?|Piernas de algodón: cansancio; sin voz: un «no» sin decir; alguien en la oscuridad: imagen frecuente de la parálisis del sueño, no es peligrosa.
+=ojo;=ojos;mirada;=ciego;=ciega|Ojos|Atención, verdad y tu manera de ver la situación.|En sueños los ojos ven lo que de día evitas mirar.|¿Qué no quiero mirar?|Ves mal: falta claridad; ojos ajenos: te sientes juzgado; brillantes: te comprenden.
+#
+Clara y tranquila: emociones en equilibrio; turbia: averigua qué te inquieta; te ahogas: necesitas apoyo.
+Calma: confianza en la vida; tempestad: emociones revueltas; orilla: estás a punto de decidir.
+Pescarlo: consigues lo deseado; vivo en agua clara: suerte; muerto: una oportunidad perdida.
+Habitaciones nuevas: capacidades por descubrir; obras: cambios en ti; casa ajena: no estás en tu sitio.
+Bajas por voluntad propia: aceptas la verdad; cerrado: aún no; encuentras algo: vuelve lo olvidado.
+Hacia arriba: crecimiento; hacia abajo: vuelta a ti; ascensor parado: una pausa que no elegiste.
+Despertaste antes del golpe: miedo a perder el control; aterrizaste suave: podrás con ello.
+Fácil: libertad; te cuesta mantenerte: muchas obligaciones; sobre tu casa: ves a tu familia de otro modo.
+Se caen sin dolor: el cambio ya empezó; se mueven: inseguridad; nuevos: renovación y fuerza.
+La tuya: empieza otra etapa; la de alguien cercano: miedo a perderlo o cambios entre vosotros.
+Alegre: una idea nueva; llora: necesitas cuidado; lo perdiste: olvidaste algo importante.
+Alegría: un proyecto madura; miedo: aún no quieres esa responsabilidad; de otra: alguien cercano cambia.
+La tuya: unión dentro de ti; ajena: te comparas; huiste: esa promesa no es para ti.
+Hablar en paz: lo sueltas; volver juntos: añoras el sentimiento; discutir: queda dolor.
+Te mordió: una verdad dolorosa y necesaria; mudó la piel: renovación; tranquila: sabiduría y energía.
+Cariñoso: hay un amigo fiel cerca; ladra: un aviso; te mordió: dolor por alguien cercano.
+Ronronea: hogar y fuerza femenina; araña: límites tocados; negro: tu intuición, no mala suerte.
+Teje: haces planes; estás en la red: te asfixia el cuidado de alguien; pequeña: un miedo pequeño.
+Escapaste: aplazaste una conversación; te alcanzan: toca afrontarlo; te giraste: el miedo encoge.
+Sin preparar: te exiges demasiado; aprobaste: reconoces tu experiencia; no hallas el aula: buscas tu lugar.
+Llegas tarde: vives a ritmo ajeno; llegaste: confía en ti; sin billete: te sientes impostor.
+Conduces tú: llevas tu vida; vas detrás: otros deciden; sin frenos: necesitas descanso.
+Llano: claridad; bifurcación: una elección; puente: un paso que asusta, pero se puede cruzar.
+Lo encuentras: nuevas fuerzas; lo pierdes: dudas de tu valor; lo cuentas: sopesas una decisión.
+Vergüenza: miedo a que te vean; tranquilidad: te aceptas; nadie lo nota: el miedo exagera.
+Calienta: amor e inspiración; incendio: un sentimiento desbordado; lo apagas: recuperas el control.
+La tuya: pierdes fuerzas; ajena: culpa o cuidado del otro; la herida cierra: el dolor pasa.
+Corte: adiós al pasado; se cae: inquietud por la fuerza y la edad; largo: crece tu confianza.
+Roto: cambia tu imagen; no te reflejas: te buscas; te ves bien: te aceptas.
+Luminoso: paz; oscuro: lo desconocido; encuentras un sendero: la decisión está cerca.
+Subida: un esfuerzo que compensa; cima: una meta; bajada: tiempo de descansar.
+Nieve limpia: comienzo; frío: falta calor; se derrite: vuelven los sentimientos.
+Lluvia: alivio; tormenta: una conversación pendiente; te refugias: te cuidas.
+Amanecer: comienzo; atardecer: cierre; deslumbra: demasiada atención.
+Llena: emociones al máximo; fina: comienzo; estrellas: esperanza y una guía lejana.
+Encuentras la llave: hay solución; puerta cerrada: aún no; la abres: te abres a lo nuevo.
+Sin señal: no te escuchan; suena mucho: esperas noticias; roto: necesitas silencio.
+Te abraza: necesitas cuidado; discutís: separas lo tuyo de lo suyo; está enferma: te preocupa.
+Te elogia: reconoces tu fuerza; riñe: tu crítico interior; calla: falta apoyo.
+Amable: un lado nuevo de ti; da miedo: lo que no aceptas en ti; sin rostro: aún no está claro quién es.
+Diversión: necesitas a tu gente; traición: dudas de la confianza; viejo amigo: vuelve parte del pasado.
+Florecen: crece un sentimiento; se marchitan: piden cuidado; las regalas: quieres mostrar ternura.
+Comes con gusto: te nutres; hambre: falta algo; no sabe bien: aceptas lo que no es tuyo.
+Te lo dan: una promesa; lo pierdes: temes por la relación; oro que brilla: ves tu valor.
+Lo encuentras: recuperas algo importante; buscas sin fin: no sabes qué necesitas.
+Luchas: defiendes tus límites; te escondes: evitas un conflicto; paz: la disputa interior terminó.
+Te curan: aceptas ayuda; vacío: soledad; te dan el alta: vuelven las fuerzas.
+Luz: esperanza; cerrado: buscas tu propia fe; rezas: pides apoyo.
+Galopas: energía y libertad; se desboca: la pasión vence a la razón; blanco: intención pura.
+Canta: buena noticia; en jaula: te contienes; entra en casa: una idea nueva o un cambio.
+Los encuentras: lo esencial que queda; roto: un punto débil; esqueleto: la verdad sin adornos.
+Dentro estás tú: te limitas; la puerta está abierta: hay salida; es otra persona: te compadeces de ella o de ti.
+Agua templada: relajación; sucia: la vergüenza no suelta; quedas limpio: página nueva.
+Nueva: un papel nuevo; estrecha: lo viejo se te quedó pequeño; pierdes los zapatos: falta apoyo bajo los pies.
+Fácil: algo nace por sí solo; difícil: necesitas ayuda paciente; de otra persona: te alegras por ella.
+En calma: descanso y claridad; da miedo: soledad; oyes un sonido: se acerca algo nuevo.

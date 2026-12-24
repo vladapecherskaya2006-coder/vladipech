@@ -394,14 +394,15 @@ ${inner}
     const show = () => {
       if (!K || !K.searchCities) return;
       draft.place = null;
-      const q = K.normCity(city.value.trim()); if (q.length < 2) { sug.hidden = true; return; }
+      const q = city.value.trim(), P = window.KoiPlaces; if (K.normCity(q).length < 2) { sug.hidden = true; return; }
       last = K.searchCities(q);
-      sug.innerHTML = last.length ? last.map((c, i) => `<div data-k="${i}">${esc(c.label)} <small>${esc(c.sub)}</small></div>`).join('') : `<div class="rload">…</div>`;
+      if (P && P.ready && !P.full && !last.some(c => c.exact)) P.loadSmall().then(() => { if (city.value.trim() === q && !draft.place) show(); });
+      sug.innerHTML = last.length ? last.map((c, i) => `<div data-k="${i}">${esc(c.label)} <small>${esc(c.sub)}</small></div>`).join('') : `<div class="rload">${P && P.full ? esc((window.UI2[l] || {}).noCity || '…') : '…'}</div>`;
       sug.hidden = false;
     };
     city.onfocus = () => K && K.loadGeo && K.loadGeo();
     city.oninput = () => { show(); if (K && !K.geoReady && K.loadGeo) K.loadGeo().then(show); };
-    sug.onclick = e => { const d = e.target.closest('[data-k]'); if (!d) return; const c = last[+d.dataset.k]; draft.place = { name: c.label + (c.cc ? ', ' + c.cc : ''), lat: c.lat, lon: c.lon, tz: c.tz }; city.value = draft.place.name; sug.hidden = true; };
+    sug.onclick = e => { const d = e.target.closest('[data-k]'); if (!d) return; const c = last[+d.dataset.k]; draft.place = { name: c.label + ', ' + (c.country || c.cc), lat: c.lat, lon: c.lon, tz: c.tz }; city.value = draft.place.name; sug.hidden = true; };
     $('form', el).onsubmit = e => {
       e.preventDefault(); keepAbout(); const err = $('#rErr', el);
       if (!draft.first) { err.textContent = S.errFirst; return $('#rFirst', el).focus(); }
@@ -419,6 +420,7 @@ ${inner}
       const pd = F.parseDate(DI.value); draft.dRaw = DI.value; draft.d = pd ? pd.d : null; draft.m = pd ? pd.m : null; draft.y = pd ? pd.y : null;
       const pt = F.parseTime(ti.value); draft.noTime = nt.checked; draft.time = nt.checked ? '' : (pt ? pt.hhmm : ti.value.trim());
       if (!city.value.trim()) draft.place = null;
+      else if (!draft.place && window.KoiPlaces && KoiPlaces.ready) { const x = KoiPlaces.exact(city.value, l); if (x) draft.place = KoiPlaces.place(x); }
     }
   }
 
