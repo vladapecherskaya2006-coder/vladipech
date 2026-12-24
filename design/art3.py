@@ -181,6 +181,23 @@ base('g06',st(RED,sun(240,196,150,PAP)+mount(W,H,430,54,44,RED2,RED3,GOLD,2,peak
 base('g08',st(PAP,sun(330,130,74)+mount(W,H,250,70,52,'#a63a2c',RED2,'#e8c58a',2,peaks=1.6)+mist(W,370,30,PAP,.7)+mount(W,H,455,34,57,INK,'#33241e',GOLD,2,peaks=4)))
 base('g11',st(RED,sun(240,236,168,PAP)+gnd(478,12)))
 base('g12',(W,H,f'<rect width="{W}" height="{H}" fill="{BOR}"/><circle cx="240" cy="290" r="215" fill="#8a251c" opacity=".8" filter="url(#bl)"/><circle cx="240" cy="286" r="196" fill="none" stroke="{GOLD}" stroke-width="1.6" opacity=".6"/>'+mount(W,H,540,14,71,'#33241e','#2a1c17',GOLD,2,peaks=3)))
+
+def roof(cx,y,hw,h,lift,ov=1.0):
+    # изогнутая крыша с поднятыми углами
+    L,R=cx-hw,cx+hw;t=hw*.46
+    d=f'M{L},{y-lift} Q{cx-hw*.72},{y+3} {cx-t*1.18:.0f},{y-h*.42:.0f} Q{cx-t:.0f},{y-h*.72:.0f} {cx-t:.0f},{y-h} H{cx+t:.0f} Q{cx+t:.0f},{y-h*.72:.0f} {cx+t*1.18:.0f},{y-h*.42:.0f} Q{cx+hw*.72},{y+3} {R},{y-lift} Q{cx+hw*.8:.0f},{y+15} {cx+hw*.5:.0f},{y+15} H{cx-hw*.5:.0f} Q{cx-hw*.8:.0f},{y+15} {L},{y-lift}Z'
+    o=f'<path d="{d}" fill="{INK}" stroke="{GOLD}" stroke-width="2.4" stroke-linejoin="round"/>'
+    for k in range(-9,10):
+        a=k/9;o+=f'<path d="M{cx+a*t*.97:.1f},{y-h+3} Q{cx+a*t*1.08:.1f},{y-h*.5:.1f} {cx+a*hw*.74:.1f},{y+12-abs(a)**5*9:.1f}" fill="none" stroke="{GOLD}" stroke-width="1" opacity=".5"/>'
+    o+=f'<rect x="{cx-t-7:.0f}" y="{y-h-9}" width="{2*t+14:.0f}" height="10" rx="3" fill="{RED3}" stroke="{GOLD}" stroke-width="1.8"/><path d="M{cx-t-7:.0f},{y-h-3} q-13,-3 -13,-17 q8,8 17,8 M{cx+t+7:.0f},{y-h-3} q13,-3 13,-17 q-8,8 -17,8" fill="{RED3}" stroke="{GOLD}" stroke-width="1.8"/>'
+    return o
+lat=lambda x,y,w,h,n=3:f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#f0c98a" stroke="{GOLD}" stroke-width="2"/>'+''.join(f'<path d="M{x+w*i/n:.1f},{y} v{h}" stroke="{RED3}" stroke-width="2.4"/>' for i in range(1,n))+''.join(f'<path d="M{x},{y+h*i/4:.1f} h{w}" stroke="{RED3}" stroke-width="2.4"/>' for i in range(1,4))+f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{RED3}" stroke-width="4"/>'
+col=lambda x,y,h:f'<rect x="{x-7}" y="{y}" width="14" height="{h}" fill="{RED}" stroke="{RED3}" stroke-width="1.6"/><path d="M{x-2},{y} v{h}" stroke="#d98a6a" stroke-width="1.6" opacity=".6"/>'
+house=f'<rect x="176" y="222" width="128" height="46" fill="{RED2}" stroke="{RED3}" stroke-width="2"/>'+''.join(lat(x,230,30,32,2) for x in(184,225,266))+roof(240,222,136,54,20)
+house+=f'<rect x="98" y="336" width="284" height="122" fill="{RED2}" stroke="{RED3}" stroke-width="2"/>'+lat(112,356,50,84)+lat(318,356,50,84)+f'<circle cx="240" cy="402" r="54" fill="#f6d79b" stroke="{GOLD}" stroke-width="5"/><circle cx="240" cy="402" r="59" fill="none" stroke="{RED3}" stroke-width="3"/><path d="M202,440 Q214,404 226,410 Q240,384 252,408 Q266,398 278,440Z" fill="{INK}" opacity=".8"/>'+''.join(col(x,334,126) for x in(100,172,308,380))+roof(240,334,196,72,28)
+house+=f'<path d="M70,458 H410 V474 H70Z" fill="#cdb488" stroke="{INK}" stroke-width="2"/><path d="M54,474 H426 V492 H54Z" fill="#b99c6c" stroke="{INK}" stroke-width="2"/><path d="M196,458 H284 L300,520 H180Z" fill="#dcc7a0" stroke="{INK}" stroke-width="2"/>'+''.join(f'<path d="M{196-i*4},{458+i*15.5:.0f} H{284+i*4}" stroke="{INK}" stroke-width="1.6"/>' for i in range(1,4))
+W,H=480,600
+base('g01',st(RED,sun(240,232,172,PAP)+mist(W,452,26,'#c98a63',.4)+house+pine(54,560,.95,12)+gnd(545,31).replace('<rect','<rect')))
 base('b28',(780,420,f'<rect width="780" height="420" fill="{PAP}"/><rect width="780" height="420" fill="url(#lt)"/>'+sun(610,92,58)+mount(780,420,215,56,52,'#a63a2c',RED2,'#e8c58a',2,peaks=2)+mist(780,290,26,PAP,.6)+mount(780,420,345,26,57,INK,'#33241e',GOLD,2,peaks=4)))
 sc=lambda x0,y0,w,h,R=17:(lambda o:o)(''.join(f'<circle cx="{x0+i*2*R+(R if j%2 else 0)}" cy="{y0+j*R*.5+R}" r="{R*k:.1f}" fill="#8e2a20" stroke="#d9ab62" stroke-width="1.3"/>' for j in range(int(h/(R*.5))+2) for i in range(-1,int(w/(2*R))+2) for k in(1,.7,.4)))
 rb='M190,46 L62,62 Q32,66 28,96 L10,264 Q9,277 24,279 L112,287 Q125,287 127,273 L139,200 L128,396 Q128,408 140,409 L300,409 Q312,408 312,396 L301,200 L313,273 Q315,287 328,287 L416,279 Q431,277 430,264 L412,96 Q408,66 378,62 L250,46 Q220,64 190,46Z'
