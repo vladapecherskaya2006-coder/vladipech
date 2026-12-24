@@ -42,7 +42,7 @@ async def main():
             await pg.evaluate(js)
             await pg.evaluate('''async()=>{window.DCLogic=class{constructor(){this.props={};this.state={}}setState(s){Object.assign(this.state,s)}};const s=document.querySelector('[data-dc-script]').textContent;const C=(0,eval)('('+s.trim()+')');const c=window.__c=new C();const v=c.renderVals();const x=document.querySelector('x-dc');
               const sub=(h,v)=>h.replace(/\\{\\{ ([\\w.]+) \\}\\}/g,(m,p)=>{const r=p.split('.').reduce((o,k)=>o&&o[k],v);return typeof r==='function'||r===undefined?'':r});
-              x.querySelectorAll('sc-if').forEach(n=>{if(n.getAttribute('value').includes('off'))n.remove()});
+              x.querySelectorAll('sc-if').forEach(n=>{if(n.getAttribute('value').match(/\\boff\\b|\\bno\\b/))n.remove()});
               x.querySelectorAll('sc-for').forEach(n=>{n.outerHTML=v.dots.map(d=>sub(n.innerHTML,{...v,d})).join('')});
               x.innerHTML=sub(x.innerHTML,v);c.el=x.querySelector(':scope>div')||x.firstElementChild;c.componentDidMount();await new Promise(r=>setTimeout(r,200));}''')
             await pg.wait_for_timeout(1500);await pg.screenshot(path=f'prev/{k[:-8]}.png')
