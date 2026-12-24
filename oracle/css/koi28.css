@@ -317,7 +317,7 @@ body.onb-open main,body.onb-open header.top,body.onb-open nav.tabs,body.onb-open
 @media(max-width:359px){#reg .rwrap{padding:22px 20px}#reg .rcode{gap:5px}.stamps{gap:9px}.stamp{padding:7px 6px 9px}.stamp b{font-size:14.5px}.stamp small{font-size:13px}.sheet:not(.mplay){padding-left:18px!important;padding-right:18px!important}}
 *{font-variant-numeric:lining-nums!important}
 [hidden]{display:none!important}
-#reg .rform h1.big{text-align:center}
+#reg .rform h1.big{display:block;text-align:center}
 #reg .rlinks{flex-wrap:wrap;gap:0 16px}#reg .rlinks .link{white-space:nowrap}
 .rgcode{gap:8px!important;padding:0 14px!important}.rgcode b,.rgcode span{white-space:nowrap}.rgcode span{font-size:14.5px}
 .chead{flex:none;margin-bottom:10px}
