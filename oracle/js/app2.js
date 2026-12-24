@@ -695,8 +695,9 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
   /* offline answer engine */
   function offlineReply(text, hadImg) {
     const C = A.C, CH = C.chat, U = A.U, low = text.toLowerCase();
-    if (Object.values(CONTENT).some(L => L.chat.crisisWords.some(w => low.includes(w)))) return CH.crisis || CONTENT.en.chat.crisis;
+    if ((window.KoiCrisis && KoiCrisis(text)) || Object.values(CONTENT).some(L => L.chat.crisisWords.some(w => low.includes(w)))) return CH.crisis || CONTENT.en.chat.crisis;
     let topic = chatTopic;
+    if (topic === 'general' && !hadImg && window.KoiTalk) { const talk = KoiTalk(text, A); if (talk) return talk; }
     if (topic === 'general') {
       if (/сон|снил|сни|dream|traum|träum|сонн|наснил|снит|soñ|sueño|sogn/.test(low)) topic = 'dream';
       else if (/деньг|денег|доход|заработ|финанс|богат|работ|money|income|job|career|geld|einkommen|verdien|arbeit|beruf|karriere|грош|робот|заробіт|зарпл|дохід|доход|карєр|кар.єр|dinero|trabaj|ingres|negocio|denaro|soldi|lavor|guadagn|affari/.test(low)) topic = 'money';

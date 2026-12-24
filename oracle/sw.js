@@ -41,6 +41,7 @@ const FILES = [
   'js/med_ru.js',
   'js/medaudio.js',
   'js/medfx.js',
+  'js/mingxin.js',
   'js/natal_en.js',
   'js/natal_ru.js',
   'js/premium.js',
