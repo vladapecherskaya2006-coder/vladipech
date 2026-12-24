@@ -5,20 +5,20 @@
   const TAU = Math.PI * 2;
   /* theme -> [mode, c1 (deep), c2 (mid), c3 (light), overlay kinds] */
   const TH = {
-    sleep:     [0, '#05061a', '#1b1d4f', '#fff3dc', ['koi', 'stars']],
-    women:     [0, '#12061c', '#4a1d52', '#ffd9e8', ['petals', 'koi']],
-    gratitude: [0, '#070a22', '#26204f', '#ffd38a', ['lanterns']],
-    relax:     [2, '#03222e', '#0b5266', '#d8f6f2', ['koi', 'motes']],
-    anxiety:   [2, '#0b1520', '#2c4a62', '#e4f0f6', ['rain', 'motes']],
+    sleep:     [0, '#120a09', '#4a241c', '#fff3dc', ['koi', 'stars']],
+    women:     [0, '#1a090c', '#6e2c36', '#ffdccf', ['petals', 'koi']],
+    gratitude: [0, '#160907', '#5c2517', '#ffd38a', ['lanterns']],
+    relax:     [2, '#1f0f0b', '#8a4a38', '#f6dfc4', ['koi', 'motes']],
+    anxiety:   [2, '#1d1210', '#6e4a3c', '#f3e2cc', ['rain', 'motes']],
     energy:    [3, '#2a0703', '#c2410c', '#ffe0a0', ['embers']],
     abundance: [3, '#1e0d02', '#9a5a08', '#ffe08a', ['sparkles', 'goldkoi']],
     inner:     [3, '#0d0604', '#5a2a0c', '#ffcf8a', ['flame', 'embers']],
     roots:     [4, '#080503', '#3a210d', '#f2b45a', ['fireflies']],
-    mantra:    [1, '#14030a', '#6e0f24', '#ffd7a0', ['mandala', 'motes']],
-    sound:     [1, '#0c0618', '#3d1a5c', '#e9d4ff', ['ripples', 'motes']],
-    emotions:  [1, '#0e1624', '#3b5578', '#eef3fb', ['rain', 'motes']],
-    decision:  [1, '#0a0716', '#33244f', '#f4e3c6', ['constellation']],
-    love:      [1, '#1c040c', '#7a1838', '#ffc6d6', ['petals', 'motes']]
+    mantra:    [1, '#16060a', '#6e1a1a', '#ffd7a0', ['mandala', 'motes']],
+    sound:     [1, '#160a09', '#5e2a22', '#f2d3ac', ['ripples', 'motes']],
+    emotions:  [1, '#241512', '#8a5f4c', '#f5e6d2', ['rain', 'motes']],
+    decision:  [1, '#150b0a', '#54291f', '#f6e3c0', ['constellation']],
+    love:      [1, '#1c0708', '#7e2b30', '#ffd6c8', ['petals', 'motes']]
   };
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
@@ -34,7 +34,7 @@ vec3 aurora(vec2 p,vec2 uv,float t){vec3 acc=vec3(0.);for(int i=0;i<3;i++){float
  float y=.78+fi*.055+.05*sin(p.x*1.3+t*.07+fi*2.1)+.04*(fbm(vec2(p.x*1.7+t*.03,fi*3.))-.5);
  float dy=uv.y-y;float band=exp(-abs(dy)*(dy>0.?9.:38.))*smoothstep(.35,.8,fbm(vec2(p.x*4.-t*.06,fi*7.+t*.02)));
  float curtain=pow(.5+.5*sin(p.x*26.+t*.35+fbm(vec2(p.x*3.,t*.05))*7.),2.);
- vec3 c=mix(vec3(.15,1.,.62),vec3(.55,.35,1.),fi*.45); acc+=c*band*(.25+.75*curtain)*(.42-fi*.1);}return acc;}
+ vec3 c=mix(vec3(1.,.66,.34),vec3(.86,.34,.24),fi*.45); acc+=c*band*(.25+.75*curtain)*(.42-fi*.1);}return acc;}
 float shoot(vec2 p,float t,float a){float per=11.;float c=floor(t/per),l=fract(t/per)*per;if(l>1.1)return 0.;
  vec2 s0=vec2((.25+.7*h(vec2(c,1.)))*a,.72+.22*h(vec2(c,2.)));vec2 d=normalize(vec2(-1.,-.38));vec2 hd=s0+d*l*.55;
  vec2 pa=p-hd;float along=dot(pa,-d);float perp=length(pa+d*along);
@@ -207,8 +207,11 @@ void main(){
       gl.uniform3fv(U.uC1, hex(th[1])); gl.uniform3fv(U.uC2, hex(th[2])); gl.uniform3fv(U.uC3, hex(th[3])); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     else fallback(t);
   }
+  /* the four main themes have their own 3D worlds (js/med3d.js), drawn by the common loop in koifx.js */
+  const WORLD = { sleep: 0, anxiety: 1, abundance: 2, love: 3 };
   function start(canvas, th) {
-    stop(); theme = TH[th] ? th : 'sleep'; cv = canvas;
+    stop();
+    if (th in WORLD && window.KoiFX) { document.body.classList.add('medfull'); canvas.dataset.fx = 'med'; canvas.dataset.start = WORLD[th]; requestAnimationFrame(() => KoiFX.scan()); return; } theme = TH[th] ? th : 'sleep'; cv = canvas;
     ov = document.createElement('canvas'); ov.className = 'mscene2'; cv.after(ov); ctx = ov.getContext('2d');
     glOK = initGL(); size(); t0 = performance.now(); last = 0;
     ro = window.ResizeObserver ? new ResizeObserver(size) : null; if (ro) ro.observe(cv); else addEventListener('resize', size);

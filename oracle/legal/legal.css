@@ -1,20 +1,20 @@
 @import url(../css/fonts.css);
-:root{color-scheme:light;--red:#b0281f;--ink:#2a1414;--soft:#6e4e45;--paper:#f1e9db}
+:root{color-scheme:light;--red:#8a251c;--ink:#2a1c17;--soft:#55423a;--paper:#dfcca6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif}
-header{background:#141213;border-bottom:3px solid #b0281f;color:#fbefdc;padding:28px 20px 22px;text-align:center}
-header a.back{color:#f1e9db;text-decoration:none;font-size:14px}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 "EB Garamond",Georgia,serif;font-variant-numeric:lining-nums}
+header{background:#6b1b15;color:#f3e4c4;padding:28px 20px 22px;text-align:center}
+header a.back{color:#f1e9db;text-decoration:none;font-size:16.5px}
 header h1{font:600 clamp(28px,7vw,40px)/1.1 "Cormorant Garamond",serif;margin:10px 0 4px}
-header p{margin:0;opacity:.8;font-size:14px}
+header p{margin:0;opacity:.8;font-size:16.5px}
 nav.langs{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-nav.langs a,nav.docs a{color:#fbefdc;border:1px solid rgba(241,233,219,.4);border-radius:0;padding:6px 14px;text-decoration:none;font-size:14px}
-nav.langs a.on{background:#fbefdc;color:var(--red)}
+nav.langs a,nav.docs a{color:#fbefdc;border:1px solid rgba(241,233,219,.4);border-radius:20px;padding:6px 14px;text-decoration:none;font-size:16.5px}
+nav.langs a.on{background:#dfcca6;color:var(--red)}
 nav.docs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 main{max-width:760px;margin:0 auto;padding:24px 18px 60px}
 section[lang]{display:none}section[lang].on{display:block}
 h2{font:600 26px/1.2 "Cormorant Garamond",serif;color:var(--red);margin:28px 0 8px}
-h3{font-size:16px;margin:20px 0 4px}
-p,li{color:var(--ink)}.muted{color:var(--soft);font-size:14px}
+h3{font-size:19px;margin:20px 0 4px}
+p,li{color:var(--ink)}.muted{color:var(--soft);font-size:16.5px}
 a{color:var(--red)}
-.ph{background:#fff3c4;padding:0 4px;border-radius:4px}
+.ph{background:#ead9b8;padding:0 4px;border-radius:4px}
 header p{color:#f3dcc0;opacity:.95}

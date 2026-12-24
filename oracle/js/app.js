@@ -26,33 +26,34 @@
   }
 
   /* ---------- pond ---------- */
-  const pond = $('#pond');
-  let scene = null;
-  const KOI = ['kohaku', 'ogon', 'sanke'];
-  const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  Promise.all(KOI.map(n => Promise.all([loadImg(`img/${n}.webp`), loadImg(`img/${n}_sh.webp`)]))).then(arr => {
-    const sprites = arr.filter(([a, b]) => a && b).map(([img, shadow]) => ({ img, shadow }));
-    const mob = innerWidth < 760;
-    scene = createScene($('.bg', pond), $('.fg', pond), { sprites, fishCount: mob ? 5 : 8, unitFactor: mob ? 0.42 : 0.25, fishScale: mob ? 1 : 1.15, seed: 11 });
-    const fit = () => scene.resize(innerWidth, innerHeight, Math.min(devicePixelRatio || 1, mob ? 1.5 : 1.75));
-    fit();
-    let last = performance.now(), acc = 0;
-    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
-    (function loop(now) {
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      // full speed on the open pond; ~24 fps behind a sheet so scrolling stays smooth
-      const calm = view === 'home' || view === 'oracle';
-      acc += dt;
-      if (!document.hidden && (calm || acc >= 1 / 24)) { scene.step(Math.min(acc, 0.05)); scene.render(); acc = 0; }
-      requestAnimationFrame(loop);
-    })(last);
-  });
-  addEventListener('pointermove', e => scene && scene.pointerMove(e.clientX, e.clientY), { passive: true });
+  /* the water lies behind every page; the landscape stands above it on the home page and at the sign-in and drifts away while scrolling */
+  const skyEl = $('#sky'), mainEl = $('#main'), regOpen = () => document.body.classList.contains('onb-open');
+  const vis = e => e.offsetWidth > 0;
+  const skyOn = () => regOpen() || view === 'home';
+  const skyShift = () => { const k = innerWidth > 640 ? 0 : innerWidth / 390; return regOpen() ? ($('#reg .rwrap.low') ? 0 : 60 * k) : 60 * k + mainEl.scrollTop * .55; };
+  function paintSky() {
+    const o = !skyOn() ? 0 : regOpen() ? 1 : Math.max(0, 1 - mainEl.scrollTop / (innerHeight * .62));
+    skyEl.style.opacity = o.toFixed(3); skyEl.style.transform = `translate3d(0,${-skyShift().toFixed(1)}px,0)`; KoiFX.sky(o);
+  }
+  const water = {
+    pond: $('#water'), sky: skyEl,
+    top() { if (!skyOn()) return 56; const hz = innerWidth > 640 ? 384 * Math.max(innerWidth / 1440, .66) : 290 * innerWidth / 390; return Math.max(regOpen() ? 0 : 56, hz - skyShift()); },
+    cards: () => (regOpen() ? $$('#reg .rwrap') : $$('.view.on .sheet, .view.on [data-perch], .oracle-ui:not([hidden]) .lines')).filter(vis),
+    dry: () => regOpen() ? [] : $$('.view.on [data-dry], .view.on .otop').filter(vis)
+  };
+  let mapT = 0, mapL = 0; const remap = () => { const n = Date.now(); clearTimeout(mapT); if (n - mapL > 160) { mapL = n; KoiFX.map(); } else mapT = setTimeout(remap, 170); };
+  const refit = () => { paintSky(); KoiFX.scan(); remap(); };
+  let rf = 0; const later = () => { if (!rf) rf = requestAnimationFrame(() => { rf = 0; refit(); }); };
+  mainEl.addEventListener('scroll', () => { if (view === 'home') paintSky(); remap(); }, { passive: true });
+  function startWater() {
+    paintSky(); KoiFX.water(water); KoiFX.go(); refit();
+    let rt, w0 = innerWidth, h0 = innerHeight; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 130) return refit(); w0 = innerWidth; h0 = innerHeight; KoiFX.water(water); refit(); }, 180); });
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  }
   addEventListener('pointerdown', e => {
-    if (!scene) return;
-    if (e.target.closest('.sheet,.gcard,nav,header,aside,.today,.oracle-ui button,input,select,button,textarea,.modal,.v13m,#reg')) return;
-    scene.pointerDown(e.clientX, e.clientY);
-    if (view === 'oracle') castLine();
+    if (view !== 'oracle' || !e.target.closest || e.target.closest('.sheet,nav,header,.oracle-ui button,input,select,button,textarea,.modal,.v13m,#reg')) return;
+    castLine();
   });
 
   /* ---------- navigation ---------- */
@@ -61,7 +62,7 @@
   // one <section> per id
   IDS.forEach(id => { if (!document.querySelector(`.view[data-v="${id}"]`)) { const s = document.createElement('section'); s.className = 'view'; s.dataset.v = id; $('#main').appendChild(s); } });
   function buildNav() {
-    const btn = ([id, ch]) => `<button data-go="${id}" class="${id === view ? 'on' : ''}" aria-label="${esc(U.sec[id][1])}"><span class="ch">${ch}</span><span class="lb">${esc(U.sec[id][0])}</span></button>`;
+    const btn = ([id, ch]) => `<button data-go="${id}" class="${id === view ? 'on' : ''}" aria-label="${esc(U.sec[id][1])}"><span class="ch">${ch}</span><span class="lb">${esc((U.navShort || {})[id] || U.sec[id][0])}</span></button>`;
     $('nav.tabs .wrap').innerHTML = SECTIONS.map(btn).join('');
     $('#rail').innerHTML = U.groups.map((g, gi) => `<div class="rg"><small>${esc(g)}</small>${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
       `<button data-go="${id}" class="${id === view ? 'on' : ''}"><span class="ch">${ch}</span><span><b>${esc(U.sec[id][0])}</b><i>${esc(U.sec[id][1])}</i></span></button>`).join('')}</div>`).join('');
@@ -107,7 +108,7 @@
   function cityLabel(c) { return c[0].split('|')[0] + ', ' + c[1]; }
   function birthSummary() {
     const p = birth.place;
-    return `<div class="summary">📅 <b>${esc(birth.date)}</b> · <b>${birth.time ? esc(birth.time) : '—'}</b> · <b>${esc(p.name)}</b> <button class="link" data-act="edit">${t('edit')}</button></div>`;
+    return `<div class="summary"><span>${esc(birth.date.split('-').reverse().join('.'))}${birth.time ? ', ' + esc(birth.time) : ''}, ${esc(p.name)}</span> <button class="link" data-act="edit">${t('edit')}</button></div>`;
   }
   /* ---------- full city database (lazy) ---------- */
   const GEO = { ready: false, data: null, p: null };
@@ -145,7 +146,7 @@
   }
   function koiSpin(sz) {
     const fish = (col, rot) => `<g transform="rotate(${rot} 50 50)"><path d="M50 14c9 0 15 6 15 13s-6 12-15 14c-3 1-5 4-5 7l-6 6 2-9c-5-3-7-8-6-13 1-10 7-18 15-18z" fill="${col}"/><circle cx="58" cy="22" r="1.6" fill="#160607"/></g>`;
-    return `<span class="koispin" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(179,17,27,.18)" stroke-width="2"/>${fish('#b3111b', 0)}${fish('#e8a33a', 180)}</svg></span>`;
+    return `<span class="koispin" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(179,17,27,.18)" stroke-width="2"/>${fish('#8e2a20', 0)}${fish('#e8a33a', 180)}</svg></span>`;
   }
   window.koiSpin = koiSpin;
 
@@ -227,7 +228,7 @@
   const elTag = el => `<span class="tag" style="background:var(--${el})">${EL_CH[el]} ${L.elements[el][0]}</span>`;
   function renderChinese() {
     const host = $('[data-v=chinese]');
-    host.innerHTML = `<div class="sheet"><h2>${t('tabChinese')} · 命</h2><p class="lead">${t('homeCards')[0]}</p><div id="cBody"></div></div>`;
+    host.innerHTML = `<div class="sheet"><h2>${esc(U.sec.chinese[0])} · 命</h2><p class="lead">${t('homeCards')[0]}</p><div id="cBody"></div></div>`;
     const body = $('#cBody', host);
     if (!birth) { birthForm(body, renderAll); return; }
     const c = birthCalc();
@@ -270,14 +271,14 @@
   const SG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map(g => g + '︎');
   const g = s => s + '︎';
   const fmtDeg = d => `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, '0')}′`;
-  const ASP_COL = { conjunction: '#c8922e', sextile: '#2f5f8a', square: '#b3111b', trine: '#4f8a3c', opposition: '#b3111b' };
+  const ASP_COL = { conjunction: '#a9783a', sextile: '#2f5f8a', square: '#8e2a20', trine: '#4f8a3c', opposition: '#8e2a20' };
   function wheelSVG(ch) {
     const S = 420, C = S / 2, R1 = 200, R2 = 168, R3 = 120, R4 = 88;
     const asc = ch.houses ? ch.houses.asc : 0;
     const ang = lon => (180 + (lon - asc)) * Math.PI / 180; // ASC at left, counter-clockwise
     const P = (lon, r) => [C + r * Math.cos(ang(lon)), C - r * Math.sin(ang(lon))];
     let s = `<svg class="wheel" viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols',serif">`;
-    s += `<circle cx="${C}" cy="${C}" r="${R1}" fill="#b3111b"/><circle cx="${C}" cy="${C}" r="${R2}" fill="#fbf4ea"/><circle cx="${C}" cy="${C}" r="${R4}" fill="#fff" stroke="rgba(34,16,16,.15)"/>`;
+    s += `<circle cx="${C}" cy="${C}" r="${R1}" fill="#8e2a20"/><circle cx="${C}" cy="${C}" r="${R2}" fill="#ead9b8"/><circle cx="${C}" cy="${C}" r="${R4}" fill="#e6d3ae" stroke="rgba(34,16,16,.15)"/>`;
     for (let i = 0; i < 12; i++) {
       const [x1, y1] = P(i * 30, R1), [x2, y2] = P(i * 30, R2);
       s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f7eddf" stroke-width="1"/>`;
@@ -288,7 +289,7 @@
     if (ch.houses) {
       ch.houses.cusps.forEach((cu, i) => {
         const [x1, y1] = P(cu, R2), [x2, y2] = P(cu, R4), main = i % 3 === 0;
-        s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? '#221010' : 'rgba(34,16,16,.3)'}" stroke-width="${main ? 1.6 : 1}"/>`;
+        s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? '#2a1c17' : 'rgba(34,16,16,.3)'}" stroke-width="${main ? 1.6 : 1}"/>`;
         const nx = ch.houses.cusps[(i + 1) % 12], mid = cu + (((nx - cu) + 360) % 360) / 2;
         const [hx, hy] = P(mid, R4 + 10); s += `<text x="${hx}" y="${hy + 4}" text-anchor="middle" font-size="10" fill="#7a5a52" font-family="Jost,sans-serif">${i + 1}</text>`;
       });
@@ -308,8 +309,8 @@
     }
     for (const p of list) {
       const [x, y] = P(p.d, (R2 + R3) / 2 - 4), [x1, y1] = P(p.lon, R2), [x2, y2] = P(p.lon, R2 - 8);
-      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b3111b" stroke-width="1.5"/>`;
-      s += `<text x="${x}" y="${y + 7}" text-anchor="middle" font-size="19" fill="#221010">${g(PG[p.k])}</text>`;
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8e2a20" stroke-width="1.5"/>`;
+      s += `<text x="${x}" y="${y + 7}" text-anchor="middle" font-size="19" fill="#2a1c17">${g(PG[p.k])}</text>`;
     }
     return s + '</svg>';
   }
@@ -369,7 +370,7 @@
     const hs = k => ch.pos[k].house ? ` (${ch.pos[k].house}${lang === 'de' ? '. ' : ' '}${t('houseWord')})` : '';
     const cuspSign = n => Math.floor(ch.houses.cusps[n - 1] / 30);
     const para = (title, body, open) => `<details class="card prac repch" ${open ? 'open' : ''}><summary><h5>${esc(title)}</h5></summary><div class="reptext">${mdx(body)}</div></details>`;
-    let out = `<div class="report"><h3>✦ ${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>${!H ? `<p class="cnote">${esc(R.noTime)}</p>` : ''}`;
+    let out = `<div class="report"><h3>${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>${!H ? `<p class="cnote">${esc(R.noTime)}</p>` : ''}`;
     // 1. who
     const S = ch.pos.sun, Mo = ch.pos.moon;
     let who = fill(R.who, { sun: sgi(S.sign), sunHow: X.signHow[S.sign], sunGift: X.signGift[S.sign], sunHouse: S.house ? X.pih.sun[S.house - 1] : '',
@@ -606,6 +607,8 @@
     ru: { pick: n => `Выбери ${n} ${n === 1 ? 'карту' : n < 5 ? 'карты' : 'карт'} — тяни ту, что зовёт`, got: (k, n) => `выбрано ${k} из ${n}`, shuf: 'Перемешать', auto: 'Выбрать за меня', back: 'Рубашка карт', names: { name: 'Koi Oracle', pond: 'Пруд', night: 'Луна', classic: 'Классика' } },
     uk: { pick: n => `Обери ${n} ${n === 1 ? 'карту' : n < 5 ? 'карти' : 'карт'} — тягни ту, що кличе`, got: (k, n) => `обрано ${k} з ${n}`, shuf: 'Перемішати', auto: 'Обрати за мене', back: 'Сорочка карт', names: { name: 'Koi Oracle', pond: 'Ставок', night: 'Місяць', classic: 'Класика' } },
     de: { pick: n => `Wähle ${n} ${n === 1 ? 'Karte' : 'Karten'} — zieh die, die dich ruft`, got: (k, n) => `${k} von ${n} gewählt`, shuf: 'Mischen', auto: 'Für mich wählen', back: 'Kartenrücken', names: { name: 'Koi Oracle', pond: 'Teich', night: 'Mond', classic: 'Klassisch' } },
+    es: { pick: n => `Elige ${n} ${n === 1 ? 'carta' : 'cartas'}: saca la que te llame`, got: (k, n) => `${k} de ${n}`, shuf: 'Barajar', auto: 'Elegir por mí', back: 'Reverso de las cartas', names: { name: 'Koi Oracle', pond: 'Estanque', night: 'Luna', classic: 'Clásico' } },
+    it: { pick: n => `Scegli ${n} ${n === 1 ? 'carta' : 'carte'}: pesca quella che ti chiama`, got: (k, n) => `${k} di ${n}`, shuf: 'Mescola', auto: 'Scegli per me', back: 'Dorso delle carte', names: { name: 'Koi Oracle', pond: 'Stagno', night: 'Luna', classic: 'Classico' } },
     en: { pick: n => `Choose ${n} ${n === 1 ? 'card' : 'cards'} — draw the one that calls you`, got: (k, n) => `${k} of ${n} chosen`, shuf: 'Shuffle', auto: 'Choose for me', back: 'Card back', names: { name: 'Koi Oracle', pond: 'Pond', night: 'Moon', classic: 'Classic' } }
   };
   const newPick = n => ({ n, pool: drawCards(22), chosen: [] });
@@ -661,7 +664,7 @@
     const P = PK[lang] || PK.en, curB = Cards.curBack();
     const pickHTML = () => { const ch = new Set(picking.chosen.map(c => c.pi)), N = picking.pool.length;
       return `<div class="pickwrap"><div class="pslots n${picking.n}">${Array.from({ length: picking.n }, (_, i) => `<div class="pslot ${picking.chosen[i] ? 'full' : ''}">${picking.chosen[i] ? Cards.backSVG() : '<i></i>'}<small>${esc(labels[i] || '')}</small></div>`).join('')}</div>
-        <p class="phint">${esc(P.pick(picking.n))}<span>${esc(P.got(picking.chosen.length, picking.n))}</span></p>
+        <p class="phint">${esc(P.pick(picking.n))} <span>${esc(P.got(picking.chosen.length, picking.n))}</span></p>
         <div class="fan">${picking.pool.map((d, i) => `<button type="button" class="fc ${ch.has(i) ? 'gone' : ''}" data-pk="${i}" style="--a:${(-32 + i * 64 / (N - 1)).toFixed(2)}deg" aria-label="card ${i + 1}">${Cards.backSVG()}</button>`).join('')}</div>
         <p class="pbtns"><button class="link" id="pShuf">↻ ${esc(P.shuf)}</button><button class="link" id="pAuto">${esc(P.auto)}</button></p></div>`; };
     const backHTML = `<div class="backpick"><small>${esc(P.back)}</small><div>${Cards.BACKS.map(b => `<button type="button" data-back="${b}" class="${curB === b ? 'on' : ''}" title="${esc(P.names[b])}">${Cards.backSVG(b)}<span>${esc(P.names[b])}</span></button>`).join('')}</div></div>`;
@@ -723,13 +726,13 @@
     const ls = Array.from({ length: 6 }, (_, i) => i < lines.length ? lnHTML(lines[i] % 2 === 1, lines[i] === 6 || lines[i] === 9) : '<div class="ln empty"><i></i></div>').join('');
     ui.innerHTML = (lines.length < 6 ? `<div class="coins">${lastCoins ? lastCoins.map(c => `<div class="coin ${c === 3 ? 'y' : ''}"></div>`).join('') : ''}</div>` : '') +
       `<div class="lines">${ls}</div>` + (lines.length < 6 ? `<button type="button" class="hint ocast">${t('cast')} · ${t('lineOf')} ${lines.length + 1} ${t('of')} 6</button>` : '');
-    const cb = ui.querySelector('.ocast'); if (cb) cb.onclick = () => { if (scene) { const r = cb.getBoundingClientRect(); scene.pointerDown(r.left + r.width / 2, r.top - 120); } castLine(); };
+    const cb = ui.querySelector('.ocast'); if (cb) cb.onclick = () => { const r = cb.getBoundingClientRect(); KoiFX.tap(r.left + r.width / 2, r.top - 120); castLine(); };
   }
   function renderOracle() {
     const host = $('[data-v=oracle]');
     const q = store.get('q', '');
     if (lines.length < 6) {
-      host.innerHTML = `<div class="otop"><h2>${t('oracleTitle')} · 易</h2><p>${t('oracleLead')}</p><input id="oQ" placeholder="${t('question')}" value="${esc(q)}"></div>`;
+      host.innerHTML = `<div class="otop"><h2>${t('oracleTitle')}</h2><p>${t('oracleLead')}</p><input id="oQ" placeholder="${t('question')}" value="${esc(q)}"></div>`;
       $('#oQ').oninput = e => store.set('q', e.target.value);
       renderOracleUI(); return;
     }
@@ -774,7 +777,7 @@
     const m = moonNow();
     const today = new Date().toISOString().slice(0, 10);
     const dpk = store.get('dayPick', null), dd = dpk && dpk.date === today && dpk.d ? dpk.d : null, dc = dd ? DECK[dd.idx] : null;
-    const NP = ({ ru: ['Вытяни свою карту', 'Выбери её сам(а) из колоды — карта дня ждёт тебя.'], uk: ['Витягни свою карту', 'Обери її сам(а) з колоди — карта дня чекає на тебе.'], de: ['Zieh deine Karte', 'Wähle sie selbst aus dem Deck — deine Tageskarte wartet.'] })[lang] || ['Draw your card', 'Pick it yourself from the deck — your card of the day is waiting.'];
+    const NP = ({ es: ['Saca tu carta', 'Elígela de la baraja: tu carta del día te espera.'], it: ['Pesca la tua carta', 'Sceglila dal mazzo: la tua carta del giorno ti aspetta.'], ru: ['Вытяни свою карту', 'Выбери её сам(а) из колоды — карта дня ждёт тебя.'], uk: ['Витягни свою карту', 'Обери її сам(а) з колоди — карта дня чекає на тебе.'], de: ['Zieh deine Karte', 'Wähle sie selbst aus dem Deck — deine Tageskarte wartet.'] })[lang] || ['Draw your card', 'Pick it yourself from the deck — your card of the day is waiting.'];
     const r = rng(hashStr('rune' + today + store.get('salt', 1)));
     const ri = Math.floor(r() * 24);
     const cats = Object.keys(C.affirmations), cat = cats[Math.floor(r() * cats.length)];
@@ -785,12 +788,12 @@
           moon: `<button class="tcard" data-go2="witch">${moonSVG(m.elong)}<div><small>${U.moonNow}</small><b>${C.moonPhases[m.phase]}</b><span>${lang === 'de' ? C.signsIn[m.sign] : U.moonIn + ' ' + L.signs[m.sign][0]} · ${m.illum}%</span><span>${C.moonAdvice[m.phase]}</span></div></button>`,
           card: `<button class="tcard" data-go2="tarot"><div class="ic">牌</div><div><small>${U.cardToday}</small><b>${dc ? esc(cardName(dc)) + (dd.rev ? ' ↺' : '') : esc(NP[0])}</b><span>${dc ? esc(cardMeaning(dc, dd.rev)).slice(0, 110) + '…' : esc(NP[1])}</span></div></button>`,
           rune: `<button class="tcard" data-go2="runes"><div class="ic rune">${RUNE_GLYPHS[ri]}</div><div><small>${U.runeToday}</small><b>${esc(C.runes[ri][0])} — ${esc(C.runes[ri][1])}</b><span>${esc(C.runes[ri][4])}</span></div></button>`,
-          aff: `<button class="tcard" data-go2="aff"><div class="ic">願</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>`
+          aff: `<button class="tcard" data-go2="aff"><div class="ic">愿</div><div><small>${U.affToday}</small><b class="q">«${esc(aff)}»</b></div></button>`
         };
         const order = window.KoiV13 ? KoiV13.order() : ['moon', 'card', 'rune', 'aff'];
         return order.map(id => W[id] || (window.KoiV13 ? KoiV13.widget(id) : '')).join('');
     })();
-    host.innerHTML = KoiShop.home({ lang, hello: user ? U.onb.hello.replace('{name}', user.name) : '', title: t('homeTitle'), lead: t('homeLead'), today: today_,
+    host.innerHTML = KoiShop.home({ lang, drawn: !!dc, hello: user ? U.onb.hello.replace('{name}', user.name) : '', title: t('homeTitle'), lead: t('homeLead'), today: today_,
       sections: SECTIONS.filter(x => x[2] > 0).map(([id, ch]) => [id, ch, U.sec[id][0], U.sec[id][1]]), tagline: t('tagline'),
       made: t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>') });
     KoiShop.bind(host);
@@ -838,13 +841,14 @@
   $('#lang').onchange = e => setLang(e.target.value);
   view = location.hash.slice(1) || 'home';
   setLang(lang);
+  startWater();
   const pb = $('#profBtn');
   const paintProf = () => { const u = window.KoiOnb && KoiOnb.user(); if (!pb) return; if (window.KoiV13) return KoiV13.paintAvatar(pb, u); pb.textContent = u ? (u.name || '?')[0].toUpperCase() : '☺'; };
   if (pb) pb.onclick = () => (KoiOnb.user() ? go('profile') : KoiOnb.open(0));
   addEventListener('koi:user', () => { paintProf(); dirty.add('home'); if (view === 'home') renderView('home'); });
   paintProf();
   if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
-  const boot = $('#boot'); if (boot) { const wait = Math.max(0, 3000 - (Date.now() - (window.__splashT0 || 0))); const hide = () => { boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { const tm = setTimeout(hide, wait); boot.onclick = () => { clearTimeout(tm); hide(); }; } }
+  const boot = $('#boot'); if (boot) { const wait = Math.max(0, 2200 - (Date.now() - (window.__splashT0 || 0))); const hide = () => { boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { const tm = setTimeout(hide, wait); boot.onclick = () => { clearTimeout(tm); hide(); }; } }
   window.__koi = { go, castLine, get lines() { return lines; }, normCity, loadGeo, searchCities, get geoReady() { return GEO.ready; }, setLang, get lang() { return lang; },
     setBirth(b) { birth = b; store.set('birth', b); renderAll(); } };
 })();

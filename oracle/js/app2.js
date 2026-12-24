@@ -33,13 +33,13 @@
     const S = 320, c = S / 2, R = 120, r2 = 85;
     const pts = { A: [c - R, c], B: [c, c - R], C: [c + R, c], D: [c, c + R], F: [c - r2, c - r2], G: [c + r2, c - r2], H: [c + r2, c + r2], I: [c - r2, c + r2], E: [c, c] };
     let s = `<svg class="mx" viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg">`;
-    s += `<polygon points="${['A', 'B', 'C', 'D'].map(k => pts[k].join(',')).join(' ')}" fill="none" stroke="#b3111b" stroke-width="1.5"/>`;
-    s += `<polygon points="${['F', 'G', 'H', 'I'].map(k => pts[k].join(',')).join(' ')}" fill="none" stroke="#c8922e" stroke-width="1.2"/>`;
+    s += `<polygon points="${['A', 'B', 'C', 'D'].map(k => pts[k].join(',')).join(' ')}" fill="none" stroke="#8e2a20" stroke-width="1.5"/>`;
+    s += `<polygon points="${['F', 'G', 'H', 'I'].map(k => pts[k].join(',')).join(' ')}" fill="none" stroke="#a9783a" stroke-width="1.2"/>`;
     s += `<line x1="${pts.A[0]}" y1="${c}" x2="${pts.C[0]}" y2="${c}" stroke="rgba(34,16,16,.15)"/><line x1="${c}" y1="${pts.B[1]}" x2="${c}" y2="${pts.D[1]}" stroke="rgba(34,16,16,.15)"/>`;
     for (const k of Object.keys(pts)) {
       const [x, y] = pts[k], big = k === 'E', main = 'ABCD'.includes(k);
-      s += `<circle cx="${x}" cy="${y}" r="${big ? 26 : main ? 21 : 17}" fill="${big ? '#b3111b' : main ? '#fff' : '#fbf4ea'}" stroke="${main || big ? '#b3111b' : '#c8922e'}" stroke-width="2"/>`;
-      s += `<text x="${x}" y="${y + (big ? 8 : 6)}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="${big ? 22 : main ? 18 : 15}" font-weight="600" fill="${big ? '#f7eddf' : '#221010'}">${M[k]}</text>`;
+      s += `<circle cx="${x}" cy="${y}" r="${big ? 26 : main ? 21 : 17}" fill="${big ? '#8e2a20' : main ? '#ead9b8' : '#ead9b8'}" stroke="${main || big ? '#8e2a20' : '#a9783a'}" stroke-width="2"/>`;
+      s += `<text x="${x}" y="${y + (big ? 8 : 6)}" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="${big ? 22 : main ? 18 : 15}" font-weight="600" fill="${big ? '#f7eddf' : '#2a1c17'}">${M[k]}</text>`;
     }
     const lab = { A: [c - R, c + 38], B: [c, c - R - 28], C: [c + R, c + 38], D: [c, c + R + 38] };
     for (const k in lab) s += `<text x="${lab[k][0]}" y="${lab[k][1]}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10" fill="#7a5a52">${k}</text>`;
@@ -47,7 +47,7 @@
   }
   function renderMatrix() {
     const h = host('matrix'), C = A.C, U = A.U;
-    h.innerHTML = sheet('matrix', '數', `<p class="note">${esc(C.matrixIntro)}</p><div id="mxBody"></div>${srcBlock([2])}`);
+    h.innerHTML = sheet('matrix', '数', `<p class="note">${esc(C.matrixIntro)}</p><div id="mxBody"></div>${srcBlock([2])}`);
     const body = $('#mxBody', h);
     if (!A.birth) { const w = document.createElement('div'); body.appendChild(w); A.birthForm(w, A.renderAll); return; }
     const [y, m, d] = A.birth.date.split('-').map(Number);
@@ -78,7 +78,7 @@
     const facet = k => { const n = M[k], a = T.arc[n]; return a[T.pos[k][1]] || a.p; };
     const kw = n => C.arcanaKw ? C.arcanaKw[n] : '';
     const hard = k => { const n = M[k]; return k === 'C' || k === 'earth' ? T.arc[n].mb : C.arcana[n][1]; };
-    let out = `<div class="report"><h3>✦ ${esc(L.title)}</h3><p class="note">${esc(L.lead)}</p>`;
+    let out = `<div class="report"><h3>${esc(L.title)}</h3><p class="note">${esc(L.lead)}</p>`;
     // repeated arcana
     const cnt = {}; KEYS.forEach(k => { (cnt[M[k]] = cnt[M[k]] || []).push(k); });
     const reps = Object.entries(cnt).filter(([n, ks]) => ks.length > 1).sort((a, b) => b[1].length - a[1].length);
@@ -110,7 +110,7 @@
     const o = {}; for (const k in M) { o[k] = M[k]; o[k + '_n'] = arcName(M[k]); const ar = C.arcana[M[k]], lc = t2 => t2 && A.lang !== 'de' ? t2.charAt(0).toLowerCase() + t2.slice(1) : t2, strip = t2 => t2.replace(/^[^:]{2,30}:\s*/, ''); o[k + '_plus'] = lc(strip(ar[0])).replace(/\.$/, ''); o[k + '_Plus'] = strip(ar[0]).replace(/^./, c => c.toUpperCase()).replace(/\.$/, ''); o[k + '_minus'] = lc(ar[1]); o[k + '_money'] = lc(ar[2]); o[k + '_love'] = ar[3]; o[k + '_work'] = C.arcanaWork[M[k]]; }
     const md2 = t2 => esc(t2).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
     const para = (title, body, open) => `<details class="card prac repch" ${open ? 'open' : ''}><summary><h5>${esc(title)}</h5></summary><div class="reptext">${md2(body)}</div></details>`;
-    let out = `<div class="report"><h3>✦ ${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>`;
+    let out = `<div class="report"><h3>${esc(R.title)}</h3><p class="note">${esc(R.lead)}</p>`;
     out += para(R.ch.core, fill(R.core, o), true);
     out += para(R.ch.money, fill(R.money, o) + '\n\n**' + R.moneySteps + '**\n' + [C.arcanaWork[M.C], C.arcanaWork[M.H], C.arcanaWork[M.E]].map(x => '• ' + x).join('\n'));
     out += para(R.ch.love, fill(R.love, o));
@@ -217,7 +217,7 @@
   function renderDreams() {
     const h = host('dreams'), C = A.C, U = A.U;
     const hist = A.store.get('dreams', []);
-    h.innerHTML = sheet('dreams', '夢', `<p class="note">${esc(C.dreamIntro)}</p>
+    h.innerHTML = sheet('dreams', '梦', `<p class="note">${esc(C.dreamIntro)}</p>
       <textarea id="dText" rows="6" placeholder="${esc(U.dreamPh)}">${esc(lastDream ? lastDream.text : '')}</textarea>
       <label class="check"><input type="checkbox" id="dRec" ${lastDream && lastDream.rec ? 'checked' : ''}> ${esc(U.recurring)}</label>
       <button class="btn" id="dGo">${esc(U.interpret)}</button>
@@ -250,14 +250,12 @@
   }
   /* Transurfing chapters grouped and ordered by the book's stages (Ступени I–V), every label with the stage title */
   function tsByStage(deep) {
-    const ru = /[а-я]/i.test(deep[0].src);
-    const NAMES = ru ? ['Пространство вариантов', 'Шелест утренних звёзд', 'Вперёд в прошлое', 'Управление реальностью', 'Яблоки падают в небо']
-      : ['The Space of Variations', 'The Rustle of Morning Stars', 'Forward to the Past', 'Ruling Reality', 'Apples Fall to the Sky'];
-    const W1 = ru ? 'Ступень' : 'Step', WN = ru ? 'Ступени' : 'Steps';
-    const OTHER = ru ? 'Тафти и практики всех ступеней' : 'Tufti and practices across all steps';
+    const base = CONTENT.en.tsDeep; /* the stage is read from the English list: the chapters stand in the same order in every language */
+    const TX = {"ru": [["Пространство вариантов", "Шелест утренних звёзд", "Вперёд в прошлое", "Управление реальностью", "Яблоки падают в небо"], "Ступень", "Ступени"], "uk": [["Простір варіантів", "Шелест ранкових зірок", "Вперед у минуле", "Керування реальністю", "Яблука падають у небо"], "Ступінь", "Ступені"], "de": [["Der Variantenraum", "Das Rascheln der Morgensterne", "Vorwärts in die Vergangenheit", "Die Steuerung der Realität", "Äpfel fallen in den Himmel"], "Stufe", "Stufen"], "es": [["El espacio de las variantes", "El susurro de las estrellas del alba", "Adelante, al pasado", "El gobierno de la realidad", "Las manzanas caen al cielo"], "Etapa", "Etapas"], "it": [["Lo spazio delle varianti", "Il fruscio delle stelle del mattino", "Avanti nel passato", "Il governo della realtà", "Le mele cadono in cielo"], "Fase", "Fasi"], "en": [["The Space of Variations", "The Rustle of Morning Stars", "Forward to the Past", "Ruling Reality", "Apples Fall to the Sky"], "Step", "Steps"]}, [NAMES, W1, WN] = TX[A.lang] || TX.en;
+    const OTHER = ({ ru: 'Тафти и практики всех ступеней', uk: 'Тафті й практики всіх ступенів', de: 'Tufti und Übungen aller Stufen', es: 'Tufti y prácticas de todas las etapas', it: 'Tufti e pratiche di tutte le fasi' })[A.lang] || 'Tufti and practices across all steps';
     const R = { I: 1, II: 2, III: 3, IV: 4, V: 5 }, RN = ['', 'I', 'II', 'III', 'IV', 'V'];
     const items = deep.map((p, i) => {
-      const m = p.src.match(/^(?:Ступен[ьи]|Steps?)\s+(IV|V|III|II|I)(?:\s*[–-]\s*(IV|V|III|II|I))?/);
+      const m = ((base && base[i]) || p).src.match(/^(?:Ступен[ьи]|Steps?)\s+(IV|V|III|II|I)(?:\s*[–-]\s*(IV|V|III|II|I))?/);
       let a = m ? R[m[1]] : 9, b = m && m[2] ? R[m[2]] : a;
       if (a === 1 && b === 5) a = b = 9; // "I–V" = across the whole series → own group
       const extra = (p.src.split(';')[1] || '').trim();
@@ -440,7 +438,7 @@
       body = medCards();
     } else if (medTab === 'sounds') {
       const SL = C.soundsList || CONTENT.en.soundsList, cur = KoiSound.playing;
-      const ICON = { music: '樂', rain: '雨', ocean: '海', stream: '溪', night: '夜', bowls: '鐘', brown: '靜', drone: '音' };
+      const ICON = { music: '乐', rain: '雨', ocean: '海', stream: '溪', night: '夜', bowls: '钟', brown: '静', drone: '音' };
       body = `<div class="sgrid">${SL.map(([k, n]) => `<button class="stile ${cur === k ? 'on' : ''}" data-s="${k}"><span class="si">${ICON[k]}</span><span>${esc(n)}</span></button>`).join('')}</div>${soundControls().replace(/<label>[^<]*<select id="lBg">[\s\S]*?<\/select><\/label>/, '')}`;
     } else if (medTab === 'freq') {
       const cur = window.KoiFreq ? KoiFreq.playing : null;
@@ -453,7 +451,7 @@
 `;
     }
     const now = medNowId && medAudio && !medAudio.paused ? medLib().find(x => x.id === medNowId) : listening ? (listening.item || (C.listen || CONTENT.en.listen)[listening.idx]) : null;
-    h.innerHTML = sheet('med', '靜', `${tabs}${now ? `<button class="nowbar" id="lNow"><span>♪ ${esc(L2.now)}:</span> <b>${esc(now.t)}</b> <i>■</i></button>` : ''}${body}${srcBlock([0, 1])}`);
+    h.innerHTML = sheet('med', '静', `${tabs}${now ? `<button class="nowbar" id="lNow"><span>♪ ${esc(L2.now)}:</span> <b>${esc(now.t)}</b> <i>■</i></button>` : ''}${body}${srcBlock([0, 1])}`);
     $$('.seg button', h).forEach(b => b.onclick = () => { medTab = b.dataset.t; renderMed(); });
     $$('[data-k]', h).forEach(b => b.onclick = () => { medKind = b.dataset.k; renderMed(); });
     $$('[data-mc]', h).forEach(b => b.onclick = () => { medCat = b.dataset.mc; renderMed(); });
@@ -559,10 +557,10 @@
     const list = affCat === 'fav' ? favs : C.affirmations[affCat];
     if (affIdx >= list.length) affIdx = 0;
     const cur = list[affIdx];
-    h.innerHTML = sheet('aff', '願', `<p class="note">${esc(C.affIntro)}</p>
+    h.innerHTML = sheet('aff', '愿', `<p class="note">${esc(C.affIntro)}</p>
       <div class="chips">${cats.map(k => `<button data-c="${k}" class="${affCat === k ? 'on' : ''}">${esc(C.affCats[k])}</button>`).join('')}<button data-c="fav" class="${affCat === 'fav' ? 'on' : ''}">★ ${esc(U.favs)}</button></div>
-      ${cur ? `<div class="affcard"><div class="seal2">願</div><p>${esc(cur)}</p><small>${esc(U.repeat)}: ${counts[cur] || 0}</small></div>
-      <div class="affbtns"><button class="btn ghost" id="aRep">× ${esc(U.repeat)}</button>${((window.AFF_AUDIO || {})[A.lang] || {clips:{}}).clips[cur] ? `<button class="btn ghost" id="aSay">🔈 ${esc(U.readAloud)}</button>` : ''}<button class="btn ghost" id="aFav">${favs.includes(cur) ? '★' : '☆'} ${esc(U.fav)}</button><button class="btn" id="aNext">${esc(U.next)} →</button></div>` : `<div class="card">☆</div>`}
+      ${cur ? `<div class="affcard"><div class="seal2">愿</div><p>${esc(cur)}</p><small>${esc(U.repeat)}: ${counts[cur] || 0}</small></div>
+      <div class="affbtns"><button class="btn ghost" id="aRep">× ${esc(U.repeat)}</button>${((window.AFF_AUDIO || {})[A.lang] || {clips:{}}).clips[cur] ? `<button class="btn ghost" id="aSay">${esc(U.readAloud)}</button>` : ''}<button class="btn ghost" id="aFav">${favs.includes(cur) ? '★' : '☆'} ${esc(U.fav)}</button><button class="btn" id="aNext">${esc(U.next)} →</button></div>` : `<div class="card">☆</div>`}
       ${srcBlock([1])}`);
     $$('.chips button', h).forEach(b => b.onclick = () => { affCat = b.dataset.c; affIdx = 0; renderAff(); });
     if (!cur) return;
@@ -611,7 +609,7 @@
   }
 
   /* ================= MINERALS ================= */
-  const MCOL = [['#f6c1cc', '#e89aab'], ['#9b6bc4', '#5e2f8a'], ['#f4f7fa', '#c9d6df'], ['#f3c64b', '#d99a1c'], ['#b8822a', '#5a3510'], ['#2b2b2b', '#0d0d0d'], ['#6fa36a', '#2f6a3a'], ['#3fae6a', '#13703b'], ['#eef1f7', '#a9c0dc'], ['#6c7a86', '#2e5d8a'], ['#2f9d5e', '#0d5a32'], ['#d8b24a', '#8a6a1c'], ['#7cc28f', '#3b8a52'], ['#7d7f84', '#2f3134'], ['#e8743b', '#a8321a'], ['#2443a8', '#0e1f66'], ['#56c1c4', '#2a8a96'], ['#2a2a2e', '#000'], ['#f0a93a', '#b05e10'], ['#fbf4ea', '#e0d3c0'], ['#9c1c2a', '#55070f'], ['#9a7cd6', '#3aa47a'], ['#fafafa', '#e4ddd2'], ['#1f9a5a', '#0b5c34']];
+  const MCOL = [['#f6c1cc', '#e89aab'], ['#9b6bc4', '#5e2f8a'], ['#f4f7fa', '#c9d6df'], ['#f3c64b', '#d99a1c'], ['#b8822a', '#5a3510'], ['#2b2b2b', '#0d0d0d'], ['#6fa36a', '#2f6a3a'], ['#3fae6a', '#13703b'], ['#eef1f7', '#a9c0dc'], ['#6c7a86', '#2e5d8a'], ['#2f9d5e', '#0d5a32'], ['#d8b24a', '#8a6a1c'], ['#7cc28f', '#3b8a52'], ['#7d7f84', '#2f3134'], ['#e8743b', '#a8321a'], ['#2443a8', '#0e1f66'], ['#56c1c4', '#2a8a96'], ['#2a2a2e', '#000'], ['#f0a93a', '#b05e10'], ['#ead9b8', '#e0d3c0'], ['#9c1c2a', '#55070f'], ['#9a7cd6', '#3aa47a'], ['#fafafa', '#e4ddd2'], ['#1f9a5a', '#0b5c34']];
   let minQ = '';
   function renderMinerals() {
     const h = host('minerals'), C = A.C, U = A.U;
@@ -649,7 +647,9 @@
       catch (e) { if (e && e.code === 'not_granted') ai = null; return (e && e.text) || null; }
     }
   };
-  function updateStatus() { const s = $('#chatStatus'); if (s) { s.textContent = ai ? A.U.aiOn : A.U.aiOff; s.className = 'cst ' + (ai ? 'on' : ''); } const n = $('#offNote'); if (n) n.hidden = !!ai; }
+  const CHT = {"ru": ["Твоя проводница", "Мин Синь это ИИ, она может ошибаться", "Пока отвечаю по знаниям приложения, без живого ИИ"], "uk": ["Твоя провідниця", "Мін Сінь це ШІ, вона може помилятися", "Поки відповідаю зі знань застосунку, без живого ШІ"], "de": ["Deine Begleiterin", "Ming Xin ist eine KI und kann sich irren", "Zurzeit antworte ich aus dem Wissen der App, ohne Live-KI"], "en": ["Your guide", "Ming Xin is an AI and can be wrong", "For now I answer from the app’s own knowledge, without live AI"], "es": ["Tu guía", "Ming Xin es una IA y puede equivocarse", "Por ahora respondo con lo que sabe la app, sin IA en vivo"], "it": ["La tua guida", "Ming Xin è un’IA e può sbagliare", "Per ora rispondo con le conoscenze dell’app, senza IA dal vivo"]};
+  const cht = () => CHT[A.lang] || CHT.en;
+  function updateStatus() { const n = $('#offNote'); if (n) n.textContent = cht()[ai ? 1 : 2]; }
   function profileText() {
     if (!A.birth) return 'Birth data: not given.';
     try {
@@ -740,16 +740,15 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
     checkAI();
     const h = host('chat'), CH = A.C.chat, U = A.U;
     const log = chatLog();
-    h.innerHTML = `<div class="sheet chat"><div class="chead"><div class="cav">明</div><div><h2>${esc(CH.name)}</h2><span id="chatStatus" class="cst">${esc(ai ? U.aiOn : U.aiOff)}</span></div><div class="sp"></div><button class="link" id="cClear">${esc(CH.clear || 'New')}</button></div>
-      <p class="note" id="offNote" ${ai ? 'hidden' : ''}>${esc(CH.offlineNote)}</p>
-      <div class="msgs" id="cMsgs">${bubble({ role: 'assistant', text: CH.welcome })}${log.map(bubble).join('')}</div>
+    h.innerHTML = `<div class="sheet chat"><div class="chead"><div class="cav">明</div><div><h2>${esc(CH.name)}</h2><span class="cst">${esc(cht()[0])}</span></div><div class="sp"></div><button class="link" id="cClear">${esc(CH.clear || 'New')}</button></div>
+      <div class="msgs" id="cMsgs">${bubble({ role: 'assistant', text: ai ? CH.welcome : CH.welcome.replace(/[^.!?\n]*(фото|photo|foto)[^.!?]*[.!?]/gi, '').trim() })}${log.map(bubble).join('')}</div>
       <div class="chips topics">${Object.entries(CH.topics).map(([k, v]) => `<button data-tp="${k}" class="${chatTopic === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>
       <div class="prev" id="cPrev"></div>
-      <div class="composer"><label class="cbtn" title="${esc(U.photo)}">📷<input type="file" id="cFile" accept="image/*" multiple hidden></label>
-      <textarea id="cIn" rows="1" placeholder="${esc(CH.placeholder)}"></textarea><button class="cbtn send" id="cSend" aria-label="${esc(U.send)}">➤</button></div></div>`;
+      <div class="composer"><label class="cbtn" title="${esc(U.photo)}" ${ai ? '' : 'hidden'}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><input type="file" id="cFile" accept="image/*" multiple hidden></label>
+      <textarea id="cIn" rows="1" placeholder="${esc(CH.placeholder)}"></textarea><button class="cbtn send" id="cSend" aria-label="${esc(U.send)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><p class="note" id="offNote">${esc(cht()[ai ? 1 : 2])}</p></div>`;
     const msgs = $('#cMsgs', h), inp = $('#cIn', h);
     const scroll = () => { msgs.scrollTop = msgs.scrollHeight; };
-    setTimeout(scroll, 30);
+    if (log.length) setTimeout(scroll, 30);
     $$('.topics button', h).forEach(b => b.onclick = () => { chatTopic = b.dataset.tp; $$('.topics button', h).forEach(x => x.classList.toggle('on', x === b)); inp.focus(); });
     $('#cClear', h).onclick = () => { saveLog([]); pendingImgs = []; renderChat(); };
     inp.oninput = () => { inp.style.height = 'auto'; inp.style.height = Math.min(140, inp.scrollHeight) + 'px'; };
@@ -793,7 +792,7 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
       }
       msgs.lastElementChild.classList.remove('typing'); tb.innerHTML = md(reply);
       const l2 = chatLog(); l2.push({ role: 'assistant', text: reply }); saveLog(l2);
-      busy = false; scroll();
+      busy = false; const mt = tb.closest('.msg'); msgs.scrollTop = Math.max(0, mt.offsetTop - 8); /* the answer is read from its beginning */
     }
   }
   function shrink(file) {
@@ -819,7 +818,7 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
       if (v === 'chat') {
         const pf = A.store.get('chatPrefill', null);
         if (pf) { A.store.set('chatPrefill', null); chatTopic = pf.topic || chatTopic; renderChat(); const i = $('#cIn'); if (i) { i.value = pf.text; i.dispatchEvent(new Event('input')); i.focus(); } }
-        const m = $('#cMsgs'); if (m) m.scrollTop = m.scrollHeight;
+        const m = $('#cMsgs'); if (m && chatLog().length) m.scrollTop = m.scrollHeight;
       }
     }
   });

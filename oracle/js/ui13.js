@@ -1,7 +1,7 @@
 /* Koi Oracle v13 — strings & content for splash, profile, settings, widgets, Wrapped 2026, Fire Goat 2027 */
 window.KOI13 = {
  sprite: 'img/creatures.webp',
- avGlyph: ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬', '鳳', '麟', '狐', '鯉'],
+ avGlyph: ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪', '凤', '麟', '狐', '鲤'],
  animalIdx: { rat: 0, ox: 1, tiger: 2, rabbit: 3, dragon: 4, snake: 5, horse: 6, goat: 7, monkey: 8, rooster: 9, dog: 10, pig: 11 },
  animals: ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'],
  insta: 'https://www.instagram.com/vladipech.ai/',
@@ -15,7 +15,7 @@ window.KOI13 = {
  // 2026 relation with the Fire Horse: 1 ally, 0 neutral, -1 tension
  horseRel: [-1, -1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0],
  widgetIds: ['wrapped', 'moon', 'mooncal', 'card', 'y2027', 'num', 'rune', 'aff'],
- widgetDefault: ['wrapped', 'moon', 'mooncal', 'card', 'y2027', 'rune', 'aff'],
+ widgetDefault: ['moon', 'rune', 'aff'],
 
  es: {
   splashTag: 'astrología · tarot · meditación',

@@ -100,7 +100,7 @@
     let el = $('#koiPay'); if (!el) { el = document.createElement('div'); el.id = 'koiPay'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
     const plan = (k, name, note, per, best) => `<button class="kp-plan ${sel === k ? 'on' : ''}" data-sku="${k}">${best ? `<em>${esc(best)}</em>` : ''}<b>${esc(name)}</b><span>${note ? esc(note) + ' ' : ''}${esc(price(k))}${per ? ' ' + esc(per) : ''}</span></button>`;
     el.innerHTML = `<div class="kp-card"><button class="kp-x" data-close aria-label="${esc(s.later)}">×</button>
-      <div class="kp-seal">鯉</div><h2>${esc(s.title)}</h2><p class="kp-lead">${esc(s.lead)}</p>
+      <div class="kp-seal">鲤</div><h2>${esc(s.title)}</h2><p class="kp-lead">${esc(s.lead)}</p>
       <ul>${s.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       <div class="kp-plans">${plan(SKU.year, s.year, s.yearNote, s.perYear, s.best)}${plan(SKU.month, s.month, '', s.perMonth)}${plan(SKU.life, s.life, '', s.lifeNote)}</div>
       <button class="btn kp-cta" data-buy>${esc(sel === SKU.year ? s.cta : s.ctaBuy)}</button>
@@ -129,7 +129,7 @@
     if (!active() || !LOCKED_VIEWS.includes(v)) return;
     const host = document.querySelector(`.view[data-v="${v}"]`); if (!host) return;
     const s = T();
-    host.innerHTML = `<div class="sheet kp-locked"><div class="kp-seal">鯉</div><h2>${esc(s.title)}</h2><p class="lead">${esc(s.lockedLead)}</p><ul>${s.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn" data-kpopen>${esc(s.open)}</button></div>`;
+    host.innerHTML = `<div class="sheet kp-locked"><div class="kp-seal">鲤</div><h2>${esc(s.title)}</h2><p class="lead">${esc(s.lockedLead)}</p><ul>${s.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul><button class="btn" data-kpopen>${esc(s.open)}</button></div>`;
     host.querySelector('[data-kpopen]').onclick = open;
     host.dataset.kpLocked = '1';
   }
@@ -178,7 +178,7 @@
     const sh = document.querySelector(`.view[data-v="${v}"] .sheet`); if (!sh || sh.querySelector('#kpProfile')) return;
     const s = T();
     const b = document.createElement('button'); b.id = 'kpProfile'; b.className = 'kp-entry';
-    b.innerHTML = isPremium() ? `<span class="kp-seal sm">鯉</span><b>${esc(s.badge)}</b>` : `<span class="kp-seal sm">鯉</span><span><b>${esc(s.title)}</b><i>${esc(s.lead)}</i></span><span class="arr">→</span>`;
+    b.innerHTML = isPremium() ? `<span class="kp-seal sm">鲤</span><b>${esc(s.badge)}</b>` : `<span class="kp-seal sm">鲤</span><span><b>${esc(s.title)}</b><i>${esc(s.lead)}</i></span><span class="arr">→</span>`;
     b.onclick = () => isPremium() ? restore(false) : open();
     const h2 = sh.querySelector('h2'); if (h2) h2.insertAdjacentElement('afterend', b); else sh.prepend(b);
   }

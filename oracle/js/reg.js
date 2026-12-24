@@ -1,6 +1,6 @@
 /* Koi Oracle — registration: language & region, about you (live zodiac), e-mail with a 6-digit code, welcome.
    E-mails (code + welcome) are built here in the user's language and sent with EmailJS (window.KOI_EMAIL in welcome.js).
-   Without EmailJS keys the app runs in test mode and shows the code on screen. */
+   Without a mail service people get in without a code; a code is never shown on screen. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -194,7 +194,7 @@
   /* ---------- zodiac ---------- */
   const ZG = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map(g => g + '\uFE0E');
   const ANIMALS = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig'];
-  const HANZI = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
+  const HANZI = ['鼠', '牛', '虎', '兔', '龙', '蛇', '马', '羊', '猴', '鸡', '狗', '猪'];
   const ELS = ['wood', 'fire', 'earth', 'metal', 'water'];
   function signsOf(y, m, d) {
     let sun;
@@ -259,9 +259,9 @@
   const shopUrl = l => SHOP.open ? SHOP.url + 'discount/' + SHOP.code + '?redirect=/' + (SHOPLANG[l] || '') : SHOP.url;
   function giftCard() {
     const l = lang(), g = GIFT[l];
-    return `<div class="rgift"><div class="rgsun"><strong>−10${l === 'en' || l === 'it' ? '' : ' '}%</strong></div><div class="rgtx"><small>${esc(g.h)}</small><p>${esc(g.p)}</p>
+    return `<div class="rgift"><small>${esc(g.h)}</small><div class="rgrow"><strong>−10${l === 'en' || l === 'it' ? '' : '\u00a0'}%</strong><p>${esc(g.p)}</p></div>
       <button type="button" class="rgcode" data-gcopy><b>${esc(SHOP.code)}</b><span>${esc(g.copy)}</span></button>
-      <a class="rgshop" href="${shopUrl(l)}" target="_blank" rel="noopener">${esc(g.shop)}</a><p class="rgn">${esc(SHOP.open ? g.open : g.soon)}</p></div></div>`;
+      <p class="rgn">${esc(SHOP.open ? g.open : g.soon)}</p>${SHOP.open ? `<a class="rgshop" href="${shopUrl(l)}" target="_blank" rel="noopener">${esc(g.shop)}</a>` : ''}</div>`;
   }
   function bindGift(host) {
     const b = host.querySelector('[data-gcopy]'); if (!b) return;
@@ -272,34 +272,46 @@
       if (ok) { s.textContent = GIFT[lang()].copied; setTimeout(() => { s.textContent = GIFT[lang()].copy; }, 2200); }
     };
   }
+  /* wording of the new screens: e-mail first, then the code, then the date of birth */
+  const NEW = {
+    ru: { needOk: 'Поставь галочку, чтобы мы могли сохранить профиль.', lead: 'Введи почту, и мы пришлём код', codeT: 'Письмо уже у тебя', codeL: 'Мы отправили шесть цифр на {email}. Введи их здесь или нажми кнопку в самом письме.', valid: 'Код действует 10 минут. Письма нет? Загляни в спам.', acc: 'Посмотреть аккаунт', cta: 'Открыть приложение', year: 'Год', sun: 'Солнце' },
+    uk: { needOk: 'Постав галочку, щоб ми могли зберегти профіль.', lead: 'Введи пошту, і ми надішлемо код', codeT: 'Лист уже в тебе', codeL: 'Ми надіслали шість цифр на {email}. Введи їх тут або натисни кнопку в самому листі.', valid: 'Код дійсний 10 хвилин. Листа немає? Зазирни в спам.', acc: 'Переглянути акаунт', cta: 'Відкрити застосунок', year: 'Рік', sun: 'Сонце' },
+    de: { needOk: 'Setz bitte das Häkchen, damit wir dein Profil speichern können.', lead: 'Gib deine E-Mail ein, wir senden dir einen Code', codeT: 'Post für dich', codeL: 'Wir haben sechs Ziffern an {email} geschickt. Gib sie hier ein oder tippe auf den Knopf in der E-Mail.', valid: 'Der Code gilt 10 Minuten. Keine E-Mail? Schau im Spam nach.', acc: 'Konto ansehen', cta: 'App öffnen', year: 'Jahr', sun: 'Sonne' },
+    en: { needOk: 'Please tick the box so we can save your profile.', lead: 'Enter your e-mail and we’ll send you a code', codeT: 'Your letter is here', codeL: 'We sent six digits to {email}. Enter them here or tap the button in the letter.', valid: 'The code is valid for 10 minutes. No letter? Check your spam.', acc: 'See my account', cta: 'Open the app', year: 'Year', sun: 'Sun' },
+    es: { needOk: 'Marca la casilla para que podamos guardar tu perfil.', lead: 'Escribe tu correo y te enviaremos un código', codeT: 'Tu carta ya ha llegado', codeL: 'Hemos enviado seis cifras a {email}. Escríbelas aquí o pulsa el botón de la carta.', valid: 'El código es válido 10 minutos. ¿No ha llegado? Mira en el spam.', acc: 'Ver mi cuenta', cta: 'Abrir la app', year: 'Año', sun: 'Sol' },
+    it: { needOk: 'Spunta la casella, così possiamo salvare il tuo profilo.', lead: 'Scrivi la tua e-mail e ti invieremo un codice', codeT: 'La lettera è arrivata', codeL: 'Abbiamo inviato sei cifre a {email}. Scrivile qui o tocca il pulsante nella lettera.', valid: 'Il codice è valido 10 minuti. Non c’è? Guarda nello spam.', acc: 'Vedi il mio account', cta: 'Apri l’app', year: 'Anno', sun: 'Sole' }
+  };
   Object.keys(MAILS).forEach(l => { Object.assign(R[l].mail, MAILS[l]); Object.assign(R[l], SCREEN[l]); });
 
   /* ---------- e-mail HTML ---------- */
   const mailConfigured = () => { const C = window.KOI_EMAIL; return !!(C && C.service && C.template && C.publicKey); };
   /* one quiet lacquer card: eclipse picture, hairlines, one thought, one action. Tables + inline styles only (Gmail, Outlook, Apple Mail) */
-  const SERIF = "'Cormorant Garamond',Georgia,'Times New Roman',serif", SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
-  const LBL = `font:400 11px/1.5 ${SANS};letter-spacing:3px;text-transform:uppercase;color:#c9a574;`;
-  const RULE = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="1" style="height:1px;line-height:1px;font-size:1px;background-color:#4a2320;">&nbsp;</td></tr></table>`;
+  const SERIF = "'EB Garamond',Garamond,Georgia,'Times New Roman',serif", SANS = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+  const LBL = `font:400 15px/1.5 ${SERIF};color:#8a251c;`;
+  const RULE = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td height="1" style="height:1px;line-height:1px;font-size:1px;background-color:#b79f78;">&nbsp;</td></tr></table>`;
+  const A28 = 'color:#8a251c;text-decoration:underline;';
   function shell(l, pre, inner) {
-    return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Koi Oracle</title></head>
-<body style="margin:0;padding:0;background-color:#0d0405;" bgcolor="#0d0405">
+    return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Koi Oracle</title></head>
+<body style="margin:0;padding:0;background-color:#ead9b8;" bgcolor="#ead9b8">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(pre)}${'&#847;&zwnj;&nbsp;'.repeat(40)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0d0405" style="background-color:#0d0405;"><tr><td align="center" style="padding:28px 12px 40px;">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" bgcolor="#1a0809" style="width:100%;max-width:560px;background-color:#1a0809;border:1px solid #6b3a2c;">
-<tr><td style="padding:0;"><a href="${APP_URL}" target="_blank"><img src="${APP_URL}img/mail-eclipse.jpg" width="560" alt="Koi Oracle" style="display:block;width:100%;height:auto;border:0;font:400 30px ${SERIF};color:#f4e6d2;text-align:center;"></a></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ead9b8" style="background-color:#ead9b8;"><tr><td align="center" style="padding:24px 12px 40px;">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" bgcolor="#dfcca6" style="width:100%;max-width:560px;background-color:#dfcca6;border:1px dashed #b79f78;">
+<tr><td style="padding:14px 14px 0;"><a href="${APP_URL}" target="_blank"><img src="${APP_URL}img/d/mail.jpg" width="532" alt="Koi Oracle" style="display:block;width:100%;height:auto;border:0;font:600 30px ${SERIF};color:#8a251c;text-align:center;"></a></td></tr>
 ${inner}
-<tr><td style="padding:0 40px;">${RULE}</td></tr>
-<tr><td align="center" style="padding:24px 40px 34px;font:400 12px/1.7 ${SANS};color:#a08072;">${esc(R[l].mail.foot)}<br><a href="${APP_URL}" style="color:#c9a574;text-decoration:none;">Koi Oracle</a> &nbsp;·&nbsp; <a href="${APP_URL}legal/privacy.html#${l}" style="color:#c9a574;text-decoration:none;">${esc(PRIV[l] || PRIV.en)}</a></td></tr>
+<tr><td style="padding:0 28px;">${RULE}</td></tr>
+<tr><td align="center" style="padding:20px 28px 28px;font:400 15px/1.7 ${SERIF};color:#55423a;"><a href="https://www.instagram.com/koioracle.shop/" style="${A28}">@koioracle.shop</a><br><a href="mailto:koioracle774@gmail.com" style="${A28}">koioracle774@gmail.com</a><br><span style="font-size:13px;line-height:1.6;">${esc(R[l].mail.foot)}</span><br><a href="${APP_URL}legal/privacy.html#${l}" style="${A28}font-size:13px;">${esc(PRIV[l] || PRIV.en)}</a></td></tr>
 </table></td></tr></table></body></html>`;
   }
+  const BTN = (t, u) => `<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#8e2a20" style="background-color:#8e2a20;border-radius:6px;"><a href="${u}" target="_blank" style="display:block;padding:17px 20px;font:500 17px/1 ${SANS};color:#f3e4c4;text-decoration:none;">${t}</a></td></tr></table>`;
   const PRIV = { ru: 'Конфиденциальность', uk: 'Конфіденційність', de: 'Datenschutz', es: 'Privacidad', it: 'Privacy', en: 'Privacy' };
-  const H1 = t => `<h1 style="margin:0;font:400 32px/1.25 ${SERIF};color:#f8ecda;">${t}</h1>`;
-  const P = t => `<p style="margin:16px 0 0;font:400 16px/1.7 ${SANS};color:#d9c3b0;">${t}</p>`;
+  const H1 = t => `<h1 style="margin:0;font:600 33px/1.2 'Cormorant Garamond',${SERIF};color:#2a1c17;">${t}</h1>`;
+  const P = t => `<p style="margin:10px 0 0;font:400 18px/1.5 ${SERIF};color:#55423a;">${t}</p>`;
   function codeMail(l, name, code) {
     const M = R[l].mail;
-    const inner = `<tr><td align="center" style="padding:14px 40px 0;">${name ? `<div style="${LBL}margin:0 0 14px;">${esc(name)}</div>` : ''}${H1(esc(M.codeH))}${P(esc(M.codeP))}</td></tr>
-<tr><td align="center" style="padding:32px 24px 0;"><table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td align="center" bgcolor="#f6ead9" style="background-color:#f6ead9;border:1px solid #d8b27c;padding:20px 20px 20px 32px;font:400 42px/1 ${SERIF};letter-spacing:12px;color:#8f0f18;white-space:nowrap;">${esc(code)}</td></tr></table></td></tr>
-<tr><td align="center" style="padding:22px 48px 38px;font:400 13px/1.7 ${SANS};color:#a08072;">${esc(M.codeNote)}</td></tr>`;
+    const inner = `<tr><td align="center" style="padding:24px 28px 0;">${name ? `<div style="${LBL}">${esc(name)}</div>` : ''}${H1(esc(M.codeH))}${P(esc(M.codeP))}</td></tr>
+<tr><td style="padding:20px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#ead9b8" style="background-color:#ead9b8;border-radius:6px;padding:20px 8px 20px 16px;font:600 42px/1 'Cormorant Garamond',${SERIF};letter-spacing:8px;color:#8a251c;white-space:nowrap;">${esc(code)}</td></tr></table></td></tr>
+<tr><td style="padding:16px 28px 0;">${BTN(esc(NEW[l].cta), APP_URL + '?code=' + code)}</td></tr>
+<tr><td align="center" style="padding:16px 32px 26px;font:400 15px/1.5 ${SERIF};color:#55423a;">${esc(M.codeNote)}</td></tr>`;
     return { subject: fmt(M.codeSubj, { code }), html: shell(l, M.codePre, inner) };
   }
   function welcomeMail(l, u) {
@@ -307,18 +319,18 @@ ${inner}
     let signs = '';
     if (u.birthDate) {
       const [y, m, d] = u.birthDate.split('-').map(Number), n = signNames(signsOf(y, m, d), l);
-      const cell = (g, a, b, c, br) => `<td width="50%" align="center" valign="top" style="width:50%;padding:26px 10px 24px;${br ? 'border-right:1px solid #4a2320;' : ''}"><div style="font:400 38px/1 ${SERIF};color:#d9342f;">${g}</div><div style="font:400 21px/1.3 ${SERIF};color:#f8ecda;margin-top:14px;">${esc(b)}</div><div style="font:400 12px/1.6 ${SANS};color:#a08072;margin-top:5px;">${esc(c || a)}</div></td>`;
-      signs = `<tr><td style="padding:30px 40px 0;">${RULE}<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell(n.glyph, R[l].western, n.sign, '', true)}${cell(n.hanzi, R[l].chinese, n.animal, `${R[l].elem}: ${n.element}`)}</tr></table>${RULE}</td></tr>`;
+      const cell = (a, b) => `<td width="50%" align="center" bgcolor="#ead9b8" style="width:50%;padding:14px 8px;background-color:#ead9b8;border-radius:6px;"><div style="${LBL}">${esc(a)}</div><div style="font:600 24px/1.2 'Cormorant Garamond',${SERIF};color:#2a1c17;">${esc(b)}</div></td>`;
+      signs = `<tr><td style="padding:20px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell(NEW[l].sun, n.sign)}<td width="8" style="width:8px;">&nbsp;</td>${cell(NEW[l].year, n.animal)}</tr></table></td></tr>`;
     }
-    const list = M.tryList.map((x, i) => `<div style="font:400 17px/1.4 ${SERIF};color:#f8ecda;padding:9px 0;">${esc(x)}</div>`).join('');
-    const inner = `<tr><td align="center" style="padding:14px 40px 0;">${H1(esc(fmt(M.welH, { name })))}${P(esc(M.welP1))}</td></tr>${signs}
-<tr><td style="padding:32px 24px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f6ead9" style="background-color:#f6ead9;border:1px solid #d8b27c;"><tr><td align="center" style="padding:28px 24px 30px;">
-<div style="font:400 15px/1.5 ${SANS};color:#7a3a30;">${esc(GIFT[l].h)}</div><div style="font:400 54px/1.1 ${SERIF};color:#8f0f18;margin:6px 0 8px;">&minus;10&nbsp;%</div><div style="font:400 15px/1.6 ${SANS};color:#4a2a24;">${esc(GIFT[l].p)}</div>
-<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:18px auto 14px;"><tr><td align="center" style="border:1px dashed #8f0f18;padding:12px 22px;font:400 22px/1 ${SERIF};letter-spacing:2px;color:#8f0f18;white-space:nowrap;">${esc(SHOP.code)}</td></tr></table>
-<div style="font:400 13px/1.6 ${SANS};color:#7a5a50;">${esc(SHOP.open ? GIFT[l].open : GIFT[l].soon)}</div><div style="margin-top:14px;"><a href="${shopUrl(l)}" target="_blank" style="font:400 15px/1.5 ${SANS};color:#8f0f18;text-decoration:underline;">${esc(GIFT[l].shop)}</a></div></td></tr></table></td></tr>
-<tr><td align="center" style="padding:32px 40px 0;"><div style="${LBL}margin:0 0 10px;">${esc(M.tryH)}</div>${list}</td></tr>
-<tr><td align="center" style="padding:28px 40px 0;"><table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr><td bgcolor="#f6ead9" style="background-color:#f6ead9;"><a href="${APP_URL}" target="_blank" style="display:inline-block;padding:17px 44px;font:400 16px/1 ${SANS};letter-spacing:.5px;color:#8f0f18;text-decoration:none;">${esc(M.cta)}</a></td></tr></table></td></tr>
-<tr><td align="center" style="padding:34px 40px 36px;font:italic 400 16px/1.6 ${SERIF};color:#d9c3b0;">${esc(M.bye)}<br>${esc(M.team)}</td></tr>`;
+    const list = M.tryList.map(x => `<div style="font:400 18px/1.4 ${SERIF};color:#2a1c17;padding:7px 0;">${esc(x)}</div>`).join('');
+    const inner = `<tr><td align="center" style="padding:24px 28px 0;">${H1(esc(fmt(M.welH, { name })))}${P(esc(M.welP1))}</td></tr>${signs}
+<tr><td style="padding:20px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#6b1b15" style="background-color:#6b1b15;border-radius:6px;"><tr><td align="center" style="padding:24px 20px 26px;">
+<div style="font:400 16px/1.5 ${SERIF};color:#ecc995;">${esc(GIFT[l].h)}</div><div style="font:600 54px/1.1 'Cormorant Garamond',${SERIF};color:#f3e4c4;margin:4px 0 6px;">&minus;10&nbsp;%</div><div style="font:400 17px/1.5 ${SERIF};color:#ecd8b2;">${esc(GIFT[l].p)}</div>
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:16px auto 12px;"><tr><td align="center" style="border:1px dashed #e0c08a;border-radius:6px;padding:14px 24px;font:500 18px/1 ${SANS};letter-spacing:1px;color:#f6e8c9;white-space:nowrap;">${esc(SHOP.code)}</td></tr></table>
+<div style="font:400 15px/1.5 ${SERIF};color:#ecd8b2;">${esc(SHOP.open ? GIFT[l].open : GIFT[l].soon)}</div><div style="margin-top:12px;"><a href="${shopUrl(l)}" target="_blank" style="font:400 17px/1.5 ${SERIF};color:#f3e4c4;text-decoration:underline;">${esc(GIFT[l].shop)}</a></div></td></tr></table></td></tr>
+<tr><td align="center" style="padding:24px 28px 0;"><div style="${LBL}margin:0 0 4px;">${esc(M.tryH)}</div>${list}</td></tr>
+<tr><td style="padding:18px 28px 0;">${BTN(esc(M.cta), APP_URL)}</td></tr>
+<tr><td align="center" style="padding:22px 28px 26px;font:400 17px/1.5 ${SERIF};color:#55423a;">${esc(M.bye)}<br>${esc(M.team)}</td></tr>`;
     return { subject: fmt(M.welSubj, { name }), html: shell(l, M.welPre, inner) };
   }
   async function send(mail, to, name) {
@@ -329,50 +341,20 @@ ${inner}
   }
 
   /* ---------- state & render ---------- */
-  let el = null, step = 'lang', slide = 0, draft = {}, mode = 'signup', timer = null, onDone = null;
-  const FORM_STEPS = ['about', 'email', 'code'];
+  let el = null, step = 'email', draft = {}, mode = 'signup', timer = null, onDone = null;
+  const FORM_STEPS = ['email', 'code', 'about'];
   function topbar(showBack) {
-    const i = FORM_STEPS.indexOf(step);
-    return `<div class="rtop">${showBack ? `<button class="rback" data-back aria-label="${esc(T().back)}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : '<span></span>'}
-      ${i >= 0 && mode === 'signup' ? `<div class="rprog"><span>${esc(fmt(T().step, { a: i + 1, b: 3 }))}</span><i><b style="width:${((i + 1) / 3) * 100}%"></b></i></div>` : '<span></span>'}<span class="rsp"></span></div>`;
+    const l = lang();
+    return `<div class="rtop">${showBack ? `<button type="button" class="rback" data-back aria-label="${esc(T().back)}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : '<span class="rch" aria-hidden="true">锦鲤神谕</span>'}
+      <select class="rln" aria-label="${esc(T().langTitle)}">${LANGS.map(([c, n]) => `<option value="${c}" ${c === l ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`;
   }
-  function regionOptions(sel) {
-    const codes = 'AT DE CH LI LU BE NL FR IT ES PT GB IE US CA AU NZ UA PL CZ SK HU SI HR RS BA ME MK AL BG RO MD GR CY MT DK NO SE FI IS EE LV LT BY RU GE AM AZ KZ UZ KG TJ TM TR IL AE SA QA EG MA TN ZA NG KE IN PK BD LK TH VN MY SG ID PH CN HK TW JP KR MX BR AR CL CO PE UY VE EC'.split(' ');
-    let dn = null; try { dn = new Intl.DisplayNames([lang()], { type: 'region' }); } catch (e) { }
-    const items = codes.map(c => [c, dn ? dn.of(c) : c]).sort((a, b) => a[1].localeCompare(b[1], lang()));
-    return `<option value="">${esc(T().regionNone)}</option>` + items.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  }
+  const steps = () => mode === 'change' ? '' : `<p class="rstep">${esc(fmt(T().step, { a: FORM_STEPS.indexOf(step) + 1, b: 3 }))}</p>`;
+  const bindTop = keep => { const x = $('.rln', el); if (x) x.onchange = () => { if (keep) keep(); setAppLang(x.value); render(); }; };
   function guessRegion() { const m = (navigator.language || '').match(/-([A-Z]{2})$/i); if (m) return m[1].toUpperCase(); try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return ({ 'Europe/Vienna': 'AT', 'Europe/Berlin': 'DE', 'Europe/Zurich': 'CH', 'Europe/Kyiv': 'UA', 'Europe/Kiev': 'UA', 'Europe/London': 'GB', 'Europe/Warsaw': 'PL', 'Europe/Moscow': 'RU' })[tz] || ''; } catch (e) { return ''; } }
 
   function render() {
     clearInterval(timer);
-    const S = T(), O = ((window.UI2 || {})[lang()] || (window.UI2 || {}).en || {}).onb || {};
-    if (step === 'lang') {
-      if (!draft.region) draft.region = guessRegion();
-      el.innerHTML = `<div class="rwrap rfade"><div class="rseal">锦鲤</div><p class="rkicker">${LANGS.map(x => x[2]).join(' · ')}</p><h1>${esc(S.langTitle)}</h1><p class="rlead">${esc(S.langLead)}</p>
-        <div class="rlangs">${LANGS.map(([c, n]) => `<button class="rlang ${c === lang() ? 'on' : ''}" data-l="${c}"><b>${esc(n)}</b><span>${c.toUpperCase()}</span></button>`).join('')}</div>
-        <label class="rfield"><span>${esc(S.region)}</span><select id="rRegion">${regionOptions(draft.region)}</select></label>
-        <button class="btn rbtn" data-next>${esc(S.cont)} →</button>
-        <button type="button" class="link rswitch" data-login>${esc(S.haveAcc)}</button></div>`;
-      $('[data-login]', el).onclick = () => { draft.region = $('#rRegion', el).value; mode = 'login'; step = 'email'; render(); };
-      $$('[data-l]', el).forEach(b => b.onclick = () => { draft.region = $('#rRegion', el).value; setAppLang(b.dataset.l); render(); });
-      $('#rRegion', el).onchange = e => { draft.region = e.target.value; };
-      $('[data-next]', el).onclick = () => { draft.region = $('#rRegion', el).value; step = 'slides'; slide = 0; render(); };
-      return;
-    }
-    if (step === 'slides') {
-      const SL = O.slides || [];
-      if (slide >= SL.length) { step = 'about'; return render(); }
-      const [ch, t, d] = SL[slide];
-      el.innerHTML = `<div class="rtop"><button class="rback" data-back aria-label="${esc(S.back)}"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span></span><button class="rskip" data-skip>${esc(O.skip || '›')}</button></div>
-        <div class="rwrap rfade rslide"><div class="rseal big">${ch}</div><h1>${esc(t)}</h1><p class="rlead">${esc(d)}</p>
-        <div class="rdots">${SL.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}</div>
-        <button class="btn rbtn" data-next>${esc(slide === SL.length - 1 ? (O.start || S.cont) : (O.next || S.cont))} →</button></div>`;
-      $('[data-next]', el).onclick = () => { slide++; render(); };
-      $('[data-skip]', el).onclick = () => { step = 'about'; render(); };
-      $('[data-back]', el).onclick = () => { if (slide > 0) slide--; else step = 'lang'; render(); };
-      return;
-    }
+    if (!draft.region) draft.region = guessRegion();
     if (step === 'about') return renderAbout();
     if (step === 'email') return renderEmail();
     if (step === 'code') return renderCode();
@@ -383,8 +365,8 @@ ${inner}
     const S = T(), l = lang(), b = draft;
     const F = window.KoiFields, PH = F.ph(l), pad2 = n => String(n).padStart(2, '0');
     const dVal = b.d && b.m && b.y ? `${pad2(b.d)}.${pad2(b.m)}.${b.y}` : (b.dRaw || '');
-    el.innerHTML = `${topbar(true)}<form class="rwrap rfade rform" novalidate autocomplete="on">
-      <h1>${esc(S.aboutTitle)}</h1>${b.note ? `<p class="rnote">✓ ${esc(b.note)}</p>` : `<p class="rlead">${esc(S.aboutLead)}</p>`}
+    el.innerHTML = `${topbar(false)}<form class="rwrap rfade rform" novalidate autocomplete="on">
+      ${steps()}<h1>${esc(S.aboutTitle)}</h1><p class="rlead">${esc(S.aboutLead)}</p>
       <div class="rrow2"><label class="rfield"><span>${esc(S.first)}</span><input id="rFirst" autocomplete="given-name" placeholder="${esc(S.firstPh)}" value="${esc(b.first || '')}"></label>
       <label class="rfield"><span>${esc(S.last)}</span><input id="rLast" autocomplete="family-name" placeholder="${esc(S.lastPh)}" value="${esc(b.last || '')}"></label></div>
       <div class="rrow2 rdt"><label class="rfield"><span>${esc(S.birth)}</span><input id="rDate" class="kf" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="${esc(PH.date)}" value="${esc(dVal)}"><small>${esc(PH.dHint)}</small></label>
@@ -392,8 +374,10 @@ ${inner}
       <label class="rcheck rnot"><input type="checkbox" id="rNoT" ${b.noTime ? 'checked' : ''}><span>${esc(S.noTime)}</span></label>
       <div id="rSigns" class="rsigns" hidden></div>
       <label class="rfield rcity"><span>${esc(S.city)}</span><input id="rCity" autocomplete="off" placeholder="${esc(S.cityPh)}" value="${esc(b.place ? b.place.name : '')}"><div class="rsug" id="rSug" hidden></div><small>${esc(S.cityHint)}</small></label>
+      <label class="rcheck"><input type="checkbox" id="rOk" ${b.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>
       <div class="rerr" id="rErr" role="alert"></div>
-      <button class="btn rbtn" type="submit">${esc(S.cont)} →</button></form>`;
+      <button class="btn rbtn" type="submit">${esc(S.cont)}</button></form>`;
+    bindTop(() => keepAbout());
     const DI = F.date($('#rDate', el)), box = $('#rSigns', el);
     const paint = () => {
       const p = F.parseDate(DI.value);
@@ -418,7 +402,6 @@ ${inner}
     city.onfocus = () => K && K.loadGeo && K.loadGeo();
     city.oninput = () => { show(); if (K && !K.geoReady && K.loadGeo) K.loadGeo().then(show); };
     sug.onclick = e => { const d = e.target.closest('[data-k]'); if (!d) return; const c = last[+d.dataset.k]; draft.place = { name: c.label + (c.cc ? ', ' + c.cc : ''), lat: c.lat, lon: c.lon, tz: c.tz }; city.value = draft.place.name; sug.hidden = true; };
-    $('[data-back]', el).onclick = () => { keepAbout(); step = 'slides'; slide = Math.max(0, (((window.UI2 || {})[lang()] || {}).onb || { slides: [] }).slides.length - 1); render(); };
     $('form', el).onsubmit = e => {
       e.preventDefault(); keepAbout(); const err = $('#rErr', el);
       if (!draft.first) { err.textContent = S.errFirst; return $('#rFirst', el).focus(); }
@@ -426,10 +409,12 @@ ${inner}
       const dt = new Date(draft.y, draft.m - 1, draft.d);
       if (dt > new Date()) { err.textContent = S.errFuture; DI.classList.add('kf-bad'); return DI.focus(); }
       if (!nt.checked && ti.value.trim() && !F.parseTime(ti.value)) { err.textContent = PH.errTime; ti.classList.add('kf-bad'); return ti.focus(); }
+      if (!draft.ok) { err.textContent = NEW[l].needOk; return; }
       if (draft.verifiedEmail) return finish(draft.verifiedEmail);
       step = 'email'; render();
     };
     function keepAbout() {
+      draft.ok = $('#rOk', el).checked;
       draft.first = $('#rFirst', el).value.trim().replace(/\s+/g, ' ').slice(0, 40); draft.last = $('#rLast', el).value.trim().replace(/\s+/g, ' ').slice(0, 60);
       const pd = F.parseDate(DI.value); draft.dRaw = DI.value; draft.d = pd ? pd.d : null; draft.m = pd ? pd.m : null; draft.y = pd ? pd.y : null;
       const pt = F.parseTime(ti.value); draft.noTime = nt.checked; draft.time = nt.checked ? '' : (pt ? pt.hhmm : ti.value.trim());
@@ -439,28 +424,25 @@ ${inner}
 
   function renderEmail() {
     const S = T();
-    el.innerHTML = `${topbar(mode !== 'change')}<form class="rwrap rfade rform" novalidate>
-      <div class="rseal">${mode === 'login' ? '归' : '信'}</div><h1>${esc(mode === 'login' ? S.loginTitle : S.mailTitle)}</h1><p class="rlead">${esc(mode === 'login' ? S.loginLead : S.mailLead)}</p>
+    el.innerHTML = `${topbar(false)}<form class="rwrap rfade rform low" novalidate>
+      <h1 class="big">Koi Oracle</h1><p class="rlead c">${esc(NEW[lang()].lead)}</p>
       <label class="rfield"><span>${esc(S.email)}</span><input id="rMail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${esc(S.emailPh)}" value="${esc(draft.email || '')}"></label>
       <button type="button" class="rtypo" id="rTypo" hidden></button>
-      ${mode === 'signup' ? `<label class="rcheck"><input type="checkbox" id="rOk" ${draft.ok ? 'checked' : ''}><span>${esc(S.consent)}</span></label>` : ''}
       <div class="rerr" id="rErr" role="alert"></div>
-      <button class="btn rbtn" type="submit" id="rSend">${esc(mode === 'login' ? S.loginBtn : S.sendCode)} →</button>
-      ${mode === 'login' ? `<button type="button" class="link rswitch" id="rNew">${esc(S.newHere)}</button>` : ''}<p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(({ ru: 'Политика конфиденциальности', uk: 'Політика конфіденційності', de: 'Datenschutzerklärung', es: 'Política de privacidad', it: 'Informativa sulla privacy', en: 'Privacy Policy' })[lang()] || 'Privacy Policy')}</a><br><span class="rver">v28</span></p></form>`;
-    const nw = $('#rNew', el); if (nw) nw.onclick = () => { mode = 'signup'; step = 'lang'; render(); };
+      <button class="btn rbtn" type="submit" id="rSend">${esc(S.cont)}</button>
+      <p class="rpriv">${esc(S.privacy)} <a href="legal/privacy.html#${lang()}" target="_blank" rel="noopener">${esc(PRIV[lang()] || PRIV.en)}</a></p></form>`;
+    bindTop(() => { draft.email = $('#rMail', el).value.trim(); });
     const inp = $('#rMail', el), ty = $('#rTypo', el);
     const check = () => { const v = cleanMail(inp.value), dom = v.split('@')[1]; if (dom && TYPO[dom]) { const s = v.split('@')[0] + '@' + TYPO[dom]; ty.textContent = fmt(S.typo, { s }); ty.dataset.s = s; ty.hidden = false; } else ty.hidden = true; };
     inp.oninput = check; check();
     ty.onclick = () => { inp.value = ty.dataset.s; check(); };
-    const bk = $('[data-back]', el); if (bk) bk.onclick = () => { draft.email = inp.value.trim(); if (mode === 'login') { mode = 'signup'; step = 'lang'; } else step = 'about'; render(); };
     $('form', el).onsubmit = async e => {
       e.preventDefault(); const err = $('#rErr', el), v = cleanMail(inp.value); draft.email = v; err.textContent = '';
       if (!validMail(v)) { err.textContent = S.errEmail; return inp.focus(); }
       if (DISPOSABLE.test(v.split('@')[1] + '.')) { err.textContent = S.disposable; return inp.focus(); }
-      const ok = $('#rOk', el); if (ok) { draft.ok = ok.checked; if (!ok.checked) { err.textContent = S.errConsent; return; } }
       const btn = $('#rSend', el); btn.disabled = true; btn.textContent = S.sending;
       const res = await sendCode(v);
-      if (!res.ok) { btn.disabled = false; btn.textContent = (mode === 'login' ? S.loginBtn : S.sendCode) + ' →'; err.textContent = S.sendFail; return; }
+      if (!res.ok) { btn.disabled = false; btn.textContent = S.cont; err.textContent = S.sendFail; return; }
       if (res.skip) return finish(v);
       step = 'code'; render();
     };
@@ -469,13 +451,13 @@ ${inner}
   async function sendCode(email) {
     const code = newCode(), l = lang(), name = draft.first || (get('user', {}) || {}).first || (get('user', {}) || {}).name || '';
     pend = { email, hash: await sha(code + '|' + email), exp: Date.now() + 10 * 60e3, tries: 5, sentAt: Date.now()};
-    mailDown = false;
+    set('pend', pend); mailDown = false;
     if (!mailConfigured()) { mailDown = true; return { ok: true, skip: true }; }
     try { await send(codeMail(l, name, code), email, name); return { ok: true }; }
     catch (e) {
       /* no letter possible (preview, no network, mail service down): let the person in without a code, never show one on screen.
          The profile lives only on this device; the address stays marked as not confirmed. */
-      mailDown = true; pend = null;
+      mailDown = true; pend = null; localStorage.removeItem('koi:pend');
       try { console.warn('[Koi Oracle] e-mail not sent:', e && e.message); } catch (x) { }
       return { ok: true, skip: true };
     }
@@ -484,12 +466,14 @@ ${inner}
   function renderCode() {
     const S = T();
     if (!pend) { step = 'email'; return render(); }
+    const N = NEW[lang()];
     el.innerHTML = `${topbar(true)}<form class="rwrap rfade rform" novalidate>
-      <div class="rseal">印</div><h1>${esc(S.codeTitle)}</h1><p class="rlead">${fmt(esc(S.codeLead), { email: `<b>${esc(pend.email)}</b>` })}</p>
+      <h1>${esc(N.codeT)}</h1><p class="rlead">${fmt(esc(N.codeL), { email: `<b>${esc(pend.email)}</b>` })}</p>
       <div class="rcode" id="rCodeBox">${[...Array(6)].map(() => '<i></i>').join('')}<input id="rCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="${esc(S.codeTitle)}"></div>
-      <div class="rerr" id="rErr" role="alert"></div>
-      <button class="btn rbtn" type="submit" id="rVer">${esc(S.verify)}</button>
+      <p class="rhint">${esc(N.valid)}</p><div class="rerr" id="rErr" role="alert"></div>
+      <button class="btn rbtn" type="submit" id="rVer">${esc(S.welBtn)}</button>
       <div class="rlinks"><button type="button" class="link" id="rRe"></button><button type="button" class="link" id="rChg">${esc(S.changeMail)}</button></div></form>`;
+    bindTop();
     const inp = $('#rCode', el), cells = $$('#rCodeBox i', el), re = $('#rRe', el), err = $('#rErr', el);
     const paintCells = () => { const v = inp.value; cells.forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('on', i === Math.min(v.length, 5) && document.activeElement === inp); c.classList.toggle('fill', !!v[i]); }); };
     inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); err.textContent = ''; $('#rCodeBox', el).classList.remove('bad'); paintCells(); if (inp.value.length === 6) $('form', el).requestSubmit ? $('form', el).requestSubmit() : $('#rVer', el).click(); };
@@ -509,7 +493,7 @@ ${inner}
       const h = await sha(inp.value + '|' + pend.email);
       if (h !== pend.hash) { pend.tries--; return bad(pend.tries > 0 ? fmt(S.errCode, { n: pend.tries }) : S.errTries); }
       box.classList.add('good'); clearInterval(timer);
-      const email = pend.email; pend = null;
+      const email = pend.email; pend = null; localStorage.removeItem('koi:pend');
       setTimeout(() => finish(email), 450);
     };
   }
@@ -528,7 +512,7 @@ ${inner}
         return;
       }
       /* verified, but no profile on this device yet -> fill "about you" once, no second code */
-      mode = 'signup'; draft.email = email; draft.verifiedEmail = email; draft.note = T().noProfile; step = 'about'; render(); return;
+      mode = 'signup'; draft.email = email; draft.verifiedEmail = email; step = 'about'; render(); return;
     }
     if (mode === 'change') {
       const u = get('user', {}) || {}; set('user', { ...u, email, verified: !mailDown });
@@ -545,14 +529,15 @@ ${inner}
 
   function renderWelcome() {
     const S = T(), u = get('user', {}) || {}, l = lang();
-    let sig = '';
-    if (u.birthDate) { const [y, m, d] = u.birthDate.split('-').map(Number), n = signNames(signsOf(y, m, d), l); sig = `<div class="rsigns pop"><div class="rsg"><span class="rgl">${n.glyph}</span><small>${esc(S.western)}</small><b>${esc(n.sign)}</b></div><div class="rsg"><span class="rgl cn">${n.hanzi}</span><small>${esc(S.chinese)}</small><b>${esc(n.animal)}</b><em>${esc(S.elem)}: ${esc(n.element)}</em></div></div>`; }
+    let sig = ''; const N = NEW[l];
+    if (u.birthDate) { const [y, m, d] = u.birthDate.split('-').map(Number), n = signNames(signsOf(y, m, d), l); sig = `<div class="tri28 two"><div><small>${esc(N.sun)}</small><b>${esc(n.sign)}</b></div><div><small>${esc(N.year)}</small><b>${esc(n.animal)}</b></div></div>`; }
     const showNotif = 'Notification' in window && Notification.permission === 'default';
-    el.innerHTML = `<div class="rwrap rfade rwel"><div class="rseal big glow">锦鲤</div>${mailDown ? "" : `<p class="rok">✓ ${esc(S.verified)}</p>`}<h1>${esc(fmt(S.welTitle, { name: u.first || u.name }))}</h1>
+    el.innerHTML = `${topbar(false)}<div class="rwrap rfade rwel"><h1>${esc(fmt(R[l].mail.welSubj, { name: u.first || u.name }))}</h1>
       <p class="rlead">${mailDown ? esc(S.welNoMail) : fmt(esc(S.welText), { email: `<b>${esc(u.email)}</b>` })}</p>${sig}
       ${giftCard()}
-      <button class="btn rbtn" id="rGo">${esc(S.welBtn)} →</button>
+      <button class="btn rbtn" id="rGo">${esc(S.welBtn)}</button><button class="btn ghost rbtn2" id="rAcc">${esc(N.acc)}</button>
       ${showNotif ? `<button class="link rnotif" id="rNot">${esc(S.notif)}</button>` : ''}</div>`;
+    bindTop(); $('#rAcc', el).onclick = () => { close(); window.dispatchEvent(new Event('koi:user')); if (window.__koi) window.__koi.go('profile'); };
     bindGift(el);
     const nb = $('#rNot', el); if (nb) nb.onclick = () => { try { Notification.requestPermission().then(p => { if (p === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(fmt(S.welTitle, { name: u.first }), { body: fmt(GIFT[lang()].note, { c: SHOP.code }), icon: 'icons/icon-192.png' })); }); } catch (e) { } nb.remove(); };
     $('#rGo', el).onclick = () => { close(); window.dispatchEvent(new Event('koi:user')); };
@@ -571,11 +556,16 @@ ${inner}
     el.hidden = false; document.body.classList.add('onb-open');
     el.onclick = e => { if (!e.target.closest('.rcity')) { const s = $('#rSug', el); if (s) s.hidden = true; } };
   }
+  /* one door for everybody: a known e-mail opens the profile, a new one goes on to the date of birth */
   function open(at) {
-    mode = 'signup'; onDone = null; ensure();
     const u = get('user', null);
-    draft = u ? { first: u.first || u.name, last: u.last, email: u.email, region: u.region } : {};
-    step = at === 'about' ? 'about' : 'lang'; slide = 0; render();
+    mode = at === 'about' && u ? 'signup' : 'login'; onDone = null; ensure();
+    draft = u ? { first: u.first || u.name, last: u.last, email: u.email, region: u.region, ok: true } : {};
+    if (at === 'about' && u) { step = 'about'; draft.verifiedEmail = u.email; mailDown = !u.verified; return render(); }
+    step = 'email'; const c = (location.search.match(/[?&]code=(\d{6})\b/) || [])[1], p = get('pend', null);
+    if (c) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
+    if (p && p.exp > Date.now()) { pend = p; step = 'code'; render(); if (c) { const i = $('#rCode', el); i.value = c; i.oninput(); } return; }
+    render();
   }
   function changeEmail(email, cb) {
     mode = 'change'; onDone = cb || null; ensure(); draft = { email };
@@ -585,5 +575,5 @@ ${inner}
   function close() { clearInterval(timer); if (el) el.hidden = true; document.body.classList.remove('onb-open'); }
   function profile() { if (!get('user', null)) return open(); if (window.__koi) window.__koi.go('profile'); }
 
-  window.KoiOnb = { open, close, profile, changeEmail, user: () => get('user', null), signsOf, signNames, giftCard, bindGift, _mail: { codeMail, welcomeMail } };
+  window.KoiOnb = { shop: SHOP, open, close, profile, changeEmail, user: () => get('user', null), signsOf, signNames, giftCard, bindGift, _mail: { codeMail, welcomeMail } };
 })();

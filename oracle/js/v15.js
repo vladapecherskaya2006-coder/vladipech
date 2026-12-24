@@ -27,7 +27,7 @@
     const b = $('.xback'), t = $('.xtitle'), br = $('header.top .brand');
     if (b) b.hidden = v === 'home';
     let title = '';
-    try { title = (A && A.U && A.U.sec && A.U.sec[v]) ? A.U.sec[v][0] : ''; } catch (e) { }
+    try { title = v === 'profile' && window.KoiV13 && KoiV13.accTitle ? KoiV13.accTitle() : (A && A.U && A.U.sec && A.U.sec[v]) ? ((A.U.navShort || {})[v] || A.U.sec[v][0]) : ''; } catch (e) { }
     if (!title) { const h = $(`.view[data-v="${v}"] .xhero h2`) || $(`.view[data-v="${v}"] .sheet h2`); if (h) title = h.textContent.replace(/\s*·.*$/, ''); }
     if (t) t.textContent = v === 'home' ? '' : title;
     if (br) br.classList.toggle('xhide', v !== 'home' && !!title);

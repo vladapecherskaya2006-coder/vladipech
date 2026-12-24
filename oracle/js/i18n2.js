@@ -2,9 +2,9 @@
 window.SECTIONS = [
  // id, icon, group
  ['home', '池', 0], ['chat', '明', 0],
- ['chinese', '命', 1], ['natal', '星', 1], ['matrix', '數', 1],
+ ['chinese', '命', 1], ['natal', '星', 1], ['matrix', '数', 1],
  ['tarot', '牌', 2], ['runes', '符', 2], ['oracle', '易', 2],
- ['dreams', '夢', 3], ['ts', '道', 3], ['med', '靜', 3], ['aff', '願', 3], ['witch', '巫', 3], ['minerals', '石', 3]
+ ['dreams', '梦', 3], ['ts', '道', 3], ['med', '静', 3], ['aff', '愿', 3], ['witch', '巫', 3], ['minerals', '石', 3]
 ];
 window.UI2 = {
 ru: {

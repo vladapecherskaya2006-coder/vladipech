@@ -21,18 +21,6 @@
 #v16toast.on{opacity:1;transform:translate(-50%,0)}
 
 
-/* ---------- home: translucent glass cards instead of white ones (colours of the app unchanged) ---------- */
-.today .tcard:not(.wr),.grid4 .gcard{background:linear-gradient(160deg,rgba(255,236,226,.16),rgba(255,236,226,.06))!important;color:#fbf1e6;
-  border:1px solid rgba(255,230,215,.24)!important;-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);
-  box-shadow:0 14px 34px rgba(40,0,4,.28),inset 0 1px 0 rgba(255,255,255,.14)!important}
-.today .tcard:not(.wr) small,.grid4 .gcard span{color:rgba(251,233,215,.72)!important}
-.today .tcard:not(.wr) b,.today .tcard:not(.wr) b.q{color:#fff6ec!important}
-.today .tcard:not(.wr) span,.today .tcard:not(.wr) i,.today .tcard:not(.wr) em{color:rgba(251,233,215,.82)!important}
-.today .tcard:not(.wr) .ic{box-shadow:0 0 0 1px rgba(255,230,215,.35)}
-.grid4 .gcard b{color:#fff6ec!important}
-.grid4 .gcard .ch{color:#f6dcc0!important}
-.today .tcard .v13mcd span.td{background:rgba(255,236,226,.14)!important}
-.today .tcard .v13mcn,.today .tcard .v13mcn b{color:rgba(251,233,215,.85)!important}
 .v13legal{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 4px}
 .v13legal a{color:var(--red,#b0281f);font-size:14px;font-weight:600}
 #reg .rpriv a{color:#ecdfca;text-decoration:underline}

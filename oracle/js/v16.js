@@ -145,7 +145,7 @@
 
     const items = [];
     if (has('rune')) items.push(row('data-go2="runes"', `<span class="rn">${A.RUNE_GLYPHS[x.ri]}</span>`, `${esc(U.runeToday)} · ${esc(C.runes[x.ri][0])}`, esc(C.runes[x.ri][1])));
-    if (has('aff')) items.push(row('data-go2="aff"', '願', esc(U.affToday), `«${esc(x.aff)}»`, 'aff'));
+    if (has('aff')) items.push(row('data-go2="aff"', '愿', esc(U.affToday), `«${esc(x.aff)}»`, 'aff'));
     if (dp) items.push(row('data-go2="chinese"', `${dp.stem}${dp.branch}`, `${esc(s.day)} · ${esc(L.elements[dp.stemEl][0])}, ${esc(L.animals[dp.animal][0])}`, esc(U.sec.chinese[1])));
     if (has('wrapped')) items.push(row('data-env="wrapped"', '2026', esc(s.wr[0]), esc(s.wr[1])));
     if (has('y2027')) items.push(row('data-env="y2027"', '2027', esc(s.y27[0]), esc(s.y27[1])));
@@ -175,7 +175,7 @@
   const DISC = { ru: 'Для размышления и вдохновения. Не заменяет совет врача, психолога или юриста.', uk: 'Для роздумів і натхнення. Не замінює поради лікаря, психолога чи юриста.',
     de: 'Zur Reflexion und Inspiration. Ersetzt keinen ärztlichen, psychologischen oder rechtlichen Rat.', es: 'Para la reflexión y la inspiración. No sustituye el consejo médico, psicológico ni legal.', it: 'Per riflessione e ispirazione. Non sostituisce il parere di un medico, uno psicologo o un legale.', en: 'For reflection and inspiration. Not a substitute for medical, psychological or legal advice.' };
   function addDisclaimer(v) {
-    if (!['runes', 'matrix', 'dreams', 'chat', 'witch', 'ts'].includes(v)) return;
+    if (!['runes', 'matrix', 'dreams', 'witch', 'ts'].includes(v)) return;
     setTimeout(() => {
       const sh = document.querySelector(`.view[data-v="${v}"] .sheet`); if (!sh) return;
       let n = sh.querySelector(':scope > .v16disc'); if (!n) { n = document.createElement('p'); n.className = 'note v16disc'; sh.appendChild(n); }
