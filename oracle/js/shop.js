@@ -55,8 +55,9 @@
   /* ---- the picture on top of a section ---- */
   function banner(id) {
     const i = ORDER.indexOf(id) + 1; if (!i) return '';
-    const k = { natal: 'natal', ts: 'ts', med: 'med', runes: 'runes' }[id];
-    return `<div class="xart ${id}">${k ? fx(k, k === 'med' ? 'data-start="0"' : '') : fx('wide', `data-i="${i}"`)}</div>`;
+    if (id === 'med') return `<div class="xart med">${KoiScene.top()}</div>`;
+    const k = { natal: 'natal', ts: 'ts', runes: 'runes' }[id];
+    return `<div class="xart ${id}">${k ? fx(k) : fx('wide', `data-i="${i}"`)}</div>`;
   }
 
   /* ---- home ---- */
@@ -64,23 +65,41 @@
     const s = T(o.lang), nm = Object.fromEntries(o.sections.map(x => [x[0], x[2]]));
     const stamp = id => `<button class="stamp" data-perch data-go2="${id}"><span class="pic">${fx('stamp', `data-i="${ORDER.indexOf(id) + 1}"`)}</span><b>${esc(nm[id])}</b>${id === 'chinese' ? `<small class="wide">${esc(s.c[id])}</small>` : `<small>${esc(s.c[id])}</small>`}</button>`;
     const row = ([t, p], a, b) => `<section class="hs"><div class="hh" data-dry><h2>${esc(t)}</h2><p>${esc(p)}</p></div><div class="stamps">${ORDER.slice(a, b).map(stamp).join('')}</div></section>`;
-    return `<div class="home28"><div class="hero28"><div data-dry>${o.hello ? `<p class="hello">${esc(o.hello)}</p>` : ''}<h1>Koi Oracle</h1><p class="hl">${esc(s.lead)}</p><button class="btn paper" data-go2="tarot">${esc(o.drawn ? s.see : s.draw)}</button></div></div>
+    return `<div class="home28"><div class="hero28"><div data-dry>${o.hello || ''}<h1>Koi Oracle</h1><p class="hl">${esc(s.lead)}</p><button class="btn paper" data-go2="tarot">${esc(o.drawn ? s.see : s.draw)}</button></div></div>
       <section class="card28 today" data-perch>${o.today}</section>
+      ${moment(o.lang)}
       <div class="two28">${row(s.g[0], 0, 3)}${row(s.g[1], 3, 6)}</div>${row(s.g[2], 6, 12)}
       <div class="pair28"><a class="card28 rshop" data-perch href="${href('runes', o.lang)}" target="_blank" rel="noopener"><span class="rp"><img src="img/d/rune3.webp" alt=""><img src="img/d/rune1.webp" alt=""></span><span><small>${esc(s.from)}</small><b>${esc(s.runes[0])}</b><i>${esc(s.runes[1])}</i></span></a>
       <section class="card28 mxc" data-perch><img src="img/d/lotus.webp" alt=""><div><span class="cn">明</span><h2>${esc(s.mx)}</h2><p>${esc(s.mxp)}</p><button class="btn" data-go2="chat">${esc(s.talk)}</button></div></section></div>
       <footer class="ft28" data-dry><nav><a href="${shop().url}" target="_blank" rel="noopener">${esc(s.shop)}</a><a href="https://www.instagram.com/koioracle.shop/" target="_blank" rel="noopener">Instagram</a><a href="legal/privacy.html#${o.lang}" target="_blank" rel="noopener">${esc(s.priv)}</a><a href="legal/terms.html#${o.lang}" target="_blank" rel="noopener">${esc(s.terms)}</a><a href="legal/imprint.html#${o.lang}" target="_blank" rel="noopener">${esc(s.imp)}</a></nav></footer></div>`;
   }
 
-  let A = null, med = 0;
-  /* the 3D scenes of the meditations are loaded only when somebody opens the meditations */
-  function load3d() { if (med) return; med = 1; const s = document.createElement('script'); s.src = 'js/med3d.js'; s.async = true; document.head.appendChild(s); }
+  /* the greeting knows the time of day and the Chinese double hour */
+  const HI = {
+    ru: { h: ['Доброй ночи', 'Доброе утро', 'Добрый день', 'Добрый вечер'], z: 'Сейчас час {a}', a: ['Крысы', 'Быка', 'Тигра', 'Кролика', 'Дракона', 'Змеи', 'Лошади', 'Козы', 'Обезьяны', 'Петуха', 'Собаки', 'Свиньи'], m: ['Перед сном', 'Начать день', 'Минута тишины', 'Отпустить день'], min: 'мин', b: 'Слушать' },
+    uk: { h: ['Доброї ночі', 'Доброго ранку', 'Добрий день', 'Добрий вечір'], z: 'Зараз година {a}', a: ['Щура', 'Бика', 'Тигра', 'Кролика', 'Дракона', 'Змії', 'Коня', 'Кози', 'Мавпи', 'Півня', 'Собаки', 'Свині'], m: ['Перед сном', 'Почати день', 'Хвилина тиші', 'Відпустити день'], min: 'хв', b: 'Слухати' },
+    de: { h: ['Gute Nacht', 'Guten Morgen', 'Guten Tag', 'Guten Abend'], z: 'Es ist die Stunde {a}', a: ['der Ratte', 'des Büffels', 'des Tigers', 'des Hasen', 'des Drachen', 'der Schlange', 'des Pferdes', 'der Ziege', 'des Affen', 'des Hahns', 'des Hundes', 'des Schweins'], m: ['Vor dem Schlafen', 'In den Tag starten', 'Eine Minute Stille', 'Den Tag loslassen'], min: 'Min', b: 'Anhören' },
+    en: { h: ['Good night', 'Good morning', 'Good afternoon', 'Good evening'], z: 'It is the hour of the {a}', a: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'], m: ['Before sleep', 'Start the day', 'A minute of quiet', 'Let the day go'], min: 'min', b: 'Listen' },
+    es: { h: ['Buenas noches', 'Buenos días', 'Buenas tardes', 'Buenas noches'], z: 'Es la hora {a}', a: ['de la Rata', 'del Buey', 'del Tigre', 'del Conejo', 'del Dragón', 'de la Serpiente', 'del Caballo', 'de la Cabra', 'del Mono', 'del Gallo', 'del Perro', 'del Cerdo'], m: ['Antes de dormir', 'Empezar el día', 'Un minuto de silencio', 'Soltar el día'], min: 'min', b: 'Escuchar' },
+    it: { h: ['Buonanotte', 'Buongiorno', 'Buon pomeriggio', 'Buonasera'], z: 'È l’ora {a}', a: ['del Topo', 'del Bue', 'della Tigre', 'del Coniglio', 'del Drago', 'del Serpente', 'del Cavallo', 'della Capra', 'della Scimmia', 'del Gallo', 'del Cane', 'del Maiale'], m: ['Prima di dormire', 'Iniziare la giornata', 'Un minuto di silenzio', 'Lasciare andare la giornata'], min: 'min', b: 'Ascolta' }
+  };
+  const CN = '子丑寅卯辰巳午未申酉戌亥';
+  const part = h => (h < 5 || h >= 22 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3);
+  function hello(l, name) { const s = HI[l] || HI.en, h = new Date().getHours(), z = Math.floor((h + 1) / 2) % 12; return `<p class="hello">${esc(s.h[part(h)])}${name ? ', ' + esc(name) : ''}</p><p class="zh"><i>${CN[z]}</i>${esc(s.z.replace('{a}', s.a[z]))}</p>`; }
+  /* one meditation that fits this time of day */
+  const FIT = [['old0', 'old7', 'old6'], ['old4', 'energy_sun', 'gratitude_lanterns'], ['relax_wave', 'old1', 'sound_bath', 'emotions_clouds'], ['relax_wave', 'gratitude_lanterns', 'mantra_soham', 'old3']];
+  function moment(l) {
+    const s = HI[l] || HI.en, d = new Date(), p = part(d.getHours()), all = window.KoiMeds ? KoiMeds.list() : [], id = FIT[p][d.getDate() % FIT[p].length], m = all.find(x => x.id === id); if (!m) return '';
+    return `<button class="card28 mom28" data-perch data-mom="${id}"><span class="mp"><img src="${KoiScene.wide(m.scene, m.id)}" alt="" decoding="async"></span><span class="mt"><small>${esc(s.m[p])} · ${KoiMeds.min(m)} ${esc(s.min)}</small><b>${esc(m.t)}</b></span><span class="mg" aria-hidden="true">▶</span></button>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mom]'); if (b) KoiMeds.open(b.dataset.mom); });
+
+  let A = null;
   (window.KOI_EXT = window.KOI_EXT || []).push({
     init(api) { A = api; },
     onShow(v) {
-      if (v === 'med') load3d();
       if (v === 'ts' || v === 'runes') setTimeout(() => { const sh = $(`.view[data-v="${v}"] .sheet`); if (!sh || sh.querySelector('.promo')) return; const k = v === 'ts' ? 'book' : 'runes'; const n = sh.querySelector(':scope > .v16disc'); const d = document.createElement('div'); d.innerHTML = promo(k, A.lang); n ? n.before(d.firstChild) : sh.appendChild(d.firstChild); }, 120);
     }
   });
-  window.KoiShop = { home, banner, promo, bind() { }, texts: T };
+  window.KoiShop = { home, hello, banner, promo, bind() { }, texts: T };
 })();

@@ -9,10 +9,15 @@
 
   /* ---------- language ---------- */
   const navLang = (navigator.language || 'en').slice(0, 2);
-  let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de', es: 'es', it: 'it' })[navLang] || 'en'); if (!I18N[lang]) lang = 'en';
-  let L = I18N[lang], C, U;
+  let lang = store.get('lang', ({ ru: 'ru', uk: 'uk', de: 'de', es: 'es', it: 'it' })[navLang] || 'en'); if (!['ru', 'uk', 'en', 'de', 'es', 'it'].includes(lang)) lang = 'en';
+  let L = I18N[lang] || I18N.en, C, U;
+  /* the big text packs of the other languages are loaded only when somebody uses that language */
+  const PACK = { de: 'lang_de', uk: 'lang_uk', es: 'lang_es', it: 'lang_it' }, packs = {};
+  const pack = l => !PACK[l] ? Promise.resolve() : packs[l] || (packs[l] = new Promise((yes, no) => { const s = document.createElement('script'); s.src = `js/${PACK[l]}.js`; s.onload = yes; s.onerror = () => { delete packs[l]; no(); }; document.head.appendChild(s); }));
+  let wish = 0;
+  function setLang(l) { const n = ++wish; if (!PACK[l] || CONTENT[l]) return useLang(l); return pack(l).then(() => { if (n === wish) useLang(l); }, () => { $('#lang').value = lang; }); }
   const t = k => L.ui[k];
-  function setLang(l) {
+  function useLang(l) {
     lang = l; L = I18N[l]; store.set('lang', l); document.documentElement.lang = l === 'uk' ? 'uk' : l;
     C = Object.assign({}, CONTENT[l] || CONTENT.en);
     U = UI2[l];
@@ -48,7 +53,7 @@
   function startWater() {
     paintSky(); KoiFX.water(water); KoiFX.go(); refit();
     let rt, w0 = innerWidth, h0 = innerHeight; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 130) return refit(); w0 = innerWidth; h0 = innerHeight; KoiFX.water(water); refit(); }, 180); });
-    new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    new MutationObserver(ms => { if (ms.some(m => m.type === 'childList' || !/^(CANVAS|VIDEO|IMG|INPUT)$/.test(m.target.tagName))) later(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
   }
   addEventListener('pointerdown', e => {
@@ -793,7 +798,7 @@
         const order = window.KoiV13 ? KoiV13.order() : ['moon', 'card', 'rune', 'aff'];
         return order.map(id => W[id] || (window.KoiV13 ? KoiV13.widget(id) : '')).join('');
     })();
-    host.innerHTML = KoiShop.home({ lang, drawn: !!dc, hello: user ? U.onb.hello.replace('{name}', user.name) : '', title: t('homeTitle'), lead: t('homeLead'), today: today_,
+    host.innerHTML = KoiShop.home({ lang, drawn: !!dc, hello: KoiShop.hello(lang, user && user.name), title: t('homeTitle'), lead: t('homeLead'), today: today_,
       sections: SECTIONS.filter(x => x[2] > 0).map(([id, ch]) => [id, ch, U.sec[id][0], U.sec[id][1]]), tagline: t('tagline'),
       made: t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>') });
     KoiShop.bind(host);
@@ -835,20 +840,23 @@
       if ([...document.querySelectorAll('input:not([type=checkbox]),textarea')].some(i => i.value) || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
       once = true; location.reload();
     });
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
+    /* the offline copy is saved later, when the first screens are already calm */
+    const reg = () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
+    had ? setTimeout(reg, 1500) : setTimeout(reg, 12000);
   }
 
   $('#lang').onchange = e => setLang(e.target.value);
   view = location.hash.slice(1) || 'home';
-  setLang(lang);
-  startWater();
+  const first = pack(lang).catch(() => { lang = 'en'; }).then(() => { useLang(lang); startWater(); begin(); });
+  function begin() {
   const pb = $('#profBtn');
   const paintProf = () => { const u = window.KoiOnb && KoiOnb.user(); if (!pb) return; if (window.KoiV13) return KoiV13.paintAvatar(pb, u); pb.textContent = u ? (u.name || '?')[0].toUpperCase() : '☺'; };
   if (pb) pb.onclick = () => (KoiOnb.user() ? go('profile') : KoiOnb.open(0));
   addEventListener('koi:user', () => { paintProf(); dirty.add('home'); if (view === 'home') renderView('home'); });
   paintProf();
   if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
-  const boot = $('#boot'); if (boot) { const wait = Math.max(0, 2200 - (Date.now() - (window.__splashT0 || 0))); const hide = () => { boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { const tm = setTimeout(hide, wait); boot.onclick = () => { clearTimeout(tm); hide(); }; } }
-  window.__koi = { go, castLine, get lines() { return lines; }, normCity, loadGeo, searchCities, get geoReady() { return GEO.ready; }, setLang, get lang() { return lang; },
+  const boot = $('#boot'); if (boot) { const age = () => Date.now() - (window.__splashT0 || 0); let gone = 0; const hide = () => { if (gone) return; gone = 1; boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { /* the first screen opens only when its pictures are ready */ const look = () => { if ((age() > 1500 && KoiFX.first) || age() > 6000) hide(); else setTimeout(look, 90); }; look(); boot.onclick = hide; } }
+  }
+  window.__koi = { ready: first, go, castLine, get lines() { return lines; }, normCity, loadGeo, searchCities, get geoReady() { return GEO.ready; }, setLang, get lang() { return lang; },
     setBirth(b) { birth = b; store.set('birth', b); renderAll(); } };
 })();

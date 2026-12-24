@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/koi28.css">
 <link rel="preload" href="fonts/eb-garamond-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/cormorant-garamond-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/d/hm.jpg" as="fetch" crossorigin media="(max-width:640px)">
 </head><body>
 <div id="boot" aria-hidden="true"><div class="sp-c"><div class="sp-r"><i></i><i></i><i></i><img src="img/d/kohaku_b.webp" alt=""></div><b>Koi Oracle</b><span id="spTag"></span></div></div>
 <style>
@@ -41,7 +42,7 @@
 @keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#boot *{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
-<script>(function(){var T={ru:'астрология, таро, медитации',de:'Astrologie, Tarot, Meditation',uk:'астрологія, таро, медитації',es:'astrología, tarot, meditación',it:'astrologia, tarocchi, meditazione',en:'astrology, tarot, meditation'};try{var l=JSON.parse(localStorage.getItem('koi:lang'))||(navigator.language||'en').slice(0,2)}catch(e){l='en'}document.getElementById('spTag').textContent=T[l]||T.en;if(/[?&]nosplash/.test(location.search))document.getElementById('boot').style.display='none';window.__splashT0=Date.now()})()</script>
+<script>(function(){var T={ru:'астрология, таро, медитации',de:'Astrologie, Tarot, Meditation',uk:'астрологія, таро, медитації',es:'astrología, tarot, meditación',it:'astrologia, tarocchi, meditazione',en:'astrology, tarot, meditation'};try{var l=JSON.parse(localStorage.getItem('koi:lang'))||(navigator.language||'en').slice(0,2)}catch(e){l='en'}document.getElementById('spTag').textContent=T[l]||T.en;if({de:1,uk:1,es:1,it:1}[l]){var p=document.createElement('link');p.rel='preload';p.as='script';p.href='js/lang_'+l+'.js';document.head.appendChild(p)}if(/[?&]nosplash/.test(location.search))document.getElementById('boot').style.display='none';window.__splashT0=Date.now()})()</script>
 
 <div id="pond" aria-hidden="true"><canvas id="sky"></canvas><canvas id="water"></canvas></div>
 
@@ -94,7 +95,7 @@
 <script defer src="js/med2_ru.js"></script>
 <script defer src="js/medaudio.js"></script>
 <script defer src="js/affaudio.js"></script>
-<script defer src="js/medfx.js"></script>
+<script defer src="js/medfilm.js"></script>
 <script defer src="js/sound.js"></script>
 <script defer src="js/i18n2.js"></script>
 <script defer src="js/ui13.js"></script>
@@ -108,10 +109,6 @@
 <script defer src="js/report_ru.js"></script>
 <script defer src="js/matrix_en.js"></script>
 <script defer src="js/matrix_ru.js"></script>
-<script defer src="js/lang_es.js"></script>
-<script defer src="js/lang_it.js"></script>
-<script defer src="js/lang_de.js"></script>
-<script defer src="js/lang_uk.js"></script>
 <script defer src="js/v15.js"></script>
 <script defer src="js/v16.js"></script>
 <script defer src="js/premium.js"></script>

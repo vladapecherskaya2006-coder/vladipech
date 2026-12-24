@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v28b';
+const V = 'koi-oracle-v29';
 const FILES = [
   './',
   'index.html',
@@ -30,10 +30,6 @@ const FILES = [
   'js/i18n_ru.js',
   'js/i18n_uk.js',
   'js/koifx.js',
-  'js/lang_de.js',
-  'js/lang_es.js',
-  'js/lang_it.js',
-  'js/lang_uk.js',
   'js/matrix_en.js',
   'js/matrix_ru.js',
   'js/med2_en.js',
@@ -41,7 +37,7 @@ const FILES = [
   'js/med_en.js',
   'js/med_ru.js',
   'js/medaudio.js',
-  'js/medfx.js',
+  'js/medfilm.js',
   'js/mingxin.js',
   'js/natal_en.js',
   'js/natal_ru.js',
@@ -129,13 +125,46 @@ const FILES = [
   'img/d/sanke_b.webp',
   'img/d/shiro_b.webp',
   'img/d/wheel.webp',
+  'img/m/abundance_s.jpg',
+  'img/m/abundance_w.jpg',
+  'img/m/anxiety_s.jpg',
+  'img/m/anxiety_w.jpg',
+  'img/m/decision_s.jpg',
+  'img/m/decision_w.jpg',
+  'img/m/emotions_s.jpg',
+  'img/m/emotions_w.jpg',
+  'img/m/energy_s.jpg',
+  'img/m/energy_w.jpg',
+  'img/m/falls_s.jpg',
+  'img/m/falls_w.jpg',
+  'img/m/gratitude_s.jpg',
+  'img/m/gratitude_w.jpg',
+  'img/m/inner_s.jpg',
+  'img/m/inner_w.jpg',
+  'img/m/love_s.jpg',
+  'img/m/love_w.jpg',
+  'img/m/mantra_s.jpg',
+  'img/m/mantra_w.jpg',
+  'img/m/relax_s.jpg',
+  'img/m/relax_w.jpg',
+  'img/m/roots_s.jpg',
+  'img/m/roots_w.jpg',
+  'img/m/sleep_s.jpg',
+  'img/m/sleep_w.jpg',
+  'img/m/sound_s.jpg',
+  'img/m/sound_w.jpg',
+  'img/m/tea_s.jpg',
+  'img/m/tea_w.jpg',
+  'img/m/top.jpg',
+  'img/m/women_s.jpg',
+  'img/m/women_w.jpg',
   'legal/imprint.html',
   'legal/legal.css',
   'legal/legal.js',
   'legal/privacy.html',
   'legal/terms.html'
 ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(async c => { for (let i = 0; i < FILES.length; i += 4) await c.addAll(FILES.slice(i, i + 4).map(f => new Request(f, { cache: 'reload' }))); }).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const old = (await caches.keys()).filter(k => k !== V);
@@ -149,7 +178,7 @@ self.addEventListener('activate', e => {
    pictures, fonts and sound: cache first. */
 const keep = (req, res) => { if (res.ok && new URL(req.url).origin === location.origin && res.status === 200 && !/[?&]code=/.test(req.url)) { const cp = res.clone(); caches.open(V).then(c => c.put(req, cp)); } return res; };
 self.addEventListener('fetch', e => {
-  const r = e.request; if (r.method !== 'GET') return;
+  const r = e.request; if (r.method !== 'GET') return; if (/\.(mp4|mp3)$/.test(new URL(r.url).pathname)) return; /* films and sound go straight to the network: phones ask for them in pieces */
   const u = new URL(r.url), hit = () => caches.match(r, { ignoreSearch: true });
   if (u.origin === location.origin && (r.mode === 'navigate' || /\.(js|css|html)$/.test(u.pathname))) {
     e.respondWith((async () => {

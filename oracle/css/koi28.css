@@ -37,7 +37,7 @@ body[data-view="home"] .top:not(.solid){background:transparent!important}
 
 /* the page */
 main{position:fixed;left:0;right:0;top:0;bottom:0;height:auto;padding:0 0 calc(var(--tab) + 24px + env(safe-area-inset-bottom))!important}
-.view.on{animation:vIn .45s var(--ease)}@keyframes vIn{from{opacity:0}to{opacity:1}}
+.view.on{animation:vIn .4s var(--ease)}@keyframes vIn{from{opacity:0}to{opacity:1}}
 .rail{display:none!important}
 
 /* tabs with characters */
@@ -350,3 +350,35 @@ svg.tcard{display:block;padding:0;border-radius:6px;background:none;box-shadow:n
 .v13w b{min-width:0;overflow-wrap:anywhere}details.mcard table{table-layout:fixed}details.mcard td{overflow-wrap:anywhere}
 @media(max-width:359px){.chead{flex-wrap:wrap;gap:6px 12px}.chead .link{margin-left:72px;min-height:30px}.cav{width:48px;height:48px}.g27grid{grid-template-columns:repeat(3,minmax(0,1fr))}.goat27{padding:18px 12px}.promo .pbook{flex-basis:104px;height:150px}.promo{gap:10px;padding:14px 12px 14px 8px}.promo.runes img{width:92px}.top .xtitle{font-size:21px}.gcard2 dl{grid-template-columns:1fr;gap:2px}.how4{grid-template-columns:1fr}.v13w{gap:8px;padding:8px}}
 .wsl h1 em{font-style:normal}.msgs{position:relative}
+
+/* pictures come in softly, one after another */
+.fxw{opacity:0;transition:opacity .7s ease}.fxw.fxon{opacity:1}
+.stamp .pic,.xart{background:linear-gradient(160deg,#8e2f25,#6b1b15)}
+.stamp,.mom28,.today .tcard,.lcard{-webkit-tap-highlight-color:transparent}.stamp,.mom28{transition:transform .25s var(--ease)}.stamp:active,.mom28:active{transform:scale(.97)}
+/* the greeting with the Chinese hour */
+.hero28 .hello{font-size:19px;line-height:24px}
+.hero28 .zh{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font:400 16.5px/22px var(--txt);color:#e2c08a}
+.hero28 .zh i{display:grid;place-items:center;width:24px;height:24px;border:1px solid #c79a55;border-radius:3px;font:600 15px/1 var(--cn);font-style:normal;color:#f0d6a4}
+/* a meditation for this hour */
+.mom28{display:block;width:calc(100% - 2*var(--g));margin:26px var(--g) 0;padding:12px 12px 16px;cursor:pointer;max-width:none}
+.mom28 .mp{display:block;position:relative;overflow:hidden;aspect-ratio:78/42;background:#5c1612}.mom28 .mp img{display:block;width:100%;height:100%;object-fit:cover;animation:momZ 26s ease-in-out infinite alternate}@keyframes momZ{from{transform:scale(1)}to{transform:scale(1.09) translateY(-1.5%)}}
+.mom28 .mt{display:block;padding:13px 76px 0 10px}.mom28 small{display:block;font:400 16px/20px var(--txt);color:var(--rd)}.mom28 b{display:block;margin-top:2px;font:600 24px/28px var(--ser);color:var(--ik)}
+.mom28 .mg{position:absolute;right:24px;bottom:22px;display:grid;place-items:center;width:52px;height:52px;border-radius:26px;background:var(--fl);color:var(--cr);font-size:16px;padding-left:3px;box-sizing:border-box}
+@media(min-width:900px){.mom28{display:grid;grid-template-columns:5fr 7fr;align-items:center;margin-top:40px;padding:16px}.mom28 .mp{aspect-ratio:auto;height:230px}.mom28 .mt{padding:0 120px 0 36px}.mom28 b{font-size:36px;line-height:40px}.mom28 .mg{right:44px;bottom:calc(50% - 30px);width:60px;height:60px;border-radius:30px}}
+/* films of the meditations */
+.xart.med{position:relative}.xart.med img,.xart.med video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.mplay .mfilm{position:absolute!important;inset:0;z-index:0!important;overflow:hidden;background:#1f0e0a}
+.mfilm .mb{display:none}.mfilm .mf,.mfilm .mf img,.mfilm .mf video{position:absolute;inset:0;width:100%;height:100%}.mfilm .mf img,.mfilm .mf video{object-fit:cover;object-position:50% 0}
+.mfilm .mf video{opacity:0;transition:opacity .8s ease}.mfilm .mf video.on{opacity:1}.mfilm{animation:vIn .7s ease}
+@media(min-aspect-ratio:3/4){.mfilm .mb{display:block;position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;object-position:50% 25%;filter:blur(38px) brightness(.62)}.mfilm .mf{left:50%;right:auto;width:min(100%,62vh);transform:translateX(-50%);-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}}
+.mplay:before{height:70%!important;background:linear-gradient(rgba(31,12,9,0),rgba(31,12,9,.5) 26%,rgba(31,12,9,.8) 50%,rgba(31,12,9,.93))!important}
+/* the list shows the place of every meditation */
+.lcard,.lcard[class*="k-"]{grid-template-columns:84px 1fr;column-gap:16px;padding:16px 0}
+.lcard .lp{width:84px;height:106px;border-radius:3px;background:#5c1612 center/cover no-repeat;place-items:end end;box-shadow:0 4px 10px rgba(40,14,8,.3)}
+.lcard .lp i{display:grid;place-items:center;width:32px;height:32px;margin:0 6px 6px 0;border-radius:16px;background:var(--fl);color:var(--cr);font:normal 11px/1 var(--ui);padding-left:2px;box-sizing:border-box}
+.lcard.playing .lp{background-color:#5c1612}.lcard .ld{-webkit-line-clamp:3}
+@media(prefers-reduced-motion:reduce){.fxw{opacity:1;transition:none}.mom28 .mp img,.mfilm{animation:none}}
+@media(min-width:900px){.hero28{padding-top:max(330px,27vw)}.mplay .lead{max-width:620px!important;margin-left:auto!important;margin-right:auto!important}}
+.mplay .mpdl{flex-direction:column;align-items:center;gap:6px;text-align:center}
+@media(min-aspect-ratio:3/4){.mplay:before{height:62%!important}}
+.mplay .lk{font:400 16.5px/20px var(--txt)!important;color:#f3dcae!important;text-shadow:0 1px 6px rgba(30,10,6,.8)}

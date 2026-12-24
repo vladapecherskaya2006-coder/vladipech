@@ -392,8 +392,9 @@
     const used = new Set(list.map(m => m.cat));
     return `<p class="note">${esc(L2.listenHint)}</p><div class="chips mcats">${cats.filter(([k]) => k === 'all' || used.has(k)).map(([k, n]) => `<button data-mc="${k}" class="${medCat === k ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>
       <div class="lgrid">${list.filter(m => medCat === 'all' || m.cat === medCat).map(m => { const cn = (cats.find(c => c[0] === m.cat) || [0, m.cat])[1], on = medNowId === m.id && medAudio && !medAudio.paused;
-        return `<button class="lcard k-${m.cat} ${on ? 'playing' : ''}" data-mid="${m.id}"${m.long ? ' data-long="1"' : ''}><span class="lk">${esc(cn)} · ${medMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp">${on ? '❚❚' : '▶'}</span></button>`; }).join('')}</div>`;
+        return `<button class="lcard k-${m.cat} ${on ? 'playing' : ''}" data-mid="${m.id}"${m.long ? ' data-long="1"' : ''}><span class="lk">${esc(cn)} · ${medMin(m)} ${esc(L2.min)}</span><b>${esc(m.t)}</b><span class="ld">${esc(m.desc)}</span><span class="lp" style="background-image:url(${KoiScene.thumb(m.scene, m.id)})"><i>${on ? '❚❚' : '▶'}</i></span></button>`; }).join('')}</div>`;
   }
+  window.KoiMeds = { list: () => (A ? medLib() : []), min: m => medMin(m), open(id) { medTab = 'listen'; A.go('med'); const b = $(`.view[data-v="med"] [data-mid="${id}"]`); if (b) b.click(); } };
   function openMedItem(id) {
     const m = medLib().find(x => x.id === id); if (!m) return;
     const L2 = LL(), M2 = ML(), h = host('med'), f = medFile(id), cats = A.C.medCats || CONTENT.en.medCats, cn = (cats.find(c => c[0] === m.cat) || [0, m.cat])[1];
@@ -405,7 +406,7 @@
         <div class="mpbar"><input type="range" id="mpSeek" min="0" max="1000" value="0"><div class="mptime"><span id="mpCur">0:00</span><span id="mpDur">${f ? fmt(f.dur) : '~' + medMin(m) + ' ' + esc(M2.min)}</span></div></div></div>
       ${f ? `<div class="mpdl"><a class="btn ghost" href="${f.url}" download="${esc(dlName)}" target="_blank" rel="noopener">⬇ ${esc(M2.download)}</a><span class="note">${esc(M2.offline)}</span></div><p class="note mpvoice">${esc(M2.voiceBy)}</p>` : `<p class="note">${esc(M2.noAudio)}</p><div class="mstep" id="lStep"></div>${soundControls()}`}
       <canvas class="mscene" id="mScene"></canvas></div>`;
-    if (window.KoiScene) KoiScene.start($('#mScene', h), m.scene);
+    if (window.KoiScene) KoiScene.start($('#mScene', h), m.scene, m.id);
     $('#lBack', h).onclick = () => { if (window.KoiScene) KoiScene.stop(); renderMed(); };
     const btn = $('#mpPlay', h), seek = $('#mpSeek', h), cur = $('#mpCur', h), dur = $('#mpDur', h);
     const paint = () => { const on = f ? (medNowId === id && medAudio && !medAudio.paused) : !!(listening && listening.item === m); btn.classList.toggle('on', on); btn.querySelector('span').textContent = on ? '❚❚' : '▶'; };

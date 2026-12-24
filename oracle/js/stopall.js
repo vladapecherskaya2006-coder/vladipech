@@ -9,7 +9,7 @@
   /* track every <audio>/new Audio() that starts playing */
   try {
     const P = HTMLMediaElement.prototype, orig = P.play;
-    P.play = function () { media.add(this); return orig.apply(this, arguments); };
+    P.play = function () { if (!this.muted) media.add(this); return orig.apply(this, arguments); };
   } catch (e) { }
   /* track Claude voice (tts capability) */
   function wrapTts(t) {
