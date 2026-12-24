@@ -52,7 +52,7 @@ window.CITIES = [
 ['Jerusalem|Иерусалим','IL',31.7683,35.2137,'Asia/Jerusalem'],['Dubai|Дубай','AE',25.2048,55.2708,'Asia/Dubai'],['Cairo|Каир','EG',30.0444,31.2357,'Africa/Cairo'],
 ['Beijing|Пекин|Пекін|北京','CN',39.9042,116.4074,'Asia/Shanghai'],['Shanghai|Шанхай|上海','CN',31.2304,121.4737,'Asia/Shanghai'],['Guangzhou|Гуанчжоу|广州','CN',23.1291,113.2644,'Asia/Shanghai'],
 ['Shenzhen|Шэньчжэнь|深圳','CN',22.5431,114.0579,'Asia/Shanghai'],['Chengdu|Чэнду|成都','CN',30.5728,104.0668,'Asia/Shanghai'],['Hong Kong|Гонконг|香港','HK',22.3193,114.1694,'Asia/Hong_Kong'],
-['Taipei|Тайбэй|台北','TW',25.0330,121.5654,'Asia/Taipei'],['Tokyo|Токио|东京','JP',35.6762,139.6503,'Asia/Tokyo'],['Osaka|Осака','JP',34.6937,135.5023,'Asia/Tokyo'],
+['Taipei|Тайбэй|台北','TW',25.0330,121.5654,'Asia/Taipei'],['Tokyo|Токио|東京','JP',35.6762,139.6503,'Asia/Tokyo'],['Osaka|Осака','JP',34.6937,135.5023,'Asia/Tokyo'],
 ['Kyoto|Киото','JP',35.0116,135.7681,'Asia/Tokyo'],['Seoul|Сеул','KR',37.5665,126.9780,'Asia/Seoul'],['Singapore|Сингапур','SG',1.3521,103.8198,'Asia/Singapore'],
 ['Bangkok|Бангкок','TH',13.7563,100.5018,'Asia/Bangkok'],['Bali|Denpasar|Бали','ID',-8.6705,115.2126,'Asia/Makassar'],['Jakarta|Джакарта','ID',-6.2088,106.8456,'Asia/Jakarta'],
 ['Hanoi|Ханой','VN',21.0278,105.8342,'Asia/Bangkok'],['Ho Chi Minh City|Saigon|Хошимин','VN',10.8231,106.6297,'Asia/Ho_Chi_Minh'],['Manila|Манила','PH',14.5995,120.9842,'Asia/Manila'],
