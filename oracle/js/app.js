@@ -855,7 +855,7 @@
   addEventListener('koi:user', () => { paintProf(); dirty.add('home'); if (view === 'home') renderView('home'); });
   paintProf();
   if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
-  const boot = $('#boot'); if (boot) { const age = () => Date.now() - (window.__splashT0 || 0); let gone = 0; const hide = () => { if (gone) return; gone = 1; boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { /* the first screen opens only when its pictures are ready */ const look = () => { if ((age() > 1500 && KoiFX.first) || age() > 6000) hide(); else setTimeout(look, 90); }; look(); boot.onclick = hide; } }
+  const boot = $('#boot'); if (boot) { const age = () => Date.now() - (window.__splashT0 || 0); let gone = 0; const hide = () => { if (gone) return; gone = 1; boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { /* the first screen opens only when its pictures are ready */ const look = () => { if ((age() > 3000 && KoiFX.first) || age() > 6000) hide(); else setTimeout(look, 90); }; look(); boot.onclick = hide; } }
   }
   window.__koi = { ready: first, go, castLine, get lines() { return lines; }, normCity, loadGeo, searchCities, get geoReady() { return GEO.ready; }, setLang, get lang() { return lang; },
     setBirth(b) { birth = b; store.set('birth', b); renderAll(); } };
