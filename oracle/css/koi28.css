@@ -14,7 +14,7 @@ button,input,select,textarea{font-family:inherit;letter-spacing:0}
 /* water */
 #pond{background:radial-gradient(120% 60% at 50% 0,#76211a,#5c1612 70%)}
 #pond canvas{inset:auto;left:0;top:0;width:100%}
-#pond #water{height:100%;z-index:2}#pond #sky{z-index:1;will-change:transform,opacity;transform-origin:0 0;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+#pond #water{height:100%;z-index:2}#pond #sky{position:absolute;left:0;top:0;width:100%;overflow:hidden;z-index:1;will-change:transform,opacity;transform-origin:0 0}#pond #sky canvas{inset:auto;right:auto;bottom:auto}
 
 /* header */
 .top{height:calc(var(--head) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 20px 0;gap:12px;background:var(--pap)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:background .35s}
@@ -37,7 +37,7 @@ body[data-view="home"] .top:not(.solid){background:transparent!important}
 
 /* the page */
 main{position:fixed;left:0;right:0;top:0;bottom:0;height:auto;padding:0 0 calc(var(--tab) + 24px + env(safe-area-inset-bottom))!important}
-.view.on{animation:vIn .4s var(--ease)}@keyframes vIn{from{opacity:0}to{opacity:1}}
+@keyframes vIn{from{opacity:0}to{opacity:1}}
 .rail{display:none!important}
 
 /* tabs with characters */
@@ -134,11 +134,11 @@ nav.tabs button.on:after{display:none}
 .sheet:not(.mplay){width:calc(100% - 24px);max-width:760px;min-height:0;margin:148px auto 40px!important;padding:14px 24px 34px!important;border:0;border-radius:0;box-shadow:none;color:var(--ik);background:none}
 .sheet:not(.mplay):before{left:8px;right:8px;top:8px;height:auto;opacity:1;background:none}
 .xhero{display:block;margin:0 -10px;padding:0 10px;text-align:left}
-.xart{height:132px;margin:0 -10px 18px;overflow:hidden;background:#6b1b15}
+.xart{height:190px;margin:0 -10px 18px;overflow:hidden;background:#d8bf95}
 .xorn{display:none}
 .sheet h2,.sheet .xhero h2,.sheet.chat h2{margin:0;font:600 36px/40px var(--ser);letter-spacing:0;color:var(--ik);text-align:left;text-wrap:balance}
 .xhero .lead,.sheet>.lead{max-width:none;margin:4px 0 14px;font-size:18px;line-height:23px;color:var(--sf);text-align:left}
-@media(min-width:760px){.sheet:not(.mplay){margin-top:120px!important;padding:18px 56px 48px!important}.xhero{margin:0 -38px;padding:0 38px}.xart{height:190px;margin:0 -38px 26px}.sheet h2,.sheet .xhero h2{font-size:46px;line-height:50px}}
+@media(min-width:760px){.sheet:not(.mplay){margin-top:120px!important;padding:18px 56px 48px!important}.xhero{margin:0 -38px;padding:0 38px}.xart{height:320px;margin:0 -38px 26px}.sheet h2,.sheet .xhero h2{font-size:46px;line-height:50px}}
 .sheet h3{display:block;margin:30px 0 12px;font:600 27px/32px var(--ser);color:var(--ik)}.sheet h3:before{display:none}
 .sheet h4,.big h4,.gcard2 h4{font:600 25px/30px var(--ser);color:var(--ik)}
 .sheet h5,.card h5,.reading .card h5,.pl h5,.repch summary h5,details.prac summary h5{font:600 23px/27px var(--ser);color:var(--ik)}
@@ -353,7 +353,7 @@ svg.tcard{display:block;padding:0;border-radius:6px;background:none;box-shadow:n
 
 /* pictures come in softly, one after another */
 .fxw{opacity:0;transition:opacity .7s ease}.fxw.fxon{opacity:1}
-.stamp .pic,.xart{background:linear-gradient(160deg,#8e2f25,#6b1b15)}
+.stamp .pic{background:linear-gradient(160deg,#8e2f25,#6b1b15)}
 .stamp,.mom28,.today .tcard,.lcard{-webkit-tap-highlight-color:transparent}.stamp,.mom28{transition:transform .25s var(--ease)}.stamp:active,.mom28:active{transform:scale(.97)}
 /* the greeting with the Chinese hour */
 .hero28 .hello{font-size:19px;line-height:24px}
@@ -390,7 +390,13 @@ svg.tcard{display:block;padding:0;border-radius:6px;background:none;box-shadow:n
 .rtile.back{background:none!important}.rtile.back span{opacity:1!important}.rbag{gap:14px 12px!important}.rread h5{display:flow-root}
 .rread h5 .rstone{float:left;margin:2px 12px 6px -4px;line-height:0}.rread h5 .rstone img{width:64px;height:64px}.rstone.rev img{transform:rotate(180deg)}.rread h5 .rg{font-style:normal;color:var(--rd,#9a2c22)}
 @media(max-width:359px){.rtile{width:88px!important}.rtile img{width:88px;height:88px}}
-.xart.ts{height:190px}@media(min-width:760px){.xart.ts{height:320px}}
 /* card names wrap to two lines instead of being cut */
 .flip .fl{white-space:normal;overflow:visible;text-overflow:clip;top:calc(100% + 4px);bottom:auto;line-height:1.12;font-size:12px;text-wrap:balance;hyphens:auto}.deck .flip{margin-bottom:34px}
 .pslot small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.1;text-wrap:balance}.pslots{row-gap:18px}
+/* melting from page to page: header, page and bottom tabs are separate leaves, the pond is one living layer below them */
+#pond #sky.fd{transition:opacity .5s ease}
+html.vt #pond{view-transition-name:pond}html.vt #main{view-transition-name:page}html.vt header.top{view-transition-name:head}html.vt nav.tabs{view-transition-name:tabs}
+::view-transition{pointer-events:none}
+::view-transition-old(root),::view-transition-old(pond),::view-transition-old(tabs){display:none}
+::view-transition-new(root),::view-transition-new(pond),::view-transition-new(tabs),::view-transition-group(*){animation:none}
+::view-transition-old(page),::view-transition-new(page),::view-transition-old(head),::view-transition-new(head){animation-duration:.42s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-fill-mode:both}

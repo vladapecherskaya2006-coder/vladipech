@@ -20,7 +20,7 @@
     while (stack.length) { const v = stack.pop(); if (v !== cur) { to = v; break; } }
     go(to, true);
   }
-  function go(v, isBack) { if (window.__koi && window.__koi.go) { if (isBack) skipPush = true; window.__koi.go(v); } }
+  function go(v, isBack) { if (window.__koi && window.__koi.go) { if (isBack) skipPush = true; (window.__koi.glide || window.__koi.go)(v); } }
   let skipPush = false;
   function paintHeader(v) {
     header();

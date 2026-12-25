@@ -40,7 +40,7 @@
   const skyShift = () => { const k = innerWidth > 640 ? 0 : innerWidth / 390; return regOpen() ? ($('#reg .rwrap.low') ? 0 : 60 * k) : 60 * k + mainEl.scrollTop * .55; };
   function paintSky() {
     const o = !skyOn() ? 0 : regOpen() ? 1 : Math.max(0, 1 - mainEl.scrollTop / (innerHeight * .62));
-    skyEl.style.opacity = o.toFixed(3); skyEl.style.transform = `translate3d(0,${-skyShift().toFixed(1)}px,0)`; KoiFX.sky(o);
+    skyEl.style.opacity = o.toFixed(3); if (skyOn()) skyEl.style.transform = `translate3d(0,${-skyShift().toFixed(1)}px,0)`; KoiFX.sky(o, skyShift());
   }
   const water = {
     pond: $('#water'), sky: skyEl,
@@ -73,20 +73,28 @@
     $('nav.tabs .wrap').innerHTML = SECTIONS.map(btn).join('');
     $('#rail').innerHTML = U.groups.map((g, gi) => `<div class="rg"><small>${esc(g)}</small>${SECTIONS.filter(s => s[2] === gi).map(([id, ch]) =>
       `<button data-go="${id}" class="${id === view ? 'on' : ''}"><span class="ch">${ch}</span><span><b>${esc(U.sec[id][0])}</b><i>${esc(U.sec[id][1])}</i></span></button>`).join('')}</div>`).join('');
-    $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+    $$('[data-go]').forEach(b => b.onclick = () => glide(b.dataset.go));
   }
   function go(v) {
     if (!IDS.includes(v)) v = 'home';
     const prev = view; view = v;
+    if (prev !== v) { skyEl.classList.add('fd'); clearTimeout(skyEl.__t); skyEl.__t = setTimeout(() => skyEl.classList.remove('fd'), 520); }
     $$('.view').forEach(s => s.classList.toggle('on', s.dataset.v === v));
     $$('[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === v));
-    const nb = $(`nav.tabs [data-go="${v}"]`); if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const nb = $(`nav.tabs [data-go="${v}"]`); if (nb && nb.scrollIntoView) nb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     $('#oracleUI').hidden = v !== 'oracle';
     if (prev !== v) { $('#main').scrollTop = 0; $('header.top').classList.remove('solid'); }
     document.body.dataset.view = v;
     if (dirty.has(v)) renderView(v);
     EXT.forEach(x => x.onShow && x.onShow(v, prev));
     if (location.hash !== '#' + v) history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v);
+  }
+  /* from one section to another: the old page melts into the new one, the pond behind them goes on living and is never bared */
+  let melt = null;
+  function glide(v) {
+    if (v === view || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return go(v);
+    const h = document.documentElement; h.classList.add('vt'); const m = melt = document.startViewTransition(() => { go(v); refit(); });
+    const end = () => { if (melt === m) { melt = null; h.classList.remove('vt'); } }; m.ready.catch(() => { }); m.finished.then(end, end);
   }
   const EXT = window.KOI_EXT || [];
   $('#main').addEventListener('scroll', () => $('header.top').classList.toggle('solid', $('#main').scrollTop > 60), { passive: true });
@@ -796,7 +804,7 @@
       sections: SECTIONS.filter(x => x[2] > 0).map(([id, ch]) => [id, ch, U.sec[id][0], U.sec[id][1]]), tagline: t('tagline'),
       made: t('madeBy').replace('@vladipech.ai', '<a href="https://www.instagram.com/vladipech.ai/" target="_blank" rel="noopener">@vladipech.ai</a>') });
     KoiShop.bind(host);
-    $$('[data-go2]', host).forEach(b => b.onclick = () => go(b.dataset.go2));
+    $$('[data-go2]', host).forEach(b => b.onclick = () => glide(b.dataset.go2));
     if (window.KoiV13) KoiV13.bindHome(host);
   }
   const RUNE_GLYPHS = ['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ','ᚷ','ᚹ','ᚺ','ᚾ','ᛁ','ᛃ','ᛇ','ᛈ','ᛉ','ᛊ','ᛏ','ᛒ','ᛖ','ᛗ','ᛚ','ᛜ','ᛞ','ᛟ'];
@@ -845,12 +853,12 @@
   function begin() {
   const pb = $('#profBtn');
   const paintProf = () => { const u = window.KoiOnb && KoiOnb.user(); if (!pb) return; if (window.KoiV13) return KoiV13.paintAvatar(pb, u); pb.textContent = u ? (u.name || '?')[0].toUpperCase() : '☺'; };
-  if (pb) pb.onclick = () => (KoiOnb.user() ? go('profile') : KoiOnb.open(0));
+  if (pb) pb.onclick = () => (KoiOnb.user() ? glide('profile') : KoiOnb.open(0));
   addEventListener('koi:user', () => { paintProf(); dirty.add('home'); if (view === 'home') renderView('home'); });
   paintProf();
   if (window.KoiOnb && !KoiOnb.user() && !/[?&]noonb/.test(location.search)) KoiOnb.open(0);
   const boot = $('#boot'); if (boot) { const age = () => Date.now() - (window.__splashT0 || 0); let gone = 0; const hide = () => { if (gone) return; gone = 1; boot.classList.add('out'); setTimeout(() => boot.remove(), 800); }; if (boot.style.display === 'none') boot.remove(); else { /* the first screen opens only when its pictures are ready */ const look = () => { if ((age() > 3000 && KoiFX.first) || age() > 6000) hide(); else setTimeout(look, 90); }; look(); boot.onclick = hide; } }
   }
-  window.__koi = { ready: first, go, castLine, get lines() { return lines; }, normCity, loadGeo, searchCities, get geoReady() { return GEO.ready; }, setLang, get lang() { return lang; },
+  window.__koi = { ready: first, go, glide, castLine, get lines() { return lines; }, normCity, loadGeo, searchCities, get geoReady() { return GEO.ready; }, setLang, get lang() { return lang; },
     setBirth(b) { birth = b; store.set('birth', b); renderAll(); } };
 })();

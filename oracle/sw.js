@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v32';
+const V = 'koi-oracle-v33';
 const FILES = [
   './',
   'index.html',
@@ -113,6 +113,16 @@ const FILES = [
   'img/d/hd.jpg',
   'img/d/hm.jpg',
   'img/d/kohaku_b.webp',
+  'img/d/l01.jpg',
+  'img/d/l02.jpg',
+  'img/d/l03.jpg',
+  'img/d/l04.jpg',
+  'img/d/l05.jpg',
+  'img/d/l07.jpg',
+  'img/d/l09.jpg',
+  'img/d/l10.jpg',
+  'img/d/l11.jpg',
+  'img/d/l12.jpg',
   'img/d/lantern.webp',
   'img/d/lotus.webp',
   'img/d/ocard1.webp',
