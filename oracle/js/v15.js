@@ -8,7 +8,7 @@
   function header() {
     const top = $('header.top'); if (!top || $('.xback', top)) return;
     const b = document.createElement('button');
-    b.className = 'xback'; b.hidden = true; b.setAttribute('aria-label', 'Back');
+    b.className = 'xback'; b.hidden = true; b.setAttribute('aria-label', (window.KOI_ARIA || [])[0] || 'Back');
     b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     b.onclick = back;
     const t = document.createElement('span'); t.className = 'xtitle';

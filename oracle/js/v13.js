@@ -57,7 +57,7 @@
   }
   function pickAvatar(done) {
     const s = T(), cur = get('avatar', null);
-    const m = modal(`<button class="v13x" data-x aria-label="close">×</button><h3>${esc(s.chooseAvatar)}</h3>
+    const m = modal(`<button class="v13x" data-x aria-label="${(window.KOI_ARIA || [])[4] || 'Close'}">×</button><h3>${esc(s.chooseAvatar)}</h3>
       <div class="v13row"><label class="btn ghost v13up">📷 ${esc(s.uploadPhoto)}<input type="file" accept="image/*" hidden></label>${cur && cur.t === 'p' ? `<button class="btn ghost" data-rm>${esc(s.removePhoto)}</button>` : ''}</div>
       <div class="v13grid">${K.avGlyph.map((g, i) => `<button class="v13pick ${cur && cur.t === 'c' && cur.i === i ? 'sel' : ''}" data-i="${i}">${creatureHTML(i)}<small>${esc(s.avNames[i])}</small></button>`).join('')}</div>`, 'wide');
     const finish = v => { set('avatar', v); m.shut(); done && done(); window.dispatchEvent(new Event('koi:user')); };
@@ -103,7 +103,7 @@
   }
   function rateApp() {
     const s = T(), prev = get('rating', 0);
-    const m = modal(`<button class="v13x" data-x aria-label="close">×</button><div class="v13seal">锦鲤</div><h3>${esc(s.rateTitle)}</h3>
+    const m = modal(`<button class="v13x" data-x aria-label="${(window.KOI_ARIA || [])[4] || 'Close'}">×</button><div class="v13seal">锦鲤</div><h3>${esc(s.rateTitle)}</h3>
       <div class="v13stars">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n <= prev ? 'on' : ''}" aria-label="${n}">★</button>`).join('')}</div><div class="v13rate"></div>`);
     const box = $('.v13rate', m.el);
     $$('.v13stars button', m.el).forEach(b => b.onclick = () => {
@@ -311,7 +311,7 @@ $('[data-edit]', host).onclick = () => { form.hidden = !form.hidden; $('.dlist',
   function openWrapped(opts) {
     const s = T(), w = s.w, D = wrappedData();
     if (!D) {
-      const m = modal(`<button class="v13x" data-x aria-label="close">×</button><div class="v13seal">锦鲤</div><h3>${esc(a.yr)}</h3><p>${esc(w.needBirth)}</p><button class="btn" data-b>${esc(w.addBirth)}</button>`);
+      const m = modal(`<button class="v13x" data-x aria-label="${(window.KOI_ARIA || [])[4] || 'Close'}">×</button><div class="v13seal">锦鲤</div><h3>${esc(a.yr)}</h3><p>${esc(w.needBirth)}</p><button class="btn" data-b>${esc(w.addBirth)}</button>`);
       $('[data-b]', m.el).onclick = () => { m.shut(); A.go('natal'); };
       return;
     }
@@ -332,7 +332,7 @@ $('[data-edit]', host).onclick = () => { form.hidden = !form.hidden; $('.dlist',
         <p class="ws dim">${esc(w.endS)}</p><div class="wbtns"><button class="btn wbtn" data-shimg>${esc(w.shareBtn)}</button><button class="btn ghost wbtn2" data-again>${esc(w.again)}</button></div>`
     ];
     const ov = document.createElement('div'); ov.className = 'wrapov';
-    ov.innerHTML = `<div class="wkoi"><img class="a" src="img/kohaku.webp" alt=""><img class="b" src="img/ogon.webp" alt=""></div><div class="wrip"></div><div class="wrip b2"></div><div class="wbars">${slides.map(() => '<i><b></b></i>').join('')}</div><button class="wx" aria-label="close">×</button>
+    ov.innerHTML = `<div class="wkoi"><img class="a" src="img/kohaku.webp" alt=""><img class="b" src="img/ogon.webp" alt=""></div><div class="wrip"></div><div class="wrip b2"></div><div class="wbars">${slides.map(() => '<i><b></b></i>').join('')}</div><button class="wx" aria-label="${(window.KOI_ARIA || [])[4] || 'Close'}">×</button>
       ${slides.map((h, i) => `<section class="wsl s${i}">${h}</section>`).join('')}<div class="wbrand">Koi Oracle · @vladipech.ai</div>`;
     document.body.appendChild(ov); document.body.classList.add('wrap-open');
     let i = -1, timer = null; const DUR = (opts && opts.dur) || 6000;

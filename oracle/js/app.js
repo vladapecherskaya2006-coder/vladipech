@@ -17,6 +17,8 @@
   let wish = 0;
   function setLang(l) { const n = ++wish; if (!PACK[l] || CONTENT[l]) return useLang(l); return pack(l).then(() => { if (n === wish) useLang(l); }, () => { $('#lang').value = lang; }); }
   const t = k => L.ui[k];
+  const ARIA = { ru: ['Назад', 'Аккаунт', 'Язык', 'Карта', 'Закрыть'], uk: ['Назад', 'Акаунт', 'Мова', 'Карта', 'Закрити'], en: ['Back', 'Account', 'Language', 'Card', 'Close'], de: ['Zurück', 'Konto', 'Sprache', 'Karte', 'Schließen'], es: ['Atrás', 'Cuenta', 'Idioma', 'Carta', 'Cerrar'], it: ['Indietro', 'Account', 'Lingua', 'Carta', 'Chiudi'] };
+  const aria = () => { const a = window.KOI_ARIA = ARIA[lang] || ARIA.en; [['.xback', 0], ['#profBtn', 1], ['#lang', 2]].forEach(([q, i]) => { const e = $(q); if (e) e.setAttribute('aria-label', a[i]); }); };
   function useLang(l) {
     lang = l; L = I18N[l]; store.set('lang', l); document.documentElement.lang = l === 'uk' ? 'uk' : l;
     C = Object.assign({}, CONTENT[l] || CONTENT.en);
@@ -24,7 +26,7 @@
     C.chat = Object.assign({}, (CONTENT[l] || CONTENT.en).chat, U.chat || {});
     if (U.moonPhases) { C.moonPhases = U.moonPhases; C.moonAdvice = U.moonAdvice; }
     $('#lang').value = l;
-    $('#installBtn').textContent = t('install');
+    $('#installBtn').textContent = t('install'); aria();
     buildNav();
     renderAll();
     go(view);
@@ -662,7 +664,7 @@
     const pickHTML = () => { const ch = new Set(picking.chosen.map(c => c.pi)), N = picking.pool.length;
       return `<div class="pickwrap"><div class="pslots n${picking.n}">${Array.from({ length: picking.n }, (_, i) => `<div class="pslot ${picking.chosen[i] ? 'full' : ''}">${picking.chosen[i] ? Cards.backSVG() : '<i></i>'}<small>${esc(labels[i] || '')}</small></div>`).join('')}</div>
         <p class="phint">${esc(P.pick(picking.n))} <span>${esc(P.got(picking.chosen.length, picking.n))}</span></p>
-        <div class="fan">${picking.pool.map((d, i) => `<button type="button" class="fc ${ch.has(i) ? 'gone' : ''}" data-pk="${i}" style="--a:${(-32 + i * 64 / (N - 1)).toFixed(2)}deg" aria-label="card ${i + 1}">${Cards.backSVG()}</button>`).join('')}</div>
+        <div class="fan">${picking.pool.map((d, i) => `<button type="button" class="fc ${ch.has(i) ? 'gone' : ''}" data-pk="${i}" style="--a:${(-32 + i * 64 / (N - 1)).toFixed(2)}deg" aria-label="${(window.KOI_ARIA || [])[3] || 'Card'} ${i + 1}">${Cards.backSVG()}</button>`).join('')}</div>
         <p class="pbtns"><button class="link" id="pShuf">↻ ${esc(P.shuf)}</button><button class="link" id="pAuto">${esc(P.auto)}</button></p></div>`; };
     const backHTML = `<div class="backpick"><small>${esc(P.back)}</small><div>${Cards.BACKS.map(b => `<button type="button" data-back="${b}" class="${curB === b ? 'on' : ''}" title="${esc(P.names[b])}">${Cards.backSVG(b)}<span>${esc(P.names[b])}</span></button>`).join('')}</div></div>`;
     const n = tarotDraw ? tarotDraw.length : 0;
