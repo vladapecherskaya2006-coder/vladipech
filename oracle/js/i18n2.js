@@ -95,7 +95,7 @@ window.UI2.de.chat = {
  welcome: 'Hallo. Ich bin Ming Xin, 明心 — „das klare Herz“.\n\nIch bin deine persönliche Begleiterin in diesem stillen Teich: Astrologie und BaZi, Schicksalsmatrix, Tarot und Runen, Träume, Transurfing-Praktiken und Meditation.\n\nIch bin hier, um dir Klarheit zu schenken: zu sehen, was geschieht, zu verstehen, woher es kommt, und den nächsten behutsamen Schritt zu wählen.\n\nErzähl mir, was dir auf dem Herzen liegt, oder wähle unten ein Thema. Du kannst auch ein Foto schicken — eine Legung, eine Handfläche, einen Kristall oder ein Zeichen, das dir aufgefallen ist.',
  topics: { general: 'Jede Frage', dream: 'Träume', tarot: 'Tarot', runes: 'Runen', iching: 'I Ging', love: 'Liebe & Beziehung', money: 'Geld & Arbeit', feel: 'Gefühle', chart: 'Mein Horoskop', ts: 'Transurfing' },
  placeholder: 'Schreib Ming Xin…',
- offlineNote: 'Offline-Modus: Ich antworte aus dem Wissen der App. Freies Gespräch mit KI und Fotodeutung gibt es in der Version mit KI.',
+ offlineNote: 'Ich antworte aus dem Wissen der App.',
  thinking: 'Ming Xin blickt in den Teich…',
  clear: 'Neues Gespräch'
 };
@@ -104,7 +104,7 @@ window.UI2.uk.chat = {
  welcome: 'Вітаю. Я — Мін Сінь, 明心, що означає «ясне серце».\n\nЯ твій особистий провідник у цьому тихому ставку: астрологія і Ба Цзи, матриця долі, Таро й руни, сни, практики Трансерфінгу та медитації.\n\nЯ тут, щоб допомогти тобі внести ясність: побачити, що відбувається, зрозуміти, звідки це прийшло, і обрати наступний дбайливий крок.\n\nРозкажи, що в тебе на серці, або обери тему нижче. Можеш надіслати фото — розкладу, долоні, кристала чи знаку, який тебе зачепив.',
  topics: { general: 'Будь-яке питання', dream: 'Сонник', tarot: 'Таро', runes: 'Руни', iching: 'І-Цзін', love: 'Кохання і стосунки', money: 'Гроші й робота', feel: 'Емоції й почуття', chart: 'Моя карта', ts: 'Трансерфінг' },
  placeholder: 'Напиши Мін Сінь…',
- offlineNote: 'Офлайн-режим: відповідаю на основі знань застосунку. Вільна розмова з ШІ та розбір фото працюють у версії з підключеним ШІ.',
+ offlineNote: 'Відповідаю на основі знань застосунку.',
  thinking: 'Мін Сінь дивиться у ставок…',
  clear: 'Нова розмова'
 };

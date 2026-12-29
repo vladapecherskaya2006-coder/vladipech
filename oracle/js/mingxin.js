@@ -33,7 +33,8 @@
   const cyr = /(^|[^а-яё])(сплю|спать)/;
   const USE = [[1, RX.sleep], [0, /(любов|любв|отношен|стосунк|кохан|liebe|beziehung|love|relationship|amor|relaci|amore|relazion)/], [3, /(деньг|денег|гроші|грошей|geld|money|dinero|denaro|soldi)/], [5, /(защит|захист|schutz|protect|protec|protezion)/]];
   function fill(t, o) { return t.replace(/\{(\w)\}/g, (m, k) => o[k]); }
-  window.KoiTalk = function (text, A) {
+  window.KoiTalk = function (text, A) { const r = talk(text, A); return typeof r === "string" && window.KoiPlain ? KoiPlain(r) : r; };
+  function talk(text, A) {
     const t = T[A.lang] || T.en, low = ' ' + text.toLowerCase().trim(), s = low.trim();
     if (has(s, RX.hi)) return t.hi;
     if (s.length < 45 && /(как (твои )?дела|как ты\b|как ты\?|як справи|як ти\?|wie geht.?s|wie geht es dir|how are you|cómo estás|como estas|qué tal|come stai|come va)/.test(s)) return t.how;
@@ -56,7 +57,7 @@
       if (i >= 0) return fill(t.sign, { n: A.L.signs[i][0], d: A.L.signs[i][1] });
     }
     return null;
-  };
+  }
   /* words the dream book and the feelings list did not know */
   const add = () => {
     const C = window.CONTENT; if (!C) return;

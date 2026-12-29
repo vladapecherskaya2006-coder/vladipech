@@ -69,7 +69,7 @@
       ${moment(o.lang)}
       <div class="two28">${row(s.g[0], 0, 3)}${row(s.g[1], 3, 6)}</div>${row(s.g[2], 6, 12)}
       <div class="pair28"><a class="card28 rshop" data-perch href="${href('runes', o.lang)}" target="_blank" rel="noopener"><span class="rp"><img src="img/r/ingwaz.webp" alt=""><img src="img/r/thurisaz.webp" alt=""></span><span><small>${esc(s.from)}</small><b>${esc(s.runes[0])}</b><i>${esc(s.runes[1])}</i></span></a>
-      <section class="card28 mxc" data-perch><img src="img/d/lotus.webp" alt=""><div><span class="cn">明</span><h2>${esc(s.mx)}</h2><p>${esc(s.mxp)}</p><button class="btn" data-go2="chat">${esc(s.talk)}</button></div></section></div>
+      <section class="card28 mxc" data-perch><img src="img/d/lotus.webp" alt=""><div><span class="cn">明</span><h2>${esc(s.mx)}</h2><p>${esc(KoiPlain(s.mxp))}</p><button class="btn" data-go2="chat">${esc(s.talk)}</button></div></section></div>
       <footer class="ft28" data-dry><nav><a href="${shop().url}" target="_blank" rel="noopener">${esc(s.shop)}</a><a href="https://www.instagram.com/koioracle.shop/" target="_blank" rel="noopener">Instagram</a><a href="legal/privacy.html#${o.lang}" target="_blank" rel="noopener">${esc(s.priv)}</a><a href="legal/terms.html#${o.lang}" target="_blank" rel="noopener">${esc(s.terms)}</a><a href="legal/imprint.html#${o.lang}" target="_blank" rel="noopener">${esc(s.imp)}</a></nav></footer></div>`;
   }
 
