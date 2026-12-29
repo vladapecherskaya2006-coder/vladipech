@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v35';
+const V = 'koi-oracle-v36';
 const FILES = [
   './',
   'index.html',
