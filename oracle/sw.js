@@ -1,4 +1,4 @@
-const V = 'koi-oracle-v33';
+const V = 'koi-oracle-v34';
 const FILES = [
   './',
   'index.html',
@@ -47,6 +47,7 @@ const FILES = [
   'js/read_en.js',
   'js/read_ru.js',
   'js/reg.js',
+  'js/report.js',
   'js/report_en.js',
   'js/report_ru.js',
   'js/shop.js',
@@ -191,6 +192,7 @@ const FILES = [
   'img/m/tea_w.jpg',
   'img/m/women_s.jpg',
   'img/m/women_w.jpg',
+  'legal/delete.html',
   'legal/imprint.html',
   'legal/legal.css',
   'legal/legal.js',

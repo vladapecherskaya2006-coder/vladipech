@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+/* the address the app opens. It must carry /.well-known/assetlinks.json with the fingerprint from Play Console */
+def HOST = 'app.koioracle.com'
+
+/* the upload key never goes into the repository: keystore.properties names it */
+def ks = new Properties(), ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'com.koioracle.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.koioracle.app'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        resValue 'string', 'hostName', HOST
+        resValue 'string', 'launchUrl', "https://$HOST/"
+        resValue 'string', 'webManifestUrl', "https://$HOST/manifest.webmanifest"
+        resValue 'string', 'providerAuthority', applicationId + '.fileprovider'
+        resValue 'string', 'assetStatements', '[{ \\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": { \\"namespace\\": \\"web\\", \\"site\\": \\"https://' + HOST + '\\" } }]'
+    }
+    signingConfigs { release { if (ks.storeFile) { storeFile file(ks.storeFile); storePassword ks.storePassword; keyAlias ks.keyAlias; keyPassword ks.keyPassword } } }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); if (ks.storeFile) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    implementation 'com.google.androidbrowserhelper:billing:1.2.0'
+    implementation 'com.android.billingclient:billing:8.3.0'
+}

@@ -6,7 +6,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const get = (k, d) => { try { const v = localStorage.getItem('koi:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem('koi:' + k, JSON.stringify(v)); } catch (e) { } };
-  const APP_URL = 'https://vladapecherskaya2006-coder.github.io/vladipech/oracle/';
+  const APP_URL = /(^|\.)koioracle\.com$/.test(location.hostname) ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'https://vladapecherskaya2006-coder.github.io/vladipech/oracle/';
   const LANGS = [['en', 'English', 'Language'], ['ru', 'Русский', 'Язык'], ['de', 'Deutsch', 'Sprache'], ['uk', 'Українська', 'Мова'], ['es', 'Español', 'Idioma'], ['it', 'Italiano', 'Lingua']];
   const lang = () => { const l = (window.__koi && window.__koi.lang) || (document.documentElement.lang || 'en').slice(0, 2); return R[l] ? l : 'en'; };
 

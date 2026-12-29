@@ -66,8 +66,8 @@
     try {
       dgs = await window.getDigitalGoodsService(PLAY);
       if (!dgs) return;
-      enforce = true;
-      try { (await dgs.getDetails(PREMIUM_SKUS)).forEach(d => { prices[d.itemId] = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'currency', currency: d.price.currency }).format(d.price.value); }); } catch (e) { }
+      /* nothing is locked until the products really can be bought: during the test phase, before they exist in Play Console, all stays free */
+      try { const list = await dgs.getDetails(PREMIUM_SKUS); enforce = preview || list.length > 0; list.forEach(d => { prices[d.itemId] = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'currency', currency: d.price.currency }).format(d.price.value); }); } catch (e) { }
       await restore(true);
     } catch (e) { dgs = null; }
     refresh();

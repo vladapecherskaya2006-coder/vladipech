@@ -400,3 +400,5 @@ html.vt #pond{view-transition-name:pond}html.vt #main{view-transition-name:page}
 ::view-transition-old(root),::view-transition-old(pond),::view-transition-old(tabs){display:none}
 ::view-transition-new(root),::view-transition-new(pond),::view-transition-new(tabs),::view-transition-group(*){animation:none}
 ::view-transition-old(page),::view-transition-new(page),::view-transition-old(head),::view-transition-new(head){animation-duration:.42s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-fill-mode:both}
+/* report an answer */
+.msg .rpt,.msg .rptq{display:block;margin-top:10px;font:400 14px/1.35 Jost,sans-serif;color:var(--ik);opacity:.72}.msg .rpt{padding:6px 0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.msg .rptq button{margin:6px 8px 0 0;padding:7px 14px;border:1px solid currentColor;border-radius:18px;background:none;color:inherit;font:inherit;cursor:pointer}

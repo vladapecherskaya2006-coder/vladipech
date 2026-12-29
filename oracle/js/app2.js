@@ -757,14 +757,14 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
     }
   }
   function bubble(msg) {
-    return `<div class="msg ${msg.role}">${msg.role === 'assistant' ? '<span class="av">明</span>' : ''}<div class="bb">${msg.imgs ? msg.imgs.map(u => `<img src="${esc(u)}" alt="">`).join('') : ''}${msg.img && !msg.imgs ? '<span class="note">🖼</span> ' : ''}${md(msg.text)}</div></div>`;
+    return `<div class="msg ${msg.role}">${msg.role === 'assistant' ? '<span class="av">明</span>' : ''}<div class="bb">${msg.imgs ? msg.imgs.map(u => `<img src="${esc(u)}" alt="">`).join('') : ''}${msg.img && !msg.imgs ? '<span class="note">🖼</span> ' : ''}${md(msg.text)}${msg.role === 'assistant' && msg.log && window.KoiReport ? KoiReport.button() : ''}</div></div>`;
   }
   function renderChat() {
     checkAI();
     const h = host('chat'), CH = A.C.chat, U = A.U;
     const log = chatLog();
     h.innerHTML = `<div class="sheet chat"><div class="chead"><div class="cav">明</div><div><h2>${esc(CH.name)}</h2><span class="cst">${esc(cht()[0])}</span></div><div class="sp"></div><button class="link" id="cClear">${esc(CH.clear || 'New')}</button></div>
-      <div class="msgs" id="cMsgs">${bubble({ role: 'assistant', text: ai ? CH.welcome : CH.welcome.replace(/[^.!?\n]*(фото|photo|foto)[^.!?]*[.!?]/gi, '').trim() })}${log.map(bubble).join('')}</div>
+      <div class="msgs" id="cMsgs">${bubble({ role: 'assistant', text: ai ? CH.welcome : CH.welcome.replace(/[^.!?\n]*(фото|photo|foto)[^.!?]*[.!?]/gi, '').trim() })}${log.map(m => bubble({ ...m, log: 1 })).join('')}</div>
       <div class="chips topics">${Object.entries(CH.topics).map(([k, v]) => `<button data-tp="${k}" class="${chatTopic === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>
       <div class="prev" id="cPrev"></div>
       <div class="composer"><label class="cbtn" title="${esc(U.photo)}" ${ai ? '' : 'hidden'}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><input type="file" id="cFile" accept="image/*" multiple hidden></label>
@@ -813,7 +813,7 @@ Chosen topic: ${CONTENT.en.chat.topics[chatTopic]}.`;
         await new Promise(r => setTimeout(r, 700 + Math.random() * 600));
         reply = offlineReply(text, imgs.length > 0);
       }
-      msgs.lastElementChild.classList.remove('typing'); tb.innerHTML = md(reply);
+      msgs.lastElementChild.classList.remove('typing'); tb.innerHTML = md(reply) + (window.KoiReport ? KoiReport.button() : '');
       const l2 = chatLog(); l2.push({ role: 'assistant', text: reply }); saveLog(l2);
       busy = false; const mt = tb.closest('.msg'); msgs.scrollTop = Math.max(0, mt.offsetTop - 8); /* the answer is read from its beginning */
     }

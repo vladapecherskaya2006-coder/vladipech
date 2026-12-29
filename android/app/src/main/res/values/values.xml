@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName" translatable="false">Koi Oracle</string>
+    <color name="bar">#DFCCA6</color>
+    <color name="splashBg">#5C1612</color>
+</resources>
